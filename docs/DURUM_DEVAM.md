@@ -2,6 +2,16 @@
 
 **Tarih:** 2026-11-28 · **Ana sürüm:** `main` = 1.69.0 (hangar, sonda, gemi ışığı, Şahin r005 birleşti) · **Kural:** Mehmet PR'ları kendisi birleştirir; ben birleştirmem. **Nerede kaldığımızı unutma: bu belge.** (Önceki not 2026-11-21 tarihliydi; geliştirme "duraklatıldı, öncelik asset" kararı hâlâ geçerli, ancak Mehmet 11-27'de "oyun kodu geliştirmesine devam et" dedi.)
 
+## 0. NEREDE KALDIK (11-28 PC'ye geçiş notu)
+- **Ana sürüm:** `main` 1.69.0. Birleşen: #69, #72, #73, #74, #75.
+- **Roket (Lead Developer):**
+  - `claude/lead-roket-model`: 1.69.2 (commit `59dab63`) push edildi. Serbest ve güdümlü roketler 3B model; ölçek 15, gövdeye emissive 0,35. Güdümlü roket yakında net okunuyor; **serbest roket yakında hâlâ küçük ve koyu, uzakta çoğunlukla iz.**
+  - Son istek: serbest roketi belirginleştirmek (1.69.3) ve güdümlü için ayrı dal `claude/lead-roket-guided` (yalnız güdümlü 3B). Bu iş PC geçişi için durduruldu; durumu Lead'den bekleniyor.
+  - **Mehmet kararı:** güdümlü roket alınabilir; serbest roket için ek ayar yapılmadan alınmasın.
+- **NPC (Asset Factory):** Kurt (brute), Yağmacı (reaver) ve diğer türler için r5 **teslim yok**. 15:51 UTC'de başlatılan 7 tür derlemesi ETA'yı (16:25–16:30) geçti; AF oturumu bağlantı kesik görünüyor. Dal: `claude/asset-factory-npc` (son commit `bd3ec02`, WIP). Oyuna alınan NPC yok.
+- **Durdurma:** Bu notla birlikte Lead ve AF'ye işi güvenli noktada durdurmaları ve WIP durumlarını push etmeleri istendi.
+- **Sıradaki (PC'de):** (1) roket dallarını gerçek cihazda ya da masaüstünde kontrol etmek, (2) Buzul ve Kristal hangarını kendi cihazınızda kontrol etmek, (3) AF'nin r5 durumunu netleştirip NPC'leri karşılaştırmak.
+
 ## 1. Ana koda alınanlar (main 1.69.0)
 - Oyun sonu E1 (#62), GLB entegrasyonu 1. dilim (#63: kaya, toplanabilir cevher, kırılan parça, monolit, lav, **Yük Devi**), kaya karanlık düzeltmesi (#66), **Yük Devi r011 + Hayalet r003 dış modelleri (#68)**.
 - **11-28 birleşenler (Mehmet merge etti):** #69 hangar GLB yükleyici + 6 istasyon r7 modeli (1.68.6); #72 kayıp sonda ve kaçak yük konteyneri (1.68.7); #73 gemi ışığı (gölge/yansıma) + gemi/NPC malzeme ayarı (1.68.9); #74 **Şahin Çatal r005** (1.69.0); #75 bulut yönetici belgesi.
