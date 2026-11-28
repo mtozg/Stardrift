@@ -676,7 +676,7 @@ function rkUpdate(cand, dt){
 }
 function sfxLock(){ if (!AC || !soundOn) return; try { [880, 1320].forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + i * 0.1; o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12); o.connect(g); g.connect(AC.master); o.start(t); o.stop(t + 0.14); }); } catch (e) {} }
 function pickMissileTarget(){ return rk.ok && rk.t && tAlive(rk.t) ? rk.t : null; }
-function rocketGlow(r){ r.traverse(o => { if (!o.isMesh || !o.material) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (!m.isMeshStandardMaterial || m.userData.rkGlow) return; m.userData.rkGlow = 1; if (m.map && !m.emissiveMap){ m.emissiveMap = m.map; m.emissive.setHex(0xffffff); m.emissiveIntensity = 0.35; } else { m.emissive.offsetHSL(0, 0, 0.12); } m.needsUpdate = true; }); }); }   /* roket gövdesi uzayda koyu kalıyordu: kendi dokusuyla hafif parlama (kuyruk izinden sönük) */
+function rocketGlow(r, ei){ r.traverse(o => { if (!o.isMesh || !o.material) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (!m.isMeshStandardMaterial || m.userData.rkGlow) return; m.userData.rkGlow = 1; if (m.map && !m.emissiveMap){ m.emissiveMap = m.map; m.emissive.setHex(0xffffff); m.emissiveIntensity = ei || 0.35; } else { m.emissive.offsetHSL(0, 0, (ei || 0.35) * 0.34); } m.needsUpdate = true; }); }); }   /* roket gövdesi uzayda koyu kalıyordu: kendi dokusuyla hafif parlama (kuyruk izinden sönük) */
 function fireMissile(){
   if (docked || missileCd > 0) return;
   const guided = !!(lock && (lock.mesh || lock.kind === 'npc') && tAlive(lock) && save.ammo > 0);
@@ -694,7 +694,7 @@ function fireMissile(){
   for (let i = 0; i < 2; i++){ const f = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.4, 0.9), msMat); f.position.z = -1.2; f.rotation.z = i * Math.PI / 2; g.add(f); }
   const gl = sprite(msGlowTex, 4, 0.9); gl.position.z = -2; g.add(gl);
   }
-  if (window.__glb && window.__glb.prop) window.__glb.prop(guided ? 'rocket_guided' : 'rocket_free', g, { size: 15, yaw: Math.PI / 2, hide: rkQuad ? [rkQuad] : [], done: rocketGlow });   /* GLB roket (?glb=1): resim yerine 3B model; kuyruk izi aynen kalır */
+  if (window.__glb && window.__glb.prop) window.__glb.prop(guided ? 'rocket_guided' : 'rocket_free', g, { size: guided ? 15 : 20, yaw: Math.PI / 2, hide: rkQuad ? [rkQuad] : [], done: r => rocketGlow(r, guided ? 0.35 : 0.6) });   /* GLB roket (?glb=1): resim yerine 3B model; kuyruk izi aynen kalır */
   g.position.copy(rig.localToWorld(V(missileSide * 8.5, -2.0, -3.5)));
   const right = V(1, 0, 0).applyQuaternion(rig.quaternion);
   const dir = guided ? fwd.clone().addScaledVector(right, missileSide * 0.22).normalize() : rig.position.clone().addScaledVector(fwd, 500).sub(g.position).normalize();
