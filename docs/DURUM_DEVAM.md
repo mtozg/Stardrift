@@ -1,24 +1,19 @@
 # Durum ve devam notu (öncelik: gemi/NPC çizimleri ve entegrasyon)
 
-**Tarih:** 2026-11-28 · **Ana sürüm:** `main` = 1.68.3 · **Kural:** Mehmet PR'ları kendisi birleştirir; ben birleştirmem. **Nerede kaldığımızı unutma: bu belge.** (Önceki not 2026-11-21 tarihliydi; geliştirme "duraklatıldı, öncelik asset" kararı hâlâ geçerli, ancak Mehmet 11-27'de "oyun kodu geliştirmesine devam et" dedi.)
+**Tarih:** 2026-11-28 · **Ana sürüm:** `main` = 1.69.0 (hangar, sonda, gemi ışığı, Şahin r005 birleşti) · **Kural:** Mehmet PR'ları kendisi birleştirir; ben birleştirmem. **Nerede kaldığımızı unutma: bu belge.** (Önceki not 2026-11-21 tarihliydi; geliştirme "duraklatıldı, öncelik asset" kararı hâlâ geçerli, ancak Mehmet 11-27'de "oyun kodu geliştirmesine devam et" dedi.)
 
-## 1. Ana koda alınanlar (main 1.68.3)
+## 1. Ana koda alınanlar (main 1.69.0)
 - Oyun sonu E1 (#62), GLB entegrasyonu 1. dilim (#63: kaya, toplanabilir cevher, kırılan parça, monolit, lav, **Yük Devi**), kaya karanlık düzeltmesi (#66), **Yük Devi r011 + Hayalet r003 dış modelleri (#68)**.
+- **11-28 birleşenler (Mehmet merge etti):** #69 hangar GLB yükleyici + 6 istasyon r7 modeli (1.68.6); #72 kayıp sonda ve kaçak yük konteyneri (1.68.7); #73 gemi ışığı (gölge/yansıma) + gemi/NPC malzeme ayarı (1.68.9); #74 **Şahin Çatal r005** (1.69.0); #75 bulut yönetici belgesi.
 - 3B yükleyici (`js/glb.js`) **varsayılan AÇIK** (1.68.0). iPad'de otomatik kapalı (`?glb=1` ile açılabilir, kendi riskinle); bağlam kaybı olmuş cihazda kapalı.
-- Oyunda yeni model olarak yalnız: kaya/cevher/parça/monolit/lav, Yük Devi, Hayalet. **Şahin, Kaşif, NPC'ler, hangar, sonda, konteyner: eski (prosedürel) görünüm.**
+- Oyunda yeni model: kaya/cevher/parça/monolit/lav, Yük Devi, Hayalet, hangar istasyon modelleri, sonda/konteyner, **Şahin r005**. **Kaşif, Kurt, Yağmacı ve diğer NPC'ler: eski (prosedürel) görünüm.**
 
-## 2. Hazır, birleşmeyi bekleyen dallar (Mehmet "toplu merge" dedi; sırayla birleşir, hepsi birbirinin üstüne kurulu)
-| Sıra | Dal | Sürüm | İçerik | PR |
-|---|---|---|---|---|
-| 1 | `claude/stardrift-hangar-yukleyici` | 1.68.6 | Hangar GLB koridor+kapı yükleyicisi, önyükleme, ışık dengesi, **6 istasyon r7 koridor/kapı modelleri**, eski iç donanımın gizlenmesi, `hangar_bellek` testi GLB'siz ölçer | **#69 açık** |
-| 2 | `claude/stardrift-props-sonda` | 1.68.7 | Kayıp sonda ve kaçak yük konteyneri modelleri | PR yok (açılacak) |
-| 3 | `claude/stardrift-gemi-isik2` | 1.68.9 | Hangar gemi ekranı: gölgeli üç noktalı ışık + ortam yansıması (masaüstü); gemi/NPC malzemelerinde normal harita x1,5, AO x1,4, anizotropik filtre 8; bellek testi beklenen doku 24 → 25 (tek seferlik ortam dokusu, sızıntı değil) | PR yok (açılacak) |
-| 4 | `claude/stardrift-sahin-r005` | 1.69.0 | **Şahin Çatal r005** (STD, 12 MB GPU). Mehmet: "Şahin daha iyi, koyalım" | PR yok (açılacak) |
-Her dalda `glb_yukleyici`, `hangar_geri`, `ipad_kokpit`, `hangar_bellek` (ve sonradan `toplu_regresyon`) PASS; hepsi yazılım ekran kartı (swiftshader) ile, **gerçek cihazda denenmedi**. Masaüstünde gölge/yansıma kare hızı ölçülmedi.
-Diğer açık: **#60** iPad hızı (geçici, kalite düşürür; Mehmet iPad işini sona bıraktı). #67 kapatıldı (yerini #68 aldı).
+## 2. Birleşmeyi bekleyen dal: yok
+Toplu merge tamamlandı (#69, #72, #73, #74). Açık kalan: **#60** iPad hızı (geçici, kalite düşürür; Mehmet iPad işini sona bıraktı). #67 kapatıldı (yerini #68 aldı).
+Hepsi yazılım ekran kartı (swiftshader) ile PASS; **gerçek cihazda denenmedi**. Masaüstünde gölge/yansıma kare hızı ölçülmedi.
 
 ## 3. Oyuna alınmayı bekleyen çizimler (Mehmet kararı)
-- **NPC'ler (Asset Factory, `claude/asset-factory-npc`, `deliveries/npc_hard_r2/`)**: oyun içi yakın ve uzak kıyas yapıldı. **Kurt (brute) ve Yağmacı (reaver) alınabilir** (öneri), Akbaba/korvet/kargo/tanker/kurye/madenci revizede (ticaret gemileri ve korvet uzak mesafede koyu/küçük). Oyuna alınan NPC yok.
+- **NPC'ler (Asset Factory, `claude/asset-factory-npc`, `tools/asset_factory/deliveries/npc2_r3/`)**: Kurt (brute) ve Yağmacı (reaver) **son revize aşamasında** (Mehmet 11-28: "son bir revize yapıyordu"). Bu dal henüz `main`'e girmedi; oyuna alınan NPC yok. Akbaba/korvet/kargo/tanker/kurye/madenci de revizede (ticaret gemileri ve korvet uzak mesafede koyu/küçük). Revize teslimi gelince oyun içi yakın/uzak kıyas yapılır, sonra Mehmet karar verir.
 - Kapı çerçeveleri E2 (`deliveries/parti2/e2/`) teslim edildi, **oyunda denenmedi**.
 - Yük Devi ve Hayalet: mevcut mimari korunur, **sonra yalnız cila**. **Kaşif dokunulmaz.**
 
@@ -30,10 +25,10 @@ Diğer açık: **#60** iPad hızı (geçici, kalite düşürür; Mehmet iPad iş
 - Referans gerçekçilik kontrol listesi (a–g): geometrik derinlik, hiyerarşi, ölçek ipuçları (hatch/pencere/korkuluk), malzeme rolleri, fonksiyonel mühendislik, sınırlı palet, oyun kamerasında okunur detay. Her teslim puanlanır.
 
 ## 5. Yarım kalan işler (sırayla)
-1. **PR'ları açmak:** sonda, ışık ve Şahin dalları için ayrı PR (Mehmet isterse); toplu merge sırası yukarıdaki tablo. Merge sonrası ana sürümde tüm istasyon hangarlarını, Şahin ve sondayı yeniden doğrula (Buzul/Kristal hangarını düzeltme sonrası yeniden çekemedim).
+1. **Merge sonrası doğrulama (ana sürüm 1.69.0):** tüm istasyon hangarlarını, Şahin r005'i ve sondayı oyunda yeniden kontrol et (Buzul/Kristal hangarını düzeltme sonrası yeniden çekemedim). Gerçek cihaz testi yok.
 2. **Roket modeli** (`prop_rocket_free/guided`) bağlı değil: roketler şu an düz resim (sprite); 3B modele geçiş ayrı iş.
 3. **Gemi üstü konum ışıkları ve küçük donanım** (oyun tarafı): Mehmet'e sorulacak.
-4. **NPC revizeleri** Asset Factory'de; her teslimi oyunda yakın/uzak kıyasla (`/tmp` betikleri yeniden yazılabilir: sahte NPC'yi uzağa doğur, öldürme yok).
+4. **NPC revizeleri** Asset Factory'de (Kurt ve Yağmacı son revizede); her teslimi oyunda yakın/uzak kıyasla (`/tmp` betikleri yeniden yazılabilir: sahte NPC'yi uzağa doğur, öldürme yok).
 5. **Kapı çerçeveleri (E2)** oyun içi deneme; Kadim kapı özel tasarımı yok.
 6. **iPad hızı kalıcı çözüm (#60 geçici)**, gerçek iPad/iPhone testleri, Firebase kontrolü: Mehmet'ten ekran görüntüsü/cihaz gerekir. **Hiçbir test gerçek cihazda PASS işaretlenmedi.**
 7. Önceki nottan sürenler: Tier 3–4 unvan görevleri (tasarım hazır, kod yok; kural: kredi/XP yok), ekonomi turları (hiçbir değer değişmedi), oyun sonu E2 Yeni Döngü (**kayıt şeması değişikliği, Mehmet onayı şart**), Kara Liman benzeri bölge devriye uyarısı (sertlik Mehmet'in kararı).

@@ -1,7 +1,7 @@
 # Stardrift — Yol Haritası ve Görev Kaydı
 
 Sahibi: HOD (Head of Development). Proje sahibi: Mehmet.
-Son güncelleme: 2026-11-28 · `main` 1.68.3 · açık PR #69 (1.68.6) + sırada 3 dal (aşağıda); toplu merge Mehmet'te
+Son güncelleme: 2026-11-28 · `main` 1.69.0 · toplu merge tamamlandı (#69, #72, #73, #74, #75); NPC (Kurt/Yağmacı) son revizede
 
 Kararlar için: [DECISIONS.md](DECISIONS.md)
 
@@ -55,15 +55,16 @@ Backlog · Planlandı · Devam · İnceleme · Test · Tamam · Bloke
 
 Lead Developer işleri tek dalda (`claude/stardrift-hod-system-np3akq`) sırayla yürütür; aynı anda tek açık kod PR'ı. Sprint 1 birleşme sırası tamamlandı (PR #28-#33). Kokpit kodu (`CK3`, `__ckb`) yalnızca yeni kokpit entegrasyonu PR'ında değişir.
 
-## Açık PR ve birleşmeyi bekleyen dallar (toplu merge: sırayla)
+## Açık PR ve birleşmeyi bekleyen dallar
 | Sıra | PR / dal | Sürüm | İçerik | Durum |
 |---|---|---|---|---|
-| 1 | #69 `stardrift-hangar-yukleyici` | 1.68.6 | Hangar GLB koridor+kapı yükleyicisi, 6 istasyon r7 modelleri, önyükleme, ışık dengesi | PR açık; Mehmet birleştirecek |
-| 2 | `stardrift-props-sonda` | 1.68.7 | Kayıp sonda ve kaçak yük konteyneri modelleri | PR açılacak |
-| 3 | `stardrift-gemi-isik2` | 1.68.9 | Hangar gemi ışığı (gölge/yansıma) + malzeme ayrıntısı | PR açılacak |
-| 4 | `stardrift-sahin-r005` | 1.69.0 | Şahin Çatal r005 dış modeli (Mehmet onayı: "koyalım") | PR açılacak |
+| — | #69 hangar yükleyici | 1.68.6 | Hangar GLB + 6 istasyon r7 modeli | Birleşti |
+| — | #72 sonda / konteyner | 1.68.7 | Kayıp sonda ve kaçak yük konteyneri | Birleşti |
+| — | #73 gemi ışığı | 1.68.9 | Hangar gemi ışığı + malzeme ayarı | Birleşti |
+| — | #74 Şahin r005 | 1.69.0 | Şahin Çatal r005 dış modeli | Birleşti |
 | — | #60 | — | iPad hızı (geçici, kalite düşürür) | Mehmet iPad'i sona bıraktı |
 | — | #67 | — | Kapatıldı (yerine #68, birleşti) | — |
+| Bekliyor | `claude/asset-factory-npc` | — | Kurt (brute) ve Yağmacı (reaver) son revizede; Akbaba ve ticaret gemileri revizede | Henüz PR yok, oyuna alınmadı |
 
 ## Tamamlananlar (main 1.62.3 ve öncesi)
 Aşama 1-A/1-B/1-C/1-D (bölgeler, hedef renkleri, devriye çağrısı, rüşvet, taraf unvanları), K13 kaçak kapatma, K9 kargo kaydı, Kadim Bekçi (B-04), Başarımlar (B-05), regresyon seti (B-07), kokpit cam hissi (K29), K36 yeni pano görevleri, K37 Kadim yankı (450-750), K38 ölüm bedeli sınırı 2000 (hepsi Mehmet onaylı, PR #39), unvan görevleri 2. kademe (K32), başlangıç kargosu 16 (K30), kaçak XP (K31), bildirimler (K34), yetenek sıfırlama (B-06: zaten vardı, değişiklik gerekmedi).
