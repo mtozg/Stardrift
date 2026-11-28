@@ -1,32 +1,50 @@
-# Durum ve devam notu (geliştirme duraklatıldı; öncelik asset)
+# Durum ve devam notu (öncelik: gemi/NPC çizimleri ve entegrasyon)
 
-**Tarih:** 2026-11-21 · **Karar (Mehmet):** oyun sonu dilimleri bitince geliştirme tarafı duraklar, öncelik Asset Factory'ye verilir ve tüm çizimler bitirilir; sonra geliştirmeye dönülür. **Nerede kaldığımızı unutma: bu belge.**
+**Tarih:** 2026-11-28 · **Ana sürüm:** `main` = 1.68.3 · **Kural:** Mehmet PR'ları kendisi birleştirir; ben birleştirmem. **Nerede kaldığımızı unutma: bu belge.** (Önceki not 2026-11-21 tarihliydi; geliştirme "duraklatıldı, öncelik asset" kararı hâlâ geçerli, ancak Mehmet 11-27'de "oyun kodu geliştirmesine devam et" dedi.)
 
-## Ana koda alınanlar (main, ≈1.67.9)
-Ölçüm paneli (`?tani=1`), açılış çökme koruması düzeltmesi, bakım araçları (işlev envanteri, çevrimdışı liste denetimi), 3B model yükleyici (varsayılan KAPALI, `?glb=1`), Korsan karargahı (Kara Liman'da siviller kaçmaz), Kaşif yan ekranları (Asset Factory düzeltmesi), menü (yetenek ağacı sekmelerin altında, uçuştan kalan uyarılar temizlenir), ekonomi ölçüm aracı, Hayalet hangar oranı, güvenli mod (`?q=0|1|2`), iPad çökme önlemleri (hafif kokpit modeli, piksel sınırı, küçük gökyüzü).
+## 1. Ana koda alınanlar (main 1.68.3)
+- Oyun sonu E1 (#62), GLB entegrasyonu 1. dilim (#63: kaya, toplanabilir cevher, kırılan parça, monolit, lav, **Yük Devi**), kaya karanlık düzeltmesi (#66), **Yük Devi r011 + Hayalet r003 dış modelleri (#68)**.
+- 3B yükleyici (`js/glb.js`) **varsayılan AÇIK** (1.68.0). iPad'de otomatik kapalı (`?glb=1` ile açılabilir, kendi riskinle); bağlam kaybı olmuş cihazda kapalı.
+- Oyunda yeni model olarak yalnız: kaya/cevher/parça/monolit/lav, Yük Devi, Hayalet. **Şahin, Kaşif, NPC'ler, hangar, sonda, konteyner: eski (prosedürel) görünüm.**
 
-## Açık PR / dallar (Mehmet birleştirir; ben birleştirmem)
-- **#60** iPad hızı (piksel bütçesi + büyük dokunmatikte parlama kapalı). **Geçici çözüm**, kalite düşürür; kalıcı çözüm bekliyor (aşağıda).
-- **#61** Oyun sonu E1 1. dilim (İstatistikler, Efsane+). **Oyun sonu 2. ve 3. dilim PR'ı** (Bekçi meydan okuması, Kadim Atlas) `claude/stardrift-oyun-sonu2` dalında; #61'i içerir.
-- Dallar (PR yok): `claude/stardrift-gemi-glb` ve `claude/stardrift-hangar-glb` (yükleyici: oyuncu gemisi ve hangar koridoru desteği, varsayılan KAPALI; model dosyaları repoda YOK), `claude/stardrift-ekonomi-tur2/3` (ekonomi belgeleri), `claude/stardrift-ipad-arastirma` (Tier 3–4 tasarımı).
+## 2. Hazır, birleşmeyi bekleyen dallar (Mehmet "toplu merge" dedi; sırayla birleşir, hepsi birbirinin üstüne kurulu)
+| Sıra | Dal | Sürüm | İçerik | PR |
+|---|---|---|---|---|
+| 1 | `claude/stardrift-hangar-yukleyici` | 1.68.6 | Hangar GLB koridor+kapı yükleyicisi, önyükleme, ışık dengesi, **6 istasyon r7 koridor/kapı modelleri**, eski iç donanımın gizlenmesi, `hangar_bellek` testi GLB'siz ölçer | **#69 açık** |
+| 2 | `claude/stardrift-props-sonda` | 1.68.7 | Kayıp sonda ve kaçak yük konteyneri modelleri | PR yok (açılacak) |
+| 3 | `claude/stardrift-gemi-isik2` | 1.68.9 | Hangar gemi ekranı: gölgeli üç noktalı ışık + ortam yansıması (masaüstü); gemi/NPC malzemelerinde normal harita x1,5, AO x1,4, anizotropik filtre 8; bellek testi beklenen doku 24 → 25 (tek seferlik ortam dokusu, sızıntı değil) | PR yok (açılacak) |
+| 4 | `claude/stardrift-sahin-r005` | 1.69.0 | **Şahin Çatal r005** (STD, 12 MB GPU). Mehmet: "Şahin daha iyi, koyalım" | PR yok (açılacak) |
+Her dalda `glb_yukleyici`, `hangar_geri`, `ipad_kokpit`, `hangar_bellek` (ve sonradan `toplu_regresyon`) PASS; hepsi yazılım ekran kartı (swiftshader) ile, **gerçek cihazda denenmedi**. Masaüstünde gölge/yansıma kare hızı ölçülmedi.
+Diğer açık: **#60** iPad hızı (geçici, kalite düşürür; Mehmet iPad işini sona bıraktı). #67 kapatıldı (yerini #68 aldı).
 
-## Geliştirme tarafında BEKLEYENLER (sırayla)
-1. **iPad hızı, kalıcı çözüm:** akıllı çözünürlük (yalnız yavaşlayınca düşsün) + hafif parlama; gerçek iPad'de `?tani=1` ölçümü (Mehmet'ten ekran görüntüsü) darboğazı gösterir. Şüpheli: kokpit camı gölge bulanıklığı, her karede ekran dokusu yükleme, 4x MSAA'lı parlama.
-2. **Tier 3–4 unvan görevleri (A modeli):** tasarım hazır (`docs/TIER34_TASARIM.md`). Kod yok. Kural: görev kredi/XP vermez; yalnız itibar, unvan ilerlemesi, kozmetik. Önce sayaç kaynakları doğrulanacak.
-3. **Ekonomi:** ölçüm belgesi `docs/EKONOMI_OLCUM.md` (Tur 1–3 kısmi). Eksik: süre başına kazanç botu, kaçak mal ölçümü, görevler, kalıntı, ölüm ücreti. Bulgu: öldürme kredisi düşman türünden bağımsız (`rand(90,160)`); öneri türe bağlamak, **uygulanmadı**, H1 (geç oyun kredi fazlası) ölçülmeden uygulanmayacak. **Ekonomide hiçbir değer değişmedi.**
-4. **Oyun sonu E2 (Yeni Döngü):** tasarım `docs/OYUN_SONU_TASARIM.md`; **kayıt şeması değişikliği içerir, Mehmet onayı şart**, yedek ve geri alma zorunlu. E1 dilimleri (İstatistikler, Efsane+, Bekçi meydan okuması, Kadim Atlas) bitti.
-5. **Firebase ve gerçek cihaz testleri:** `docs/FIREBASE_KONTROL.md` ve `docs/QA_GERCEK_CIHAZ.md` hazır; Mehmet'ten Firebase Console ekran görüntüleri ve iPad/iPhone testleri bekliyor. **Hiçbir test gerçek cihazda PASS işaretlenmedi.**
-6. **Menü/iPad bellek:** iPad kökeni belirsiz (Safari sekmeyi bellek yüzünden öldürüyordu); #59 sonrası çalışıyor, nedeni %100 doğrulanmadı.
-7. **Kara Liman benzeri bölge mekaniği:** başka sınıfın ana haritasına giren oyuncuya devriye uyarısı/kovma: **tasarım notu yazılacak**, sertlik (uyarı/kovma/ceza) Mehmet'in kararı.
-8. Ertelenenler (onaylı değil): T3 (ses verisi ertele), T4 (kayıt göçü), T5, T6, T8, T10, T11.
+## 3. Oyuna alınmayı bekleyen çizimler (Mehmet kararı)
+- **NPC'ler (Asset Factory, `claude/asset-factory-npc`, `deliveries/npc_hard_r2/`)**: oyun içi yakın ve uzak kıyas yapıldı. **Kurt (brute) ve Yağmacı (reaver) alınabilir** (öneri), Akbaba/korvet/kargo/tanker/kurye/madenci revizede (ticaret gemileri ve korvet uzak mesafede koyu/küçük). Oyuna alınan NPC yok.
+- Kapı çerçeveleri E2 (`deliveries/parti2/e2/`) teslim edildi, **oyunda denenmedi**.
+- Yük Devi ve Hayalet: mevcut mimari korunur, **sonra yalnız cila**. **Kaşif dokunulmaz.**
 
-## Asset tarafı (öncelik)
-Asset Factory dalı `claude/asset-factory-budget-mode`. Güncel durum ve karar noktaları ayrıca asset yol haritasında; özet:
-- **Kaşif kokpit seviyesi pilotu** onaylı (hi-poly + bake hattı, ≈4 derleme, toplam sert üst 22; harcanan ≈16,5). Sonuç şimdiki gemiden iyi değilse teslim sayılmaz.
-- Gemi dış modelleri: Şahin m002 ve Hayalet m001 aday, Yük m003 aday (hâlâ şimdikinin turuncu-kahve pas/kontrastından geride), Kaşif reddedildi.
-- Hangar koridoru r5 ve kapı: oyunda denendi (r3/r4 şimdikinden kötüydü), r5 henüz oyunda denenmedi. Hangar devamı (iç kapı, iç kabuk) onaylı DEĞİL.
-- Aşama 1 grup 1 (NPC, asteroit, Ankora) teslim edildi; oyunda yükleyiciyle görüntülendi, kalan gruplar için onay/plan bekliyor.
-- 3. prototip turu kapalı.
+## 4. Mehmet'in 11-27 kararları (özet; ayrıntı `DECISIONS.md` K57–K66)
+- **Global sanat yönü resetini onayladı:** premium sinematik hard sci-fi, oyuncak/blok/jenerik yok, her gemi ayrı kimlik, 50–150 m okunabilirlik. Sıra: Şahin → Akbaba → Kurt → Yağmacı → korvet ve ticaret → diğer NPC/özel → lider/patron.
+- Üretimden önce konsept (3 farklı konsept: üst/yan/ön/üç çeyrek/siyah silüet) ve onay; olumsuz referans = daha önceki dört başarısız görsel; olumlu referans panosu; gemi başına **GPU ≤ 40 MB**, **STD kademesi (≈12 MB) oyun içi varsayılan**, HD yalnız hangar; `_m` sürümü kalkar.
+- **Şahin Çatal (konsept B) seçildi**; r005 üretildi (kanopi gömülü, ölçek ipuçları, radyatör derinliği). **NPC'lerde onay sormadan referansa en uygun konsepti AF seçer**, ben oyun içi kıyası yapıp gösteririm.
+- Hangar r7 (gri-çelik, sade) ve gemi ışığı denemesi onaylı yönde; "toplu merge yapacağız".
+- Referans gerçekçilik kontrol listesi (a–g): geometrik derinlik, hiyerarşi, ölçek ipuçları (hatch/pencere/korkuluk), malzeme rolleri, fonksiyonel mühendislik, sınırlı palet, oyun kamerasında okunur detay. Her teslim puanlanır.
 
-## Kurallar (hatırlatma)
-Asset Factory talimatları yalnız Mehmet'in kararlarını iletmekle sınırlı; 3B çizim sunmadan önce oyun içi görüntü alınıp gönderilir (K24); gerçek cihazda denenmeyen hiçbir test PASS yazılmaz; PR'ları Mehmet birleştirir; kayıt şeması, Firebase kuralları, veri silme ayrı onay ister.
+## 5. Yarım kalan işler (sırayla)
+1. **PR'ları açmak:** sonda, ışık ve Şahin dalları için ayrı PR (Mehmet isterse); toplu merge sırası yukarıdaki tablo. Merge sonrası ana sürümde tüm istasyon hangarlarını, Şahin ve sondayı yeniden doğrula (Buzul/Kristal hangarını düzeltme sonrası yeniden çekemedim).
+2. **Roket modeli** (`prop_rocket_free/guided`) bağlı değil: roketler şu an düz resim (sprite); 3B modele geçiş ayrı iş.
+3. **Gemi üstü konum ışıkları ve küçük donanım** (oyun tarafı): Mehmet'e sorulacak.
+4. **NPC revizeleri** Asset Factory'de; her teslimi oyunda yakın/uzak kıyasla (`/tmp` betikleri yeniden yazılabilir: sahte NPC'yi uzağa doğur, öldürme yok).
+5. **Kapı çerçeveleri (E2)** oyun içi deneme; Kadim kapı özel tasarımı yok.
+6. **iPad hızı kalıcı çözüm (#60 geçici)**, gerçek iPad/iPhone testleri, Firebase kontrolü: Mehmet'ten ekran görüntüsü/cihaz gerekir. **Hiçbir test gerçek cihazda PASS işaretlenmedi.**
+7. Önceki nottan sürenler: Tier 3–4 unvan görevleri (tasarım hazır, kod yok; kural: kredi/XP yok), ekonomi turları (hiçbir değer değişmedi), oyun sonu E2 Yeni Döngü (**kayıt şeması değişikliği, Mehmet onayı şart**), Kara Liman benzeri bölge devriye uyarısı (sertlik Mehmet'in kararı).
+8. Lider/patron gemileri en sonda.
+
+## 6. Dersler / dikkat
+- **Hangar testi yanlış dosya yüklemişti:** test betiğinde yol değişimi `sed` ile yalnız ilk eşleşmede yapıldı; eski dosya yüklendi, AF'ye yanlış hangar geri bildirimi verildi (düzeltildi). Betik yollarını doğrulamadan bulgu yazma.
+- Hangar modeli ilk yüklemede geç gelirse animasyonda eski görünüm sonra yenisi görünürdü → önyükleme eklendi.
+- `tools/offline_list.py` `git ls-files` kullanır: yeni dosyalar önce `git add`.
+- NPC GLB'leri oyunda koyu görünmesinin kökü: ORM (metal/pürüzlülük/AO) ayarı + tek yön ışık; AF r2'de düzeltti. Dokuya gömülü ışık (mevcut NPC) uzaktan okunur.
+- Yeni model alınma kuralı: mevcudundan **açıkça** iyi olmayan oyuna girmez; her sunumda oyun içi görüntü (K24) ve dürüst değerlendirme.
+
+## 7. Kurallar (hatırlatma)
+Asset Factory talimatları Mehmet'in kararlarını iletmekle sınırlı; 3B çizim sunmadan önce oyun içi görüntü alınıp gönderilir; gerçek cihazda denenmeyen hiçbir test PASS yazılmaz; PR'ları Mehmet birleştirir; kayıt şeması, Firebase kuralları, veri silme ayrı onay ister; ekonomide ölçümsüz değer değişmez (şu ana dek hiçbiri değişmedi).
