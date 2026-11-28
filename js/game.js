@@ -682,9 +682,9 @@ function fireMissile(){
   if (!guided && save.ammoD <= 0){ toast(save.ammo > 0 ? 'Güdümlü roket için önce Kilit ile hedef seç.' : 'Roket kalmadı. Üste dönüp doldur.'); return; }
   if (guided) save.ammo--; else save.ammoD--;
   missileCd = guided ? 0.9 : 0.6; missileSide *= -1; persist();
-  const g = new THREE.Group();
+  const g = new THREE.Group(); let rkQuad = null;
   if (rocketTex && trailTex){
-    const rk = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 6.2 * 107 / 512), new THREE.MeshBasicMaterial({ map: rocketTex, transparent: true, alphaTest: 0.04, depthWrite: false, side: THREE.DoubleSide }));
+    const rk = rkQuad = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 6.2 * 107 / 512), new THREE.MeshBasicMaterial({ map: rocketTex, transparent: true, alphaTest: 0.04, depthWrite: false, side: THREE.DoubleSide }));
     const tr = new THREE.Mesh(new THREE.PlaneGeometry(14, 14 * 120 / 512), new THREE.MeshBasicMaterial({ map: trailTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     tr.position.x = -3.1 - 6.6; if (!guided){ rk.material.color.setHex(0xc8b79a); tr.material.opacity = 0.45; tr.scale.set(0.7, 0.7, 1); } g.add(rk); g.add(tr); g.userData.bb = true;
   } else {
@@ -693,6 +693,7 @@ function fireMissile(){
   for (let i = 0; i < 2; i++){ const f = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.4, 0.9), msMat); f.position.z = -1.2; f.rotation.z = i * Math.PI / 2; g.add(f); }
   const gl = sprite(msGlowTex, 4, 0.9); gl.position.z = -2; g.add(gl);
   }
+  if (window.__glb && window.__glb.prop) window.__glb.prop(guided ? 'rocket_guided' : 'rocket_free', g, { size: 9, yaw: Math.PI / 2, hide: rkQuad ? [rkQuad] : [] });   /* GLB roket (?glb=1): resim yerine 3B model; kuyruk izi aynen kalır */
   g.position.copy(rig.localToWorld(V(missileSide * 8.5, -2.0, -3.5)));
   const right = V(1, 0, 0).applyQuaternion(rig.quaternion);
   const dir = guided ? fwd.clone().addScaledVector(right, missileSide * 0.22).normalize() : rig.position.clone().addScaledVector(fwd, 500).sub(g.position).normalize();

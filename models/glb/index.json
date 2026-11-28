@@ -84,5 +84,11 @@
  },
  "ship_sahin": {
   "url": "models/glb/ship_sahin.glb"
+ },
+ "prop_rocket_free": {
+  "url": "models/glb/prop_rocket_free.glb"
+ },
+ "prop_rocket_guided": {
+  "url": "models/glb/prop_rocket_guided.glb"
  }
 }
