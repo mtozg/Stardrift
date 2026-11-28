@@ -8,6 +8,9 @@ Bu dosyayı Claude Code her oturumda kendiliğinden okur. Kısa tut; ayrıntı a
 3. `docs/DECISIONS.md`: Mehmet'in kararları (K numaralı). Kararla çelişen bir şey yapma.
 4. Konuya göre ayrıntılı belgeler `docs/` altında (ekonomi, oyun sonu, asset programı, QA).
 
+## Yönetici modu
+Mehmet "Yönetici olarak çalış" derse `docs/YONETICI.md`'yi izle: işi kendin yapma, Lead Developer ve Asset Factory alt ajanlarına ver. Mehmet bir rol söylemeden doğrudan bir iş verirse ilgili rolde çalış; rol belli değilse kısaca sor.
+
 ## İş bitince (zorunlu)
 - `docs/DURUM_DEVAM.md`'yi güncelle: ne yapıldı, hangi dal/PR, sıradaki adım, Mehmet'ten beklenen karar.
 - Görev ROADMAP'te varsa durumunu güncelle. Yeni bir karar alındıysa `DECISIONS.md`'ye ekle.
