@@ -2,6 +2,14 @@
 
 **Tarih:** 2026-11-28 (güncelleme: toplu merge sonrası) · **Ana sürüm:** `main` = 1.69.0 (#69, #71, #72, #73, #74 birleşti; ana sürüm swiftshader ile doğrulandı, regresyon PASS) · **Kural:** Mehmet PR'ları kendisi birleştirir; ben birleştirmem. **Nerede kaldığımızı unutma: bu belge.** (Önceki not 2026-11-21 tarihliydi; geliştirme "duraklatıldı, öncelik asset" kararı hâlâ geçerli, ancak Mehmet 11-27'de "oyun kodu geliştirmesine devam et" dedi.)
 
+## 0. SON NOKTA (2026-11-28 akşam, PC'ye geçiş öncesi; buradan devam et)
+- **Dal:** `claude/lead-roket-model` · **sürüm 1.69.3** (commit `6296285`, push edildi). PR yok, merge yok. Ana sürüm `main` = 1.69.0.
+- **İçerik:** roketler 3B model: güdümlü roket ölçek 15 + hafif parlama (1.69.2'de doğrulandı, güdümlü modelin yüklendiği teyitli); **serbest roket 1.69.3'te ölçek 20 + daha belirgin gövde parlaması** (görüntüsü Mehmet'e gönderildi: arkadan bakışta nozul ve kanatçıklar seçiliyor, gövde boyu kamera arkada olduğu için kısa görünüyor).
+- **Testler:** 1.69.2'de glb_yukleyici, hangar_geri, ipad_kokpit, toplu_regresyon, hangar_bellek hepsi PASS. **1.69.3 için test koşusu yarıda bırakıldı (sonuç yok);** devam edince önce bunları koş. Hepsi swiftshader, **gerçek cihazda denenmedi.**
+- **Yarım kalan / sıradaki adım:** (1) 1.69.3 testleri. (2) Yönetici oturumunun (Mehmet adına) isteği: 1.69.2 üzerinden `claude/lead-roket-guided` dalı: yalnız güdümlü roket 3B, serbest roket eski resim; **bu dal henüz AÇILMADI.** Yapılacak: `fireMissile` içinde prop çağrısını `guided` koşuluna bağla, `prop_rocket_free` dosyası/index girdisi çıkarılabilir, sürümü 1.69.4 yap, aynı 5 testi koş, push (PR/merge yok).
+- **Güdümlü roket testi notu:** oyunda güdümlü roket ancak roket seçimi `save.rSel = 'g'` iken ve kilit varken çıkar; test betiğinde bunu ayarla (yoksa iki atış da serbest olur).
+- **Mehmet'ten beklenen karar:** roketlerin hangi hâli alınsın: (a) iki roket 3B (`lead-roket-model`, 1.69.3), (b) yalnız güdümlü 3B (`lead-roket-guided`, açılacak), (c) hiçbiri (roketler eski resim). Ayrıca Kurt/Yağmacı için AF'nin çeşitlendirme turu bekleniyor ("hepsi aynı tip, LEGO gibi" geri bildirimi iletildi).
+
 ## 1. Ana koda alınanlar (main 1.68.3)
 - Oyun sonu E1 (#62), GLB entegrasyonu 1. dilim (#63: kaya, toplanabilir cevher, kırılan parça, monolit, lav, **Yük Devi**), kaya karanlık düzeltmesi (#66), **Yük Devi r011 + Hayalet r003 dış modelleri (#68)**.
 - 3B yükleyici (`js/glb.js`) **varsayılan AÇIK** (1.68.0). iPad'de otomatik kapalı (`?glb=1` ile açılabilir, kendi riskinle); bağlam kaybı olmuş cihazda kapalı.
