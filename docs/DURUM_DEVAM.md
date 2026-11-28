@@ -2,6 +2,12 @@
 
 **Tarih:** 2026-11-28 · **Ana sürüm:** `main` = 1.68.3 · **Kural:** Mehmet PR'ları kendisi birleştirir; ben birleştirmem. **Nerede kaldığımızı unutma: bu belge.** (Önceki not 2026-11-21 tarihliydi; geliştirme "duraklatıldı, öncelik asset" kararı hâlâ geçerli, ancak Mehmet 11-27'de "oyun kodu geliştirmesine devam et" dedi.)
 
+## 0. Son iş (2026-11-28): güdümlü roket 3B
+- **Dal:** `claude/lead-roket-guided-v2` (main 71bfe40 üstüne), **sürüm 1.69.4**. Roket GLB'leri (`prop_rocket_free/guided`) ve bağlama kodu `claude/lead-roket-model` dalından (5732ac0, 59dab63) alındı; serbest roket 3B bağı kaldırıldı. Yalnız güdümlü roket 3B (ölçek 15, hafif gövde parlaması, önyükleme yalnız güdümlü model); **serbest roket eski resim (Mehmet kararı)**. `lead-roket-model` 1.69.3 (serbest ölçek 20) bilerek alınmadı.
+- **Testler (yazılım ekran kartı, swiftshader; gerçek cihazda DENENMEDİ):** glb_yukleyici PASS (ilk denemede açılış hatası, yeniden çalıştırınca PASS), hangar_geri PASS, ipad_kokpit PASS, toplu_regresyon PASS, hangar_bellek PASS. Roketin oyun içi görüntüsü alınmadı.
+- **Mehmet'ten beklenen:** dalı gözden geçirip PR/merge kararı. Eski dallar `claude/lead-roket-model` ve yerel `claude/lead-roket-guided` (1.69.4 yerel değişiklik, aynı içerik) artık gereksiz olabilir.
+- **Sıradaki:** merge sonrası güdümlü roketi telefonda yatay oyunda gör (boyut/parlama), gerekirse cila.
+
 ## 1. Ana koda alınanlar (main 1.68.3)
 - Oyun sonu E1 (#62), GLB entegrasyonu 1. dilim (#63: kaya, toplanabilir cevher, kırılan parça, monolit, lav, **Yük Devi**), kaya karanlık düzeltmesi (#66), **Yük Devi r011 + Hayalet r003 dış modelleri (#68)**.
 - 3B yükleyici (`js/glb.js`) **varsayılan AÇIK** (1.68.0). iPad'de otomatik kapalı (`?glb=1` ile açılabilir, kendi riskinle); bağlam kaybı olmuş cihazda kapalı.
