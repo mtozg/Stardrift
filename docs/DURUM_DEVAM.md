@@ -2,10 +2,12 @@
 
 **Tarih:** 2026-11-28 · **Ana sürüm:** `main` = 1.68.3 · **Kural:** Mehmet PR'ları kendisi birleştirir; ben birleştirmem. **Nerede kaldığımızı unutma: bu belge.** (Önceki not 2026-11-21 tarihliydi; geliştirme "duraklatıldı, öncelik asset" kararı hâlâ geçerli, ancak Mehmet 11-27'de "oyun kodu geliştirmesine devam et" dedi.)
 
-## 0. Son iş (2026-11-28): güdümlü roket 3B
-- **Dal:** `claude/lead-roket-guided-v2` (main 71bfe40 üstüne), **sürüm 1.69.4**. Roket GLB'leri (`prop_rocket_free/guided`) ve bağlama kodu `claude/lead-roket-model` dalından (5732ac0, 59dab63) alındı; serbest roket 3B bağı kaldırıldı. Yalnız güdümlü roket 3B (ölçek 15, hafif gövde parlaması, önyükleme yalnız güdümlü model); **serbest roket eski resim (Mehmet kararı)**. `lead-roket-model` 1.69.3 (serbest ölçek 20) bilerek alınmadı.
-- **Testler (yazılım ekran kartı, swiftshader; gerçek cihazda DENENMEDİ):** glb_yukleyici PASS (ilk denemede açılış hatası, yeniden çalıştırınca PASS), hangar_geri PASS, ipad_kokpit PASS, toplu_regresyon PASS, hangar_bellek PASS. Roketin oyun içi görüntüsü alınmadı.
-- **Mehmet'ten beklenen:** dalı gözden geçirip PR/merge kararı. Eski dallar `claude/lead-roket-model` ve yerel `claude/lead-roket-guided` (1.69.4 yerel değişiklik, aynı içerik) artık gereksiz olabilir.
+## 0. Son iş (2026-11-28): güdümlü roket 3B (V-09)
+- **Dal:** `claude/lead-roket-guided-v2` (main 71bfe40 üstüne), **sürüm 1.69.5** (1.69.4 koduna yalnız sürüm artışı; kod aynı). Roket GLB'leri (`prop_rocket_free/guided`) ve bağlama kodu `claude/lead-roket-model` dalından (5732ac0, 59dab63) alındı; serbest roket 3B bağı kaldırıldı. Yalnız güdümlü roket 3B (ölçek 15, hafif gövde parlaması, önyükleme yalnız güdümlü model); **serbest roket eski resim (Mehmet kararı)**. `lead-roket-model` 1.69.3 (serbest ölçek 20) bilerek alınmadı.
+- **Ana klasördeki commit edilmemiş değişiklikler:** index.html, js/game.js, js/glb.js, offline.json origin'deki 1.69.4 commit'iyle birebir aynıydı (yeni iş yok), commit edilmedi. `.claude/` ve `work/` roketle ilgisiz, dokunulmadı.
+- **Testler (yazılım ekran kartı swiftshader; gerçek cihazda DENENMEDİ; 1.69.5, kendi portumda):** glb_yukleyici PASS (ilk denemede açılış hatası "Execution context was destroyed", yeniden çalıştırınca PASS), hangar_geri PASS, ipad_kokpit PASS, hangar_bellek PASS, toplu_regresyon PASS (ilk 3 denemede aynı açılış hatası; 4. ve 5. denemede PASS; bir sahte FAIL Windows konsol kodlamasından geldi, `PYTHONIOENCODING=utf-8` ile PASS). Açılış hatası test betiğinin ilk açılış yarışı; oyun hatası değil. Roketin oyun içi görüntüsü alınmadı.
+- **Test ortamı notu:** 8771 portunu başka oturumlar tutabiliyor ve eski sürümü sunabiliyor; testleri `BASE=http://localhost:<boş port>/` ile kendi sunucuna yönlendir ve sürümü doğrula. Playwright node paketi repoda yok (repo dışı klasör C:/Users/mehmt/pw_tools, `NODE_PATH` ile).
+- **Mehmet'ten beklenen:** dalı gözden geçirip PR/merge kararı (PR açılmadı). Eski dallar `claude/lead-roket-model` ve yerel `claude/lead-roket-guided` artık gereksiz olabilir.
 - **Sıradaki:** merge sonrası güdümlü roketi telefonda yatay oyunda gör (boyut/parlama), gerekirse cila.
 
 ## 1. Ana koda alınanlar (main 1.68.3)
