@@ -1,7 +1,7 @@
 # Stardrift — Yol Haritası ve Görev Kaydı
 
 Sahibi: HOD (Head of Development). Proje sahibi: Mehmet.
-Son güncelleme: 2026-11-28 · `main` 1.68.3 · açık PR #69 (1.68.6) + sırada 3 dal (aşağıda); toplu merge Mehmet'te
+Son güncelleme: 2026-11-29 · `main` 1.69.0 (toplu merge #69, #72, #73, #74 tamam; #71 ve #75 belge) · açık dallar aşağıda (roket, NPC)
 
 Kararlar için: [DECISIONS.md](DECISIONS.md)
 
@@ -55,15 +55,14 @@ Backlog · Planlandı · Devam · İnceleme · Test · Tamam · Bloke
 
 Lead Developer işleri tek dalda (`claude/stardrift-hod-system-np3akq`) sırayla yürütür; aynı anda tek açık kod PR'ı. Sprint 1 birleşme sırası tamamlandı (PR #28-#33). Kokpit kodu (`CK3`, `__ckb`) yalnızca yeni kokpit entegrasyonu PR'ında değişir.
 
-## Açık PR ve birleşmeyi bekleyen dallar (toplu merge: sırayla)
-| Sıra | PR / dal | Sürüm | İçerik | Durum |
-|---|---|---|---|---|
-| 1 | #69 `stardrift-hangar-yukleyici` | 1.68.6 | Hangar GLB koridor+kapı yükleyicisi, 6 istasyon r7 modelleri, önyükleme, ışık dengesi | PR açık; Mehmet birleştirecek |
-| 2 | `stardrift-props-sonda` | 1.68.7 | Kayıp sonda ve kaçak yük konteyneri modelleri | PR açılacak |
-| 3 | `stardrift-gemi-isik2` | 1.68.9 | Hangar gemi ışığı (gölge/yansıma) + malzeme ayrıntısı | PR açılacak |
-| 4 | `stardrift-sahin-r005` | 1.69.0 | Şahin Çatal r005 dış modeli (Mehmet onayı: "koyalım") | PR açılacak |
-| — | #60 | — | iPad hızı (geçici, kalite düşürür) | Mehmet iPad'i sona bıraktı |
-| — | #67 | — | Kapatıldı (yerine #68, birleşti) | — |
+## Açık PR ve birleşmeyi bekleyen dallar
+Toplu merge tamamlandı: #69 (hangar), #72 (sonda/konteyner), #73 (gemi ışığı), #74 (Şahin r005) main'de; `main` = 1.69.0.
+| Dal / PR | Sürüm | İçerik | Durum |
+|---|---|---|---|
+| `claude/lead-roket-guided-v2` | 1.69.5 | Yalnız güdümlü roket 3B (serbest roket eski resim kalır, Mehmet kararı) | **PR açılmadı**; swiftshader testleri PASS, gerçek cihazda denenmedi; karar Mehmet'te |
+| `claude/lead-roket-model` | 1.69.3 | Serbest roketi de 3B yapıyor | **Alınmadı** (Mehmet kararına aykırı); gereksiz olabilir |
+| #60 | — | iPad hızı (geçici, kalite düşürür) | Açık sayıldı (bu oturumda GitHub'dan doğrulanmadı); gerçek cihaz testi yok |
+| #67 | — | Kapatıldı (yerine #68) | — |
 
 ## Tamamlananlar (main 1.62.3 ve öncesi)
 Aşama 1-A/1-B/1-C/1-D (bölgeler, hedef renkleri, devriye çağrısı, rüşvet, taraf unvanları), K13 kaçak kapatma, K9 kargo kaydı, Kadim Bekçi (B-04), Başarımlar (B-05), regresyon seti (B-07), kokpit cam hissi (K29), K36 yeni pano görevleri, K37 Kadim yankı (450-750), K38 ölüm bedeli sınırı 2000 (hepsi Mehmet onaylı, PR #39), unvan görevleri 2. kademe (K32), başlangıç kargosu 16 (K30), kaçak XP (K31), bildirimler (K34), yetenek sıfırlama (B-06: zaten vardı, değişiklik gerekmedi).
@@ -93,13 +92,13 @@ Sanat yönü reseti onaylı (K60–K63); üretim sırası Şahin → Akbaba → 
 |---|---|---|---|
 | V-01 | Kaya/cevher/parça/monolit/lav modelleri + karanlık düzeltmesi | Lead Developer | Tamam (main: #63, #66) |
 | V-02 | Yük Devi r011 + Hayalet r003 dış modelleri | Asset Factory / Lead Developer | Tamam (main: #68, 1.68.3) |
-| V-03 | Hangar r7 (6 istasyon) + yükleyici + önyükleme | Asset Factory / Lead Developer | Hazır (#69), merge bekliyor |
-| V-04 | Kayıp sonda + kaçak yük konteyneri bağlama | Lead Developer | Hazır (dal), PR açılacak |
-| V-05 | Oyun içi gemi ışığı/yüzey detayı | Lead Developer | Hazır (dal); masaüstü kare hızı ölçülmedi |
-| V-06 | Şahin Çatal (konsept B) r005 | Asset Factory / Lead Developer | Hazır (dal 1.69.0), Mehmet "koyalım" dedi |
-| V-07 | NPC yeniden tasarımı (8 tür) | Asset Factory | Devam: Kurt, Yağmacı alınabilir (öneri); diğerleri revizede |
+| V-03 | Hangar r7 (6 istasyon) + yükleyici + önyükleme | Asset Factory / Lead Developer | Tamam (main: #69, 1.68.6) |
+| V-04 | Kayıp sonda + kaçak yük konteyneri bağlama | Lead Developer | Tamam (main: #72, 1.68.7) |
+| V-05 | Oyun içi gemi ışığı/yüzey detayı | Lead Developer | Tamam (main: #73, 1.68.9); masaüstü kare hızı ölçülmedi, gerçek cihaz yok |
+| V-06 | Şahin Çatal (konsept B) r005 | Asset Factory / Lead Developer | Tamam (main: #74, 1.69.0) |
+| V-07 | NPC yeniden tasarımı (8 tür) | Asset Factory | Devam: r5 (tür başına ayrı kimlik) derlemesi yarım (8 türden yalnız cargo/corvette tam; PC'de yeniden üretilecek). Oyuna alınan NPC yok; Kurt ve Yağmacı alınabilir önerisi Mehmet'te |
 | V-08 | Kapı çerçeveleri E2 | Asset Factory | Teslim, oyunda denenmedi |
-| V-09 | Roket modelinin bağlanması | Lead Developer | Backlog (roketler şu an sprite) |
+| V-09 | Roket modelinin bağlanması | Lead Developer | Güdümlü roket 3B hazır, dal `claude/lead-roket-guided-v2` (1.69.5; swiftshader PASS, gerçek cihaz yok), PR açılmadı, merge Mehmet'te. Serbest roket Mehmet kararıyla eski resim kalır (`lead-roket-model` 1.69.3 bu yüzden alınmadı) |
 | V-10 | Konum ışıkları ve ölçek ipucu donanımı (oyun tarafı) | Lead Developer | Backlog; Mehmet'e sorulacak |
 | V-11 | Lider ve patron gemileri | Asset Factory | En sonda |
 | V-12 | Gerçek cihaz testleri (iPhone/iPad), iPad kalıcı hız çözümü, Firebase kontrolü | Mehmet + Lead Developer | Bekliyor (cihaz/ekran görüntüsü gerekir) |
