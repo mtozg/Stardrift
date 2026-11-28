@@ -1,13 +1,13 @@
 # Durum ve devam notu (öncelik: gemi/NPC çizimleri ve entegrasyon)
 
-**Tarih:** 2026-11-28 · **Ana sürüm:** `main` = 1.68.3 · **Kural:** Mehmet PR'ları kendisi birleştirir; ben birleştirmem. **Nerede kaldığımızı unutma: bu belge.** (Önceki not 2026-11-21 tarihliydi; geliştirme "duraklatıldı, öncelik asset" kararı hâlâ geçerli, ancak Mehmet 11-27'de "oyun kodu geliştirmesine devam et" dedi.)
+**Tarih:** 2026-11-28 (güncelleme: toplu merge sonrası) · **Ana sürüm:** `main` = 1.69.0 (#69, #71, #72, #73, #74 birleşti; ana sürüm swiftshader ile doğrulandı, regresyon PASS) · **Kural:** Mehmet PR'ları kendisi birleştirir; ben birleştirmem. **Nerede kaldığımızı unutma: bu belge.** (Önceki not 2026-11-21 tarihliydi; geliştirme "duraklatıldı, öncelik asset" kararı hâlâ geçerli, ancak Mehmet 11-27'de "oyun kodu geliştirmesine devam et" dedi.)
 
 ## 1. Ana koda alınanlar (main 1.68.3)
 - Oyun sonu E1 (#62), GLB entegrasyonu 1. dilim (#63: kaya, toplanabilir cevher, kırılan parça, monolit, lav, **Yük Devi**), kaya karanlık düzeltmesi (#66), **Yük Devi r011 + Hayalet r003 dış modelleri (#68)**.
 - 3B yükleyici (`js/glb.js`) **varsayılan AÇIK** (1.68.0). iPad'de otomatik kapalı (`?glb=1` ile açılabilir, kendi riskinle); bağlam kaybı olmuş cihazda kapalı.
 - Oyunda yeni model olarak yalnız: kaya/cevher/parça/monolit/lav, Yük Devi, Hayalet. **Şahin, Kaşif, NPC'ler, hangar, sonda, konteyner: eski (prosedürel) görünüm.**
 
-## 2. Hazır, birleşmeyi bekleyen dallar (Mehmet "toplu merge" dedi; sırayla birleşir, hepsi birbirinin üstüne kurulu)
+## 2. ~~Hazır, birleşmeyi bekleyen dallar~~ (HEPSİ BİRLEŞTİ, 1.69.0) (Mehmet "toplu merge" dedi; sırayla birleşir, hepsi birbirinin üstüne kurulu)
 | Sıra | Dal | Sürüm | İçerik | PR |
 |---|---|---|---|---|
 | 1 | `claude/stardrift-hangar-yukleyici` | 1.68.6 | Hangar GLB koridor+kapı yükleyicisi, önyükleme, ışık dengesi, **6 istasyon r7 koridor/kapı modelleri**, eski iç donanımın gizlenmesi, `hangar_bellek` testi GLB'siz ölçer | **#69 açık** |
@@ -16,6 +16,10 @@
 | 4 | `claude/stardrift-sahin-r005` | 1.69.0 | **Şahin Çatal r005** (STD, 12 MB GPU). Mehmet: "Şahin daha iyi, koyalım" | PR yok (açılacak) |
 Her dalda `glb_yukleyici`, `hangar_geri`, `ipad_kokpit`, `hangar_bellek` (ve sonradan `toplu_regresyon`) PASS; hepsi yazılım ekran kartı (swiftshader) ile, **gerçek cihazda denenmedi**. Masaüstünde gölge/yansıma kare hızı ölçülmedi.
 Diğer açık: **#60** iPad hızı (geçici, kalite düşürür; Mehmet iPad işini sona bıraktı). #67 kapatıldı (yerini #68 aldı).
+
+## 2b. Yeni dal (PR yok, merge yok)
+- `claude/lead-roket-model` (1.69.2): roketler 3B model (serbest + güdümlü), ölçek 15, gövdeye kendi dokusuyla hafif parlama; modeller önyüklenir. Testler PASS (swiftshader). Güdümlü roket oyunda yalnız roket seçimi 'g' iken çıkar (`save.rSel`). Görüntüler Mehmet'e gönderildi; **Mehmet'in kararı bekleniyor** (al / alma). Gerçek cihazda denenmedi.
+- Kurt ve Yağmacı: Mehmet "yeni revize turunu bekleyelim" dedi; AF'ye "hepsi aynı tip, LEGO gibi" geri bildirimiyle tür başına palet/kaplama/işaret çeşitlendirmesi istendi.
 
 ## 3. Oyuna alınmayı bekleyen çizimler (Mehmet kararı)
 - **NPC'ler (Asset Factory, `claude/asset-factory-npc`, `deliveries/npc_hard_r2/`)**: oyun içi yakın ve uzak kıyas yapıldı. **Kurt (brute) ve Yağmacı (reaver) alınabilir** (öneri), Akbaba/korvet/kargo/tanker/kurye/madenci revizede (ticaret gemileri ve korvet uzak mesafede koyu/küçük). Oyuna alınan NPC yok.
@@ -31,7 +35,7 @@ Diğer açık: **#60** iPad hızı (geçici, kalite düşürür; Mehmet iPad iş
 
 ## 5. Yarım kalan işler (sırayla)
 1. **PR'ları açmak:** sonda, ışık ve Şahin dalları için ayrı PR (Mehmet isterse); toplu merge sırası yukarıdaki tablo. Merge sonrası ana sürümde tüm istasyon hangarlarını, Şahin ve sondayı yeniden doğrula (Buzul/Kristal hangarını düzeltme sonrası yeniden çekemedim).
-2. **Roket modeli** (`prop_rocket_free/guided`) bağlı değil: roketler şu an düz resim (sprite); 3B modele geçiş ayrı iş.
+2. **Roket modeli:** `claude/lead-roket-model` dalında hazır (1.69.2), Mehmet kararı bekliyor.
 3. **Gemi üstü konum ışıkları ve küçük donanım** (oyun tarafı): Mehmet'e sorulacak.
 4. **NPC revizeleri** Asset Factory'de; her teslimi oyunda yakın/uzak kıyasla (`/tmp` betikleri yeniden yazılabilir: sahte NPC'yi uzağa doğur, öldürme yok).
 5. **Kapı çerçeveleri (E2)** oyun içi deneme; Kadim kapı özel tasarımı yok.

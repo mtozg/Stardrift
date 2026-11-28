@@ -93,13 +93,13 @@ Sanat yönü reseti onaylı (K60–K63); üretim sırası Şahin → Akbaba → 
 |---|---|---|---|
 | V-01 | Kaya/cevher/parça/monolit/lav modelleri + karanlık düzeltmesi | Lead Developer | Tamam (main: #63, #66) |
 | V-02 | Yük Devi r011 + Hayalet r003 dış modelleri | Asset Factory / Lead Developer | Tamam (main: #68, 1.68.3) |
-| V-03 | Hangar r7 (6 istasyon) + yükleyici + önyükleme | Asset Factory / Lead Developer | Hazır (#69), merge bekliyor |
-| V-04 | Kayıp sonda + kaçak yük konteyneri bağlama | Lead Developer | Hazır (dal), PR açılacak |
-| V-05 | Oyun içi gemi ışığı/yüzey detayı | Lead Developer | Hazır (dal); masaüstü kare hızı ölçülmedi |
-| V-06 | Şahin Çatal (konsept B) r005 | Asset Factory / Lead Developer | Hazır (dal 1.69.0), Mehmet "koyalım" dedi |
+| V-03 | Hangar r7 (6 istasyon) + yükleyici + önyükleme | Asset Factory / Lead Developer | Tamam (main 1.69.0, #69) |
+| V-04 | Kayıp sonda + kaçak yük konteyneri bağlama | Lead Developer | Tamam (main, #72) |
+| V-05 | Oyun içi gemi ışığı/yüzey detayı | Lead Developer | Tamam (main, #73); masaüstü kare hızı ölçülmedi |
+| V-06 | Şahin Çatal (konsept B) r005 | Asset Factory / Lead Developer | Tamam (main 1.69.0, #74) |
 | V-07 | NPC yeniden tasarımı (8 tür) | Asset Factory | Devam: Kurt, Yağmacı alınabilir (öneri); diğerleri revizede |
 | V-08 | Kapı çerçeveleri E2 | Asset Factory | Teslim, oyunda denenmedi |
-| V-09 | Roket modelinin bağlanması | Lead Developer | Backlog (roketler şu an sprite) |
+| V-09 | Roket modelinin bağlanması | Lead Developer | Hazır: `claude/lead-roket-model` (1.69.2), Mehmet kararı bekliyor |
 | V-10 | Konum ışıkları ve ölçek ipucu donanımı (oyun tarafı) | Lead Developer | Backlog; Mehmet'e sorulacak |
 | V-11 | Lider ve patron gemileri | Asset Factory | En sonda |
 | V-12 | Gerçek cihaz testleri (iPhone/iPad), iPad kalıcı hız çözümü, Firebase kontrolü | Mehmet + Lead Developer | Bekliyor (cihaz/ekran görüntüsü gerekir) |
