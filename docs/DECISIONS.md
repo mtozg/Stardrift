@@ -129,6 +129,23 @@ Mehmet blanket izin verdi; ekonomiye dokunan her madde PR'da kırmızı uyarıyl
 | K55 | **Hayalet r007 oyunda (Kapı 1 onaylı, dikme gerçekçiliği).** r006'nın üstüne yalnız direk malzemesi/pahı/cıvata/derz. `CK3.hayalet` q aynı, sırt 4 noktada 3 px farklı (pah yüzünden). Ekonomiye dokunmaz | Uygulandı (1.66.4) |
 | K56 | **Varlık yenileme: sanat dili korunur, Dengeli Geliştirme, kontrollü prototip.** Mevcut gemi/istasyon/çevre çizimlerinin palet, siluet ve karakteristik detayları değişmez. Aşama 1 (asteroit + en sık 4 NPC + Ankora, 19 derleme) prensipte onaylı ama önce prototip (1 NPC, 1 asteroit türü, Ankora) ve gerçek iPhone/iPad ölçümü; kalan Aşama 1 ve Aşama 2+ ayrı onay bekliyor. Üretim henüz başlamadı. Ekonomiye dokunmaz | Onaylandı (planlama) |
 
+## 2026-11-21 → 2026-11-28 (oturum özeti: varlık yenileme, GLB entegrasyonu, sanat yönü)
+
+Not: K57–K66 bu oturumda Mehmet'in söylediklerinin özetidir; ayrıntı ve tarihler `DURUM_DEVAM.md` ve PR geçmişinde.
+
+| ID | Karar | Kapsam / kısıt | Ajan |
+|---|---|---|---|
+| K57 | **Geliştirme duraklatıldı, öncelik varlık çizimleri** (11-21). 11-27'de Mehmet: "oyun kodu geliştirmesine devam et". | Çizim işleri (Şahin, NPC, hangar) öncelikli; kod işleri onaylı ve risksiz olanlarla sınırlı | Lead Developer |
+| K58 | **3B model yükleyici varsayılan AÇIK** (1.68.0); iPad ve bağlam kaybı olan cihazda otomatik kapalı. Eksik/bozuk model → prosedürel kabuğa düşer. | Yalnız görünüm; ekonomi yok | Lead Developer |
+| K59 | **Yük Devi ve Hayalet yeni dış modelleri oyunda (PR #63, #68).** Şahin bu PR'lardan çıkarıldı (eski kalır). Yük/Hayalet için sonra yalnız cila; **Kaşif kesinlikle değişmeyecek.** | Mehmet: "güzel duruyorlar, yükleyelim" | Lead Developer, Asset Factory |
+| K60 | **Global sanat yönü reseti ONAYLANDI** (11-27): premium sinematik hard sci-fi; oyuncak/low-poly blok/jenerik uçak/rastgele parça kabul edilmez; her gemi ayrı silüet, mühendislik mantığı, malzeme kimliği; 50–150 m okunabilirlik. Üretim sırası: Şahin, Akbaba (raider), Kurt (brute), Yağmacı (reaver), korvet+ticaret, diğer NPC/özel, lider/patron. | Önce görsel sunum, sonra onay, sonra üretim; Mehmet'in dört başarısız görseli yalnız NEGATİF referans; olumlu referans panosu onaya sunulur | Asset Factory |
+| K61 | **Teknik standart:** gemi başına GPU belleği ≤ 40 MB; **STD kademesi (≈12 MB: base 1024/normal 1024/ORM 512/emissive 256) oyun içi varsayılan** (mobil+masaüstü), HD (≈33 MB) yalnız hangar; `_m` sürümü kalkar. Mevcut AF teknik standartları ve QC korunur. | AF mevcut onaylı GLB, oyun kodu ve main'e dokunmaz; entegrasyon Lead Developer'da | Asset Factory, Lead Developer |
+| K62 | **Şahin için konsept B (Çatal) seçildi** (A Mızrak, C Binici elendi). Şahin r005 (kanopi gömülü, ölçek ipuçları) üretildi; Mehmet 11-28: **"Şahin daha iyi, oyuna koyalım."** | `claude/stardrift-sahin-r005` (1.69.0) toplu merge sırasında; kırmızı kimlik/kanopi iç karanlığı küçük cila sonra | Lead Developer |
+| K63 | **NPC'lerde onay sormadan ilerleme:** referansa (Starfield tarzı endüstriyel modüler gemi) en uygun konsepti AF seçer; Akbaba için konsept A (Çalıntı Çekirdek). AF revize ve üretimi yapıp gönderir; oyun içi kıyası Lead Developer yapar. NPC için gerçekçilik kontrol listesi (a–g) puanı zorunlu. | Oyuna alma kararı yine Mehmet'te (Kurt ve Yağmacı önerildi) | Asset Factory |
+| K64 | **Hangar r7 yönü onaylı:** gri-çelik sade koridor, 6 istasyon paleti; eski iç donanım yeni koridor yüklenince gizlenir; modeller önyüklenir. **"Toplu merge yapacağız"**: #69 → sonda → ışık → Şahin. | PR'ları Mehmet birleştirir | Lead Developer |
+| K65 | **Oyun içi gemi ışığı ve yüzey detayı denemesi** (Mehmet: "d'deki maddeleri deneyelim"): hangar gemisi gölge + üç noktalı ışık + ortam yansıması (yalnız masaüstü), normal harita/AO/anizotropi artışı. Dokunmatikte eski sade ışık. | Gerçek masaüstünde kare hızı ölçülmedi; kötü çıkarsa `window.__hgLux = 0` ile kapanır | Lead Developer |
+| K66 | **Ekonomi:** hiçbir değer değişmedi (ölçüm ve belge aşaması). iPad hızı işi sona bırakıldı (#60 geçici). | Ekonomi değişikliği ölçüm ve onay ister | Lead Developer |
+
 ## Önceden geçerli olan kurallar
 - Rütbeler: Çaylak 0 · Pilot 970 · Usta Pilot 2790 · Kaptan 5830 · Komodor 10780 · Efsane 18620 XP (`js/game.js` RANKS). Mehmet onayı olmadan değişmez.
 - Kapı ücretleri 250 / 600 / 1200 kredi; taraf değiştirme 1200 XP + 4000 kredi + Dost itibar. Mehmet onayı olmadan değişmez.
