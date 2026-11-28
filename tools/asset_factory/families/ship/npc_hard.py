@@ -10,11 +10,29 @@ from families.ship.yuk_ext import orient_outward
 from families.ship.yuk_fused import box_bm, boolean, union_all, diff_all, ring_bm
 from families.ship.sahin_catal import loft, loft_x, plate, tube
 
-MATS = ['pir_gray', 'pir_gray2', 'pir_orange', 'pir_titan', 'pir_gun', 'pir_heat', 'pir_glass', 'emit_redhot', 'emit_blue', 'emit_red', 'pir_white', 'pir_blue', 'pir_yellow']
+MATS = ['pir_gray', 'pir_gray2', 'pir_orange', 'pir_titan', 'pir_gun', 'pir_heat', 'pir_glass', 'emit_redhot', 'emit_blue', 'emit_red', 'pir_white', 'pir_blue', 'pir_yellow', 'pir_rubber']
 SLOT = {m: i for i, m in enumerate(MATS)}
 
 
+def _soften(bm):
+    """küp ilkel görünümünü kır: 6 yüzlü kutu parçalarının kenarlarını kır (LEGO hissi)"""
+    if len(bm.faces) == 6 and len(bm.verts) == 8:
+        xs = [v.co.x for v in bm.verts]; ys = [v.co.y for v in bm.verts]; zs = [v.co.z for v in bm.verts]
+        m = min(max(xs) - min(xs), max(ys) - min(ys), max(zs) - min(zs))
+        if m > 0.02:
+            bmesh.ops.bevel(bm, geom=list(bm.edges), offset=min(0.03, m * 0.22), segments=1, affect='EDGES')
+
+
+def repaint(objs, mats, palmap):
+    """tür paleti: slot başına malzemeyi değiştir (geometri/slot dizini aynı kalır)"""
+    for ob in objs:
+        for i, m in enumerate(MATS):
+            if i < len(ob.data.materials):
+                ob.data.materials[i] = mats[palmap.get(m, m)]
+
+
 def _obj(name, bm, mat, mats, role='body'):
+    _soften(bm)
     orient_outward(bm)
     for v in bm.verts:
         v.co = geo.g2b(Vector(v.co))
@@ -213,6 +231,11 @@ def build_akbaba(spec, mats):
     for sx in (-1, 1):                                                                   # ince emissive ışık şeritleri (uzaktan okunur)
         small('lstrip', box_bm((sx * (cap_w(2.4) - 0.003), 0.0, 2.4), (0.035, 0.03, 1.8)), 'emit_blue')
         small('lstrip2', box_bm((CX + sx * 1.152, 0.0, -2.2), (0.035, 0.03, 2.2)), 'emit_blue')
+    for k in range(3):                                                                   # avcı pençesi işareti (3 diyagonal çizgi)
+        small('talon', _rot_z(box_bm((-0.12 + k * 0.12, 0.50 - k * 0.012, 2.5), (0.035, 0.012, 0.5)), 0.45, (-0.12 + k * 0.12, 0.50, 2.5)), 'pir_yellow')
+    seg7(small, '23', (-1.29, -0.5, 0.2), 0.28, 'pir_yellow', axis='x', face=-1)
+    seg7(small, '07', (CX + 1.16, 0.5, -2.6), 0.4, 'pir_yellow', axis='x', face=1)
+    repaint(out_body + out_hi, mats, {'pir_gray': 'pir_rust', 'pir_gray2': 'pir_titan', 'pir_orange': 'pir_yellow'})
     socks = [{'name': 'ANCH_ENG_1', 'loc': tuple(geo.g2b(Vector((CX, 0.0, -4.30)))), 'dir': (0.0, 1.0, 0.0), 'extras': {'kind': 'engine'}},
              {'name': 'ANCH_ENG_2', 'loc': tuple(geo.g2b(Vector((-1.55, -0.20, -3.42)))), 'dir': (0.0, 1.0, 0.0), 'extras': {'kind': 'engine'}}]
     for i, p in enumerate(((0.0, 0.18, 4.2), (-1.55, 0.17, -2.9), (CX, 1.34, -1.4)), 1):
@@ -225,7 +248,7 @@ def build_akbaba(spec, mats):
 def build_kurt(spec, mats):
     """KURT (brute, ağır zırhlı korsan): geniş kama gövde, katmanlı zırh, yan sponson+taret, arkada 3 kafes motor kulesi, sırtta kayışlı yakıt tankları."""
     P = spec['params']; D = 0.012
-    hs = [(-3.6, 1.5, 0.75, 0.65, 4.0), (-2.6, 2.0, 0.90, 0.70, 4.0), (-0.5, 2.1, 0.95, 0.70, 4.0), (1.5, 1.6, 0.80, 0.60, 3.8), (3.0, 0.9, 0.55, 0.45, 3.4), (4.0, 0.35, 0.30, 0.25, 3.0), (4.5, 0.10, 0.09, 0.09, 2.4)]
+    hs = [(-3.6, 1.5, 0.75, 0.65, 4.0), (-2.6, 2.0, 0.90, 0.70, 4.0), (-0.5, 2.1, 0.95, 0.70, 4.0), (1.5, 1.6, 0.80, 0.60, 3.8), (3.0, 0.95, 0.55, 0.45, 3.6), (4.0, 0.62, 0.38, 0.30, 4.0), (4.45, 0.50, 0.30, 0.24, 4.0), (4.5, 0.20, 0.12, 0.10, 3.0)]
     hull = _obj('hull', loft(hs), 'pir_gray2', mats)
 
     def hw(z):
@@ -244,10 +267,10 @@ def build_kurt(spec, mats):
         parts.append(_obj('tur', tube((sx * 2.0, 0.40, 0.6), (sx * 2.0, 0.66, 0.6), 0.34, 0.28, 24), 'pir_titan', mats))
     # motor bloğu + 3 kule tabanı
     parts.append(_obj('eblk', box_bm((0.0, 0.0, -3.55), (3.2, 1.3, 0.8)), 'pir_titan', mats))
-    # sırt yakıt tankları (kayışlı, turuncu-kahve) iki yanda
+    # sırtta füze/mühimmat blokları (tank değil: Kurt'un kimliği zırh + silah)
     for sx in (-1, 1):
-        parts.append(_obj('tank', loft([(-2.3, 0.28, 0.28, 0.28, 2.0, sx * 1.0, 1.25), (-1.7, 0.36, 0.36, 0.36, 2.0, sx * 1.0, 1.25), (0.0, 0.36, 0.36, 0.36, 2.0, sx * 1.0, 1.25), (0.5, 0.22, 0.22, 0.22, 2.0, sx * 1.0, 1.25)], 28), 'pir_orange', mats))
-        parts.append(_obj('tmnt', box_bm((sx * 1.0, 1.0, -1.1), (0.6, 0.2, 1.4)), 'pir_titan', mats))
+        parts.append(_obj('mpod', box_bm((sx * 1.0, 1.22, -1.0), (0.95, 0.5, 2.0)), 'pir_gray2', mats))
+        parts.append(_obj('mpodc', box_bm((sx * 1.0, 1.52, -1.0), (0.80, 0.08, 1.8)), 'pir_gray', mats))
     union_all(hull, parts)
     core = hull
     ENG = [(0.0, 0.0, 0.62), (-1.05, 0.05, 0.42), (1.05, 0.05, 0.42)]
@@ -314,26 +337,23 @@ def build_kurt(spec, mats):
     # köprü: dar, alçak, gömülü kanopi
     small('cframe', loft([(2.4, 0.46, 0.05, 0.10, 3.0, 0, 0.60), (2.9, 0.70, 0.09, 0.14, 3.2, 0, 0.60), (3.5, 0.50, 0.07, 0.12, 3.0, 0, 0.52)]), 'pir_titan')
     small('glass', loft([(2.55, 0.34, 0.06, 0.0, 3.0, 0, 0.62), (2.95, 0.56, 0.085, 0.0, 3.2, 0, 0.615), (3.4, 0.36, 0.06, 0.0, 3.0, 0, 0.54)]), 'pir_glass')
-    # 3 kafes motor kulesi + nozul
+    # 3 zırhlı egzoz kanalı (kafes kule DEĞİL: Akbaba'dan ayrı mühendislik ailesi)
     for (x, y, r) in ENG:
-        small('bell', tube((x, y, -4.5), (x, y, -4.0), r, r * 0.85, 36, cap=False), 'pir_heat')
-        small('ncore', tube((x, y, -4.43), (x, y, -4.40), r * 0.55, None, 28), 'emit_redhot')
-        small('nblue', tube((x, y, -4.435), (x, y, -4.425), r * 0.2, None, 18), 'emit_blue')
-        small('nlip', tube((x, y, -4.56), (x, y, -4.49), r * 1.12, r * 1.10, 36, cap=False), 'pir_titan')
-        for k in range(6):
-            a = k * math.pi / 3
-            small('lat', tube((x + math.cos(a) * r * 1.35, y + math.sin(a) * r * 1.35, -3.3), (x + math.cos(a) * r * 1.1, y + math.sin(a) * r * 1.1, -4.4), 0.035, None, 8), 'pir_gun')
-        for z in (-3.7, -4.05):
-            small('latr', tube((x, y, z), (x, y, z + 0.03), r * 1.3, None, 32, cap=False), 'pir_gun')
+        eng_duct(small, x, y, r, -4.5)
     # sponson taret namluları
     for sx in (-1, 1):
         small('barrel', tube((sx * 2.0, 0.55, 0.9), (sx * 2.0, 0.55, 2.6), 0.08, 0.065, 12), 'pir_gun')
         small('shroud', tube((sx * 2.0, 0.55, 0.6), (sx * 2.0, 0.55, 1.3), 0.16, 0.14, 16), 'pir_titan')
         small('muz', tube((sx * 2.0, 0.55, 2.55), (sx * 2.0, 0.55, 2.72), 0.11, 0.08, 12), 'pir_gun')
-    # tank kayışları
+    # füze tüpleri (blok önü) + kauçuk taret contaları + uyarı bantları + seri no
     for sx in (-1, 1):
-        for k in range(4):
-            small('strap', tube((sx * 1.0, 1.25, -2.1 + k * 0.55), (sx * 1.0, 1.25, -2.1 + k * 0.55 + 0.08), 0.375, None, 28, cap=False), 'pir_titan')
+        for cx_ in (-0.28, 0.0, 0.28):
+            for yy in (1.12, 1.38):
+                small('mtube', tube((sx * 1.0 + cx_, yy, -0.02), (sx * 1.0 + cx_, yy, 0.04), 0.09, None, 14), 'pir_gun')
+                small('mring', tube((sx * 1.0 + cx_, yy, 0.0), (sx * 1.0 + cx_, yy, 0.05), 0.115, None, 14, cap=False), 'pir_rubber')
+        small('tseal', tube((sx * 2.0, 0.40, 0.6), (sx * 2.0, 0.44, 0.6), 0.37, None, 28, cap=False), 'pir_rubber')
+        hazard(small, (sx * 2.54, 0.0, -1.6), (sx * 2.54, 0.0, 1.4), 0.16, axis='x')
+    seg7(small, '47', (0.0, 1.03, -1.9), 0.5, 'pir_yellow', axis='y', face=1)
     # prow ram sırtı ve kancalar
     small('ram', box_bm((0.0, 0.05, 3.9), (0.20, 0.5, 0.9)), 'pir_titan')
     for sx in (-1, 1):
@@ -370,6 +390,7 @@ def build_kurt(spec, mats):
     for sx in (-1, 1):
         small('lstrip', box_bm((sx * (hw(0.8)[0] - 0.01), 0.35, 0.3), (0.035, 0.03, 3.4)), 'emit_blue')
         small('lstrip2', box_bm((sx * 2.6, -0.1, -1.0), (0.035, 0.03, 3.0)), 'emit_blue')
+    repaint(out_body + out_hi, mats, {'pir_gray': 'pir_dgray', 'pir_orange': 'pir_yellow'})
     socks = []
     for i, (x, y, r) in enumerate(ENG, 1):
         socks.append({'name': 'ANCH_ENG_%d' % i, 'loc': tuple(geo.g2b(Vector((x, y, -4.43)))), 'dir': (0.0, 1.0, 0.0), 'extras': {'kind': 'engine'}})
@@ -384,7 +405,7 @@ def build_yagmaci(spec, mats):
     """YAĞMACI (reaver, korsan kurtarma mavnası): iki farklı gövde bölümü kafes çerçeveyle bağlı (asimetrik), çerçevede yüklü konteyner, yan vinç kolu+kıskaç,
     arkada eşit olmayan 2 kafes motor kulesi, tank kümesi, kesici kol. Doğaçlama ama mekanik olarak bütünleşik."""
     P = spec['params']; D = 0.012
-    fs = [(1.0, 0.70, 0.55, 0.45, 3.4, 0.0, 0.0), (2.2, 1.05, 0.70, 0.55, 3.4, 0.0, 0.05), (3.8, 0.85, 0.55, 0.45, 3.2, 0.0, 0.05), (5.0, 0.35, 0.28, 0.22, 2.8, 0.0, 0.0), (5.6, 0.10, 0.09, 0.08, 2.3, 0.0, 0.0)]
+    fs = [(1.0, 0.70, 0.55, 0.45, 3.4, 0.0, 0.0), (2.2, 1.05, 0.70, 0.55, 3.4, 0.0, 0.05), (3.8, 0.85, 0.55, 0.45, 3.2, 0.0, 0.05), (4.5, 0.62, 0.40, 0.32, 3.4, 0.0, 0.03), (4.9, 0.45, 0.30, 0.24, 3.2, 0.0, 0.0), (4.95, 0.20, 0.12, 0.10, 2.6, 0.0, 0.0)]
     fore = _obj('fore', loft(fs), 'pir_gray', mats)
     aft_s = [(-4.2, 1.5, 0.95, 0.8, 4.0, -0.15, 0.1), (-3.2, 1.95, 1.1, 0.9, 4.0, -0.15, 0.1), (-1.6, 1.95, 1.1, 0.9, 4.0, -0.15, 0.1), (-0.9, 1.4, 0.85, 0.7, 3.6, -0.1, 0.05)]
     aft = _obj('aft', loft(aft_s), 'pir_gray2', mats)
@@ -438,20 +459,26 @@ def build_yagmaci(spec, mats):
         cb = f.calc_center_median(); gx, gy, gz = cb.x, cb.z, -cb.y
         cur = MATS[f.material_index]
         if cur in ('pir_gray', 'pir_gray2'):
-            if gz > 4.2:
+            if gz > 4.3:
                 f.material_index = SLOT['pir_gray']
             elif gz < -4.1:
                 f.material_index = SLOT['pir_heat']
             elif gy < -0.15:
                 f.material_index = SLOT['pir_titan'] if int((gz + 6) / 0.8) % 2 else SLOT['pir_gray2']
             else:
-                h = (int((gx + 4.0) / 0.55) * 73856093 ^ int((gz + 6.0) / 0.5) * 19349663 ^ int((gy + 2.0) / 0.4) * 83492791) % 14
-                if h in (0, 1, 2):
+                h = (int((gx + 4.0) / 0.55) * 73856093 ^ int((gz + 6.0) / 0.5) * 19349663 ^ int((gy + 2.0) / 0.4) * 83492791) % 11
+                if h in (0, 1):
                     f.material_index = SLOT['pir_gray'] if cur == 'pir_gray2' else SLOT['pir_gray2']
-                elif h == 3:
+                elif h == 2:
                     f.material_index = SLOT['pir_orange']
-                elif h == 4:
+                elif h == 3:
                     f.material_index = SLOT['pir_titan']
+                elif h in (4, 5):
+                    f.material_index = SLOT['pir_white']                                   # eşleşmeyen yama plakalar (solmuş mavi)
+                elif h == 6:
+                    f.material_index = SLOT['pir_blue']                                    # (toz-kahve)
+                elif h == 7:
+                    f.material_index = SLOT['pir_yellow']                                  # (ağartılmış)
     bm.to_mesh(core.data); bm.free()
     if P.get('bevel_m', 0) > 0:
         mb = core.modifiers.new('bev', 'BEVEL'); mb.width = P['bevel_m']; mb.segments = 2; mb.limit_method = 'ANGLE'; mb.angle_limit = math.radians(30)
@@ -540,6 +567,13 @@ def build_yagmaci(spec, mats):
     for sx in (-1, 1):
         small('lstrip', box_bm((sx * (fw(2.6) - 0.003), 0.15, 2.6), (0.035, 0.03, 2.2)), 'emit_blue')
         small('lstrip2', box_bm((sx * 2.1 - 0.15, 0.3, -2.4), (0.035, 0.03, 3.4)), 'emit_blue')
+    for k in range(7):                                                                   # kaynak izi dikişleri (kabarık boncuk)
+        small('weld', box_bm((-0.2 + (k % 3 - 1) * 0.9, 1.1, -3.7 + k * 0.38), (0.8 - (k % 2) * 0.35, 0.025, 0.04)), 'pir_gun')
+    for sx_ in (-1, 1):
+        small('xs1', _rot_z(box_bm((1.83, 0.45 + sx_ * 0.0, -2.6), (0.015, 0.1, 1.5)), 0.6, (1.83, 0.45, -2.6)), 'pir_yellow')
+    small('xs2', _rot_z(box_bm((1.83, 0.45, -2.6), (0.015, 0.1, 1.5)), -0.6, (1.83, 0.45, -2.6)), 'pir_yellow')
+    seg7(small, '13', (1.83, -0.2, -3.0), 0.45, 'pir_yellow', axis='x', face=1)
+    repaint(out_body + out_hi, mats, {'pir_gray': 'pir_patchg', 'pir_gray2': 'pir_rust', 'pir_orange': 'pir_yellow', 'pir_white': 'pir_patchb', 'pir_blue': 'pir_dust', 'pir_yellow': 'pir_white'})
     socks = []
     for i, (x, y, r) in enumerate(ENG, 1):
         socks.append({'name': 'ANCH_ENG_%d' % i, 'loc': tuple(geo.g2b(Vector((x, y, -4.83)))), 'dir': (0.0, 1.0, 0.0), 'extras': {'kind': 'engine'}})
@@ -631,7 +665,7 @@ def build_generic(spec, mats, C):
                 h = (int((gx + 4.0) / 0.55) * 73856093 ^ int((gz + 8.0) / 0.5) * 19349663 ^ int((gy + 2.0) / 0.4) * 83492791) % 12
                 if h in (0, 1, 2):
                     f.material_index = SLOT[alt] if cur == mainm else SLOT[mainm]
-                elif h in (3, 4):
+                elif h in (3, 4) and C.get('acc_blocks', 1):
                     f.material_index = SLOT[acc]                                       # büyük renk blokları (100–170 m okunur)
                 elif h == 5:
                     f.material_index = SLOT['pir_titan']
@@ -656,7 +690,7 @@ def build_generic(spec, mats, C):
     small('cframe', loft([(cz0, cw * 0.4, 0.05, 0.10, 2.8, 0, cy), (zm - 0.25, cw * 1.05, 0.09, 0.14, 3.0, 0, cy + 0.01), (zm + 0.35, cw * 0.95, 0.08, 0.14, 3.0, 0, cy - 0.04), (cz1, cw * 0.4, 0.04, 0.08, 2.6, 0, cy - 0.12)]), 'pir_titan')
     small('glass', loft([(cz0 + 0.15, cw * 0.3, 0.06, 0.0, 2.8, 0, cy + 0.02), (zm - 0.25, cw * 0.85, 0.085, 0.0, 3.0, 0, cy + 0.025), (zm + 0.3, cw * 0.78, 0.075, 0.0, 3.0, 0, cy - 0.025), (cz1 - 0.15, cw * 0.3, 0.045, 0.0, 2.8, 0, cy - 0.10)]), 'pir_glass')
     for (x, y, r) in C['engs']:
-        tower(small, x, y, r, zend)
+        (ENGINE.get(C.get('engine', 'lattice')) or tower)(small, x, y, r, zend)
     cues(small, lambda z: hw(z)[0], C['win_z'], C['ytop'])
     small('ant1', tube((0.2, C['ytop'], C['ant_z']), (0.3, C['ytop'] + 0.7, C['ant_z'] - 0.1), 0.02, 0.01, 6), 'pir_gun')
     for z in C['mark_z']:
@@ -684,6 +718,8 @@ def build_generic(spec, mats, C):
     small('tstrip', box_bm((0.0, hw(C['win_z'][0])[1] + 0.002, (C['win_z'][0] + C['win_z'][-1]) / 2), (0.05, 0.012, abs(C['win_z'][-1] - C['win_z'][0]) + 0.8)), 'emit_blue')
     for i, p in enumerate(nav):
         small('nav', box_bm(p, (0.14, 0.14, 0.14)), 'emit_red' if i % 2 == 0 else 'emit_blue')
+    if C.get('palmap'):
+        repaint(out_body + out_hi, mats, C['palmap'])
     socks = []
     for i, (x, y, r) in enumerate(C['engs'], 1):
         socks.append({'name': 'ANCH_ENG_%d' % i, 'loc': tuple(geo.g2b(Vector((x, y, zend + 0.08)))), 'dir': (0.0, 1.0, 0.0), 'extras': {'kind': 'engine'}})
@@ -718,9 +754,14 @@ def _cfg_corvette():
             small('doorh', box_bm((-1.62, -0.05, z), (0.04, 0.8, 1.1)), 'pir_blue')                  # hangar kapıları
         small('hangarline', box_bm((-1.62, 0.36, -1.4), (0.03, 0.03, 2.4)), 'pir_gun')
         small('sdome', tube((0.0, -0.55, 3.0), (0.0, -0.72, 3.0), 0.22, 0.16, 20), 'pir_gun')
+        small('blade', box_bm((0.0, 0.12, 4.95), (0.05, 0.45, 0.7)), 'pir_titan')
+        for sx in (-1, 1):
+            seg7(small, '07', (sx * hw(2.6)[0], 0.05, 2.6), 0.4, 'pir_blue', axis='x', face=sx)
+            small('pstripe', box_bm((sx * (hw(-0.5)[0] + 0.004), -0.30, -0.5), (0.025, 0.12, 7.2)), 'pir_blue')
+            small('pstripe2', box_bm((sx * (hw(-0.5)[0] + 0.004), -0.46, -0.5), (0.025, 0.05, 7.2)), 'pir_blue')
     return {'hs': hs, 'union': union, 'engs': [(-0.62, 0.0, 0.44), (0.62, 0.0, 0.44)], 'zend': -5.0, 'hatch_z': [-3.0, 0.4], 'ring_z': [-3.2, -2.2, -1.2, -0.2, 0.8, 1.8, 2.8],
             'nose_z': 4.4, 'tail_z': -4.35, 'canopy': (2.6, 4.3, 0.78, 0.42), 'win_z': [-2.6, -2.2, -1.8, 0.2, 0.6, 1.0, 1.4], 'ytop': 0.78, 'ant_z': -3.4, 'mark_z': [-3.2, -2.6], 'gear': [(-0.8, -2.8), (0.8, -2.8), (0.0, 2.0)],
-            'bplate_z': [-2.8, -1.0, 0.8], 'details': details, 'nav': [(-1.4, 0.2, -1.5), (1.34, 0.2, -1.5), (0.0, 1.0, -4.2)], 'muz': [(0.0, 1.0, 3.5)], 'main': 'pir_white', 'alt': 'pir_gray', 'accent': 'pir_blue', 'nose': 'plain'}
+            'bplate_z': [-2.8, -1.0, 0.8], 'details': details, 'nav': [(-1.4, 0.2, -1.5), (1.34, 0.2, -1.5), (0.0, 1.0, -4.2)], 'muz': [(0.0, 1.0, 3.5)], 'main': 'pir_white', 'alt': 'pir_gray', 'accent': 'pir_blue', 'nose': 'plain', 'engine': 'ring'}
 
 
 def _cfg_courier():
@@ -737,13 +778,16 @@ def _cfg_courier():
         small('dishrib', tube((0.0, 0.52, -0.8), (0.0, 0.90, -0.8), 0.015, None, 6), 'pir_gun')
         for k in range(3):
             small('cargopod', box_bm((0.0, -0.40, -1.0 + k * 0.6), (0.7, 0.14, 0.5)), 'pir_blue')
+        for sx in (-1, 1):
+            seg7(small, '11', (sx * hw(0.2)[0], 0.0, 0.2), 0.3, 'pir_blue', axis='x', face=sx)
+            small('pstripe', box_bm((sx * (hw(-1.0)[0] + 0.004), -0.18, -0.6), (0.025, 0.07, 3.6)), 'pir_blue')
     return {'hs': hs, 'union': union, 'engs': [(0.0, 0.0, 0.34), (-0.85, -0.1, 0.22), (0.85, -0.1, 0.22)], 'zend': -3.3, 'hatch_z': [-0.2], 'ring_z': [-2.0, -1.4, -0.8, -0.2, 0.4, 1.0],
             'nose_z': 2.6, 'tail_z': -2.9, 'canopy': (1.0, 2.4, 0.46, 0.34), 'win_z': [-1.2, -0.9, 0.5, 0.8], 'ytop': 0.5, 'ant_z': -1.8, 'mark_z': [-1.2, -0.5], 'gear': [(-0.5, -1.4), (0.5, -1.4), (0.0, 1.2)],
-            'bplate_z': [-1.2, 0.2], 'details': details, 'nav': [(-1.1, -0.1, -1.0), (1.1, -0.1, -1.0), (0.0, 0.5, -2.8)], 'muz': [(0.0, 0.0, 3.4)], 'main': 'pir_white', 'alt': 'pir_gray', 'accent': 'pir_blue', 'nose': 'plain'}
+            'bplate_z': [-1.2, 0.2], 'details': details, 'nav': [(-1.1, -0.1, -1.0), (1.1, -0.1, -1.0), (0.0, 0.5, -2.8)], 'muz': [(0.0, 0.0, 3.4)], 'main': 'pir_white', 'alt': 'pir_white', 'accent': 'pir_blue', 'nose': 'plain', 'engine': 'vane', 'acc_blocks': 0}
 
 
 def _cfg_cargo():
-    hs = [(-5.0, 1.0, 0.70, 0.60, 3.6), (-4.0, 1.25, 0.80, 0.70, 3.6), (-2.5, 0.95, 0.60, 0.50, 3.4), (3.5, 0.95, 0.60, 0.50, 3.4), (5.0, 0.70, 0.55, 0.45, 3.2), (6.2, 0.30, 0.25, 0.20, 2.8), (6.8, 0.08, 0.08, 0.07, 2.2)]
+    hs = [(-5.0, 1.0, 0.70, 0.60, 3.6), (-4.0, 1.25, 0.80, 0.70, 3.6), (-2.5, 0.95, 0.60, 0.50, 3.4), (3.5, 0.95, 0.60, 0.50, 3.4), (5.0, 0.95, 0.60, 0.50, 3.6), (5.9, 0.90, 0.55, 0.45, 3.8), (6.3, 0.75, 0.42, 0.36, 3.8), (6.4, 0.30, 0.20, 0.18, 3.0)]
 
     def union(O, mats, loft, box, tube, rz):
         return [O('keel', box((0.0, -0.1, 0.5), (0.9, 0.6, 7.0)), 'pir_titan', mats)]
@@ -755,6 +799,7 @@ def _cfg_cargo():
                 for sy in (0, 1):
                     key = 'pir_orange' if (iz + (1 if sx > 0 else 0) + sy) % 2 == 0 else ('pir_gray' if (iz + sy) % 2 else 'pir_gray2')
                     small('cnt', box_bm((sx * 1.15, 0.25 + sy * 0.95 - 0.35, z), (1.0, 0.85, 1.4)), key)
+                    seg7(small, '%d%d' % (iz + 1, sy * 2 + (1 if sx > 0 else 0) + 1), (sx * 1.65, 0.25 + sy * 0.95 - 0.35, z), 0.26, 'pir_white' if key == 'pir_orange' else 'pir_orange', axis='x', face=sx)
                     small('cntrib', box_bm((sx * 1.15, 0.25 + sy * 0.95 - 0.35, z + 0.72), (1.04, 0.89, 0.05)), 'pir_titan')
         for sx in (-1, 1):
             for k in range(5):
@@ -764,15 +809,17 @@ def _cfg_cargo():
                 za, zb = -2.6 + q * 1.07, -2.6 + (q + 1) * 1.07
                 small('flon', tube((sx * 1.7, 1.55, za), (sx * 1.7, 1.55, zb), 0.055, None, 6), 'pir_gun')
                 small('flon2', tube((sx * 1.7, -0.8, za), (sx * 1.7, -0.8, zb), 0.055, None, 6), 'pir_gun')
+        small('bridge', box_bm((0.0, 0.95, 5.2), (1.3, 0.5, 1.0)), 'pir_gray')
+        small('bwin', box_bm((0.0, 1.0, 5.72), (1.1, 0.12, 0.03)), 'emit_blue')
         small('crane', tube((0.0, 0.5, -3.5), (0.0, 2.2, -3.2), 0.1, 0.08, 12), 'pir_titan')
         small('crane2', tube((0.0, 2.2, -3.2), (0.0, 2.0, -1.2), 0.07, 0.06, 10), 'pir_gun')
     return {'hs': hs, 'union': union, 'engs': [(-0.55, 0.0, 0.40), (0.55, 0.0, 0.40)], 'zend': -5.6, 'hatch_z': [-4.0], 'ring_z': [-4.6, -3.4, -2.2, 3.8, 4.6, 5.4],
             'nose_z': 5.8, 'tail_z': -4.95, 'canopy': (4.6, 6.2, 0.72, 0.4), 'win_z': [-4.2, -3.8, -3.4, 4.4, 4.7, 5.0], 'ytop': 0.72, 'ant_z': -4.2, 'mark_z': [-4.4, -3.6], 'gear': [(-0.8, -4.0), (0.8, -4.0), (0.0, 5.0)],
-            'bplate_z': [-4.0, 4.0], 'details': details, 'nav': [(-1.3, 0.3, -4.6), (1.3, 0.3, -4.6), (0.0, 0.7, -3.4)], 'muz': [(0.0, 0.0, 6.7)], 'main': 'pir_gray', 'alt': 'pir_gray2', 'accent': 'pir_orange', 'nose': 'plain'}
+            'bplate_z': [-4.0, 4.0], 'details': details, 'nav': [(-1.3, 0.3, -4.6), (1.3, 0.3, -4.6), (0.0, 0.7, -3.4)], 'muz': [(0.0, 0.0, 6.7)], 'main': 'pir_gray', 'alt': 'pir_gray2', 'accent': 'pir_orange', 'nose': 'plain', 'engine': 'ring'}
 
 
 def _cfg_tanker():
-    hs = [(-6.0, 1.0, 0.70, 0.60, 3.6), (-5.0, 1.25, 0.80, 0.70, 3.6), (-3.6, 0.95, 0.62, 0.52, 3.4), (5.0, 0.95, 0.62, 0.52, 3.4), (6.4, 0.70, 0.55, 0.45, 3.2), (7.6, 0.30, 0.25, 0.20, 2.8), (8.2, 0.08, 0.08, 0.07, 2.2)]
+    hs = [(-6.0, 1.0, 0.70, 0.60, 3.6), (-5.0, 1.25, 0.80, 0.70, 3.6), (-3.6, 0.95, 0.62, 0.52, 3.4), (5.0, 0.95, 0.62, 0.52, 3.4), (6.4, 0.80, 0.60, 0.50, 2.8), (7.2, 0.92, 0.72, 0.62, 2.6), (7.9, 0.60, 0.45, 0.40, 2.4), (8.25, 0.15, 0.12, 0.10, 2.2)]
 
     def union(O, mats, loft, box, tube, rz):
         parts = [O('keel', box((0.0, 0.0, 0.8), (0.8, 0.7, 9.4)), 'pir_titan', mats)]
@@ -786,6 +833,10 @@ def _cfg_tanker():
                 small('band', tube((x, y, z), (x, y, z + 0.10), 0.80, None, 36, cap=False), 'pir_titan')
             small('valve', tube((x, y + (0.85 if y > 0 else -0.85) * 0.99, 0.5), (x, y + (0.85 if y > 0 else -0.85) * 1.12, 0.5), 0.12, 0.10, 10), 'pir_gun')
             small('cap', tube((x, y, -3.28), (x, y, -3.22), 0.34, None, 20), 'pir_gun')
+        for n_, (x, y) in enumerate(((-1.15, 0.85), (1.15, 0.85), (-1.15, -0.85), (1.15, -0.85))):
+            fc = 1 if x > 0 else -1
+            seg7(small, '%02d' % (n_ + 1), (x + fc * 0.79, y, 1.0), 0.32, 'pir_gun', axis='x', face=fc)
+            small('lbar', box_bm((x + fc * 0.78, y - 0.3, 1.0), (0.012, 0.05, 0.9)), 'pir_gun')
         for sy in (-1, 1):
             small('pipe', tube((0.0, sy * 0.4, -3.0), (0.0, sy * 0.4, 4.5), 0.05, None, 8), 'pir_gun')
         small('ladder', tube((1.95, -0.8, 0.0), (1.95, 1.7, 0.0), 0.02, None, 6), 'pir_gun')
@@ -794,11 +845,11 @@ def _cfg_tanker():
             small('rung', tube((1.95, -0.7 + q * 0.3, 0.0), (1.99, -0.7 + q * 0.3, 0.3), 0.012, None, 5), 'pir_gun')
     return {'hs': hs, 'union': union, 'engs': [(-0.55, 0.0, 0.42), (0.55, 0.0, 0.42)], 'zend': -6.6, 'hatch_z': [-5.0], 'ring_z': [-5.6, -4.6, 5.4, 6.2, 7.0],
             'nose_z': 7.0, 'tail_z': -5.95, 'canopy': (6.0, 7.6, 0.74, 0.4), 'win_z': [-5.2, -4.8, -4.4, 5.6, 5.9, 6.2], 'ytop': 0.74, 'ant_z': -5.2, 'mark_z': [-5.4, -4.6], 'gear': [(-0.8, -5.0), (0.8, -5.0), (0.0, 6.2)],
-            'bplate_z': [-5.0, 5.0], 'details': details, 'nav': [(-1.3, 0.3, -5.4), (1.3, 0.3, -5.4), (0.0, 0.8, -4.4)], 'muz': [(0.0, 0.0, 8.1)], 'main': 'pir_gray', 'alt': 'pir_gray2', 'accent': 'pir_yellow', 'nose': 'plain'}
+            'bplate_z': [-5.0, 5.0], 'details': details, 'nav': [(-1.3, 0.3, -5.4), (1.3, 0.3, -5.4), (0.0, 0.8, -4.4)], 'muz': [(0.0, 0.0, 8.1)], 'main': 'pir_gray', 'alt': 'pir_gray2', 'accent': 'pir_yellow', 'nose': 'plain', 'engine': 'shroud'}
 
 
 def _cfg_mining():
-    hs = [(-4.0, 1.3, 0.8, 0.7, 3.8), (-3.0, 1.7, 0.95, 0.8, 3.8), (-0.5, 1.6, 0.9, 0.75, 3.8), (1.8, 1.3, 0.75, 0.65, 3.6), (3.0, 0.9, 0.55, 0.5, 3.4), (3.8, 0.5, 0.35, 0.3, 3.0), (4.1, 0.2, 0.15, 0.12, 2.6)]
+    hs = [(-4.0, 1.3, 0.8, 0.7, 3.8), (-3.0, 1.7, 0.95, 0.8, 3.8), (-0.5, 1.6, 0.9, 0.75, 3.8), (1.8, 1.3, 0.75, 0.65, 3.6), (3.0, 1.2, 0.70, 0.60, 3.8), (3.7, 1.0, 0.55, 0.48, 3.8), (4.0, 0.85, 0.40, 0.35, 3.8), (4.1, 0.30, 0.15, 0.12, 3.0)]
 
     def union(O, mats, loft, box, tube, rz):
         parts = [O('hopper', loft([(-3.4, 0.9, 0.5, 0.0, 3.2, 0, 0.95), (-1.6, 1.25, 0.6, 0.0, 3.4, 0, 0.95), (0.2, 1.05, 0.5, 0.0, 3.2, 0, 0.9)]), 'pir_orange', mats)]
@@ -817,13 +868,99 @@ def _cfg_mining():
         for k in range(3):
             small('hrib', box_bm((0.0, 1.0 + 0.0, -3.0 + k * 1.0), (2.2, 0.06, 0.08)), 'pir_titan')
         small('chute', box_bm((0.0, 0.55, -0.5), (1.2, 0.1, 1.0)), 'pir_gun')
+        for sx in (-1, 1):
+            seg7(small, '52', (sx * 1.26, 0.95, -1.6), 0.38, 'pir_gun', axis='x', face=sx)
+            hazard(small, (sx * (hw(1.0)[0] + 0.004), 0.0, 0.4), (sx * (hw(1.0)[0] + 0.004), 0.0, 2.2), 0.22, axis='x')
         small('strut', tube((-1.3, 0.8, -1.8), (-1.3, 0.3, -0.2), 0.05, None, 8), 'pir_gun')
     return {'hs': hs, 'union': union, 'engs': [(-0.85, 0.0, 0.5), (0.85, 0.0, 0.5)], 'zend': -4.6, 'hatch_z': [-3.0, -1.0], 'ring_z': [-3.2, -2.2, -1.2, -0.2, 0.8, 1.6],
             'nose_z': 3.4, 'tail_z': -3.9, 'canopy': (1.2, 2.7, 0.8, 0.5), 'win_z': [-2.6, -2.2, -1.8, 0.6, 0.9, 1.2], 'ytop': 0.8, 'ant_z': -2.6, 'mark_z': [-3.2, -2.5], 'gear': [(-1.0, -2.6), (1.0, -2.6), (0.0, 1.8)],
-            'bplate_z': [-2.8, -0.6], 'details': details, 'nav': [(-1.8, 0.2, -2.0), (1.8, 0.2, -2.0), (0.0, 1.0, -3.8)], 'muz': [(0.0, 0.0, 4.0)], 'main': 'pir_orange', 'alt': 'pir_gray2', 'accent': 'pir_yellow', 'nose': 'plain'}
+            'bplate_z': [-2.8, -0.6], 'details': details, 'nav': [(-1.8, 0.2, -2.0), (1.8, 0.2, -2.0), (0.0, 1.0, -3.8)], 'muz': [(0.0, 0.0, 4.0)], 'main': 'pir_orange', 'alt': 'pir_gray2', 'accent': 'pir_yellow', 'nose': 'plain', 'engine': 'duct', 'palmap': {'pir_orange': 'pir_dust'}}
 
 
 CFG = {}
 
 
 CFG.update({'corvette': _cfg_corvette(), 'courier': _cfg_courier(), 'cargo': _cfg_cargo(), 'tanker': _cfg_tanker(), 'mining': _cfg_mining()})
+
+
+# ====================================================================== ortak yardımcılar: yazı/işaret, uyarı bantları, motor aileleri
+SEG = {'0': 'abcdef', '1': 'bc', '2': 'abdeg', '3': 'abcdg', '4': 'bcfg', '5': 'acdfg', '6': 'acdefg', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', '-': 'g'}
+
+
+def seg7(small, text, c, h, key, axis='x', face=1, th=0.012):
+    """7 segmentli stencil rakamlar (decal yerine ince geometri). axis 'x': yan yüz (x normali), 'y': üst yüz; yazı z boyunca."""
+    w = h * 0.55; t = h * 0.13; gap = w * 0.4
+    n = len(text); total = n * w + (n - 1) * gap
+    segs = {'a': (0, h / 2, w, t), 'g': (0, 0, w, t), 'd': (0, -h / 2, w, t), 'b': (w / 2, h / 4, t, h / 2), 'c': (w / 2, -h / 4, t, h / 2), 'f': (-w / 2, h / 4, t, h / 2), 'e': (-w / 2, -h / 4, t, h / 2)}
+    for i, ch in enumerate(text):
+        u0 = -total / 2 + i * (w + gap) + w / 2
+        for sg in SEG.get(ch, ''):
+            du, dv, su, sv = segs[sg]
+            u = u0 + du
+            z = c[2] + (-u if face > 0 else u)
+            if axis == 'x':
+                small('stn', box_bm((c[0] + face * th / 2, c[1] + dv, z), (th, sv, su) if sg in 'agd' else (th, sv, su)), key)
+            else:
+                small('stn', box_bm((c[0] + dv, c[1] + face * th / 2, z), (sv, th, su)), key)
+
+
+def hazard(small, p0, p1, wd, key1='pir_yellow', key2='pir_rubber', blk=0.28, th=0.012, axis='x'):
+    """sarı-siyah uyarı bandı: p0→p1 (z boyunca), yan yüzde (axis 'x') ya da üstte ('y')"""
+    n = int(abs(p1[2] - p0[2]) / blk)
+    for i in range(n):
+        z = p0[2] + (i + 0.5) * blk * (1 if p1[2] > p0[2] else -1)
+        key = key1 if i % 2 == 0 else key2
+        if axis == 'x':
+            small('hz', box_bm((p0[0], p0[1], z), (th, wd, blk * 0.95)), key)
+        else:
+            small('hz', box_bm((p0[0], p0[1], z), (wd, th, blk * 0.95)), key)
+
+
+def eng_duct(small, x, y, r, zend):
+    """zırhlı kare egzoz kanalı + siyah kauçuk conta (Kurt)"""
+    s_ = r * 2.5
+    for dx, dy, sx_, sy_ in ((0, s_ / 2, s_, 0.12), (0, -s_ / 2, s_, 0.12), (s_ / 2, 0, 0.12, s_), (-s_ / 2, 0, 0.12, s_)):
+        small('duct', box_bm((x + dx, y + dy, zend + 0.35), (sx_, sy_, 0.9)), 'pir_gray2')
+    small('bell', tube((x, y, zend), (x, y, zend + 0.55), r, r * 0.82, 36, cap=False), 'pir_heat')
+    small('seal', tube((x, y, zend + 0.52), (x, y, zend + 0.62), r * 1.08, None, 36, cap=False), 'pir_rubber')
+    small('ncore', tube((x, y, zend + 0.07), (x, y, zend + 0.10), r * 0.55, None, 28), 'emit_redhot')
+    small('nblue', tube((x, y, zend + 0.065), (x, y, zend + 0.075), r * 0.2, None, 18), 'emit_blue')
+    for k in range(4):
+        sx_, sy_ = (1 if k % 2 else -1), (1 if k // 2 else -1)
+        small('bolt', tube((x + sx_ * s_ / 2, y + sy_ * s_ / 2, zend + 0.8), (x + sx_ * s_ / 2, y + sy_ * s_ / 2, zend + 0.86), 0.05, None, 8), 'pir_titan')
+
+
+def eng_ring(small, x, y, r, zend):
+    """ince halka nozul + sürüklenme kaportası + 4 kanatçık (devriye/kurye)"""
+    small('bell', tube((x, y, zend), (x, y, zend + 0.5), r, r * 0.8, 36, cap=False), 'pir_heat')
+    small('fair', tube((x, y, zend + 0.5), (x, y, zend + 1.1), r * 0.8, r * 1.25, 36, cap=False), 'pir_titan')
+    small('ncore', tube((x, y, zend + 0.07), (x, y, zend + 0.10), r * 0.55, None, 28), 'emit_redhot')
+    small('nblue', tube((x, y, zend + 0.065), (x, y, zend + 0.075), r * 0.2, None, 18), 'emit_blue')
+    for k in range(4):
+        a = k * math.pi / 2 + math.pi / 4
+        small('vn', _rot_z(box_bm((x + math.cos(a) * r * 1.15, y + math.sin(a) * r * 1.15, zend + 0.9), (0.04, r * 0.7, 0.8)), a, (x + math.cos(a) * r * 1.15, y + math.sin(a) * r * 1.15, zend + 0.9)), 'pir_white')
+
+
+def eng_vane(small, x, y, r, zend):
+    """tek nozul + yönlendirme kanatları (kurye)"""
+    small('bell', tube((x, y, zend), (x, y, zend + 0.5), r, r * 0.8, 36, cap=False), 'pir_heat')
+    small('ncore', tube((x, y, zend + 0.07), (x, y, zend + 0.10), r * 0.55, None, 28), 'emit_redhot')
+    small('nblue', tube((x, y, zend + 0.065), (x, y, zend + 0.075), r * 0.2, None, 18), 'emit_blue')
+    for k in range(6):
+        a = k * math.pi / 3
+        small('vane', _rot_z(box_bm((x + math.cos(a) * r * 0.55, y + math.sin(a) * r * 0.55, zend + 0.05), (r * 0.7, 0.03, 0.14)), a, (x + math.cos(a) * r * 0.55, y + math.sin(a) * r * 0.55, zend + 0.05)), 'pir_gun')
+
+
+def eng_shroud(small, x, y, r, zend):
+    """kalın zırhlı gövde içinde çan, kauçuk ısı bandı (ticaret/madenci)"""
+    small('shr', tube((x, y, zend + 0.1), (x, y, zend + 1.0), r * 1.35, r * 1.5, 36, cap=False), 'pir_titan')
+    small('bell', tube((x, y, zend), (x, y, zend + 0.55), r, r * 0.82, 36, cap=False), 'pir_heat')
+    small('band', tube((x, y, zend + 0.5), (x, y, zend + 0.62), r * 1.52, None, 36, cap=False), 'pir_rubber')
+    small('ncore', tube((x, y, zend + 0.07), (x, y, zend + 0.10), r * 0.55, None, 28), 'emit_redhot')
+    small('nblue', tube((x, y, zend + 0.065), (x, y, zend + 0.075), r * 0.2, None, 18), 'emit_blue')
+    for k in range(3):
+        a = k * 2 * math.pi / 3
+        small('rib', box_bm((x + math.cos(a) * r * 1.5, y + math.sin(a) * r * 1.5, zend + 0.55), (0.08, 0.08, 0.7)), 'pir_gun')
+
+
+ENGINE = {'lattice': None, 'duct': eng_duct, 'ring': eng_ring, 'vane': eng_vane, 'shroud': eng_shroud}

@@ -19,7 +19,13 @@
   "emit_red",
   "pir_white",
   "pir_blue",
-  "pir_yellow"
+  "pir_yellow",
+  "pir_rust",
+  "pir_patchg",
+  "pir_patchb",
+  "pir_rubber",
+  "pir_dust",
+  "pir_dgray"
  ],
  "texture_mode": "unique",
  "texture_size": 1024,
