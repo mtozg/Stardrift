@@ -2,6 +2,8 @@
 
 **Tarih:** 2026-11-29 · **Ana sürüm:** `main` = 1.68.3 · **Kural:** Mehmet PR'ları kendisi birleştirir; ben birleştirmem. **Nerede kaldığımızı unutma: bu belge.** (Önceki not 2026-11-21 tarihliydi; geliştirme "duraklatıldı, öncelik asset" kararı hâlâ geçerli, ancak Mehmet 11-27'de "oyun kodu geliştirmesine devam et" dedi.)
 
+**2026-11-29 ek (dal `araclar/playwright-edge`):** Mehmet'in bilgisayarında Google Chrome kurulu değil; Playwright aracı tarayıcı indirmeden Windows'ta hazır gelen Edge'i kullansın diye `.mcp.json`'a `--browser msedge` eklendi. Oyun kodu ve sürüm değişmedi.
+
 **2026-11-29 ek (dal `araclar/playwright`):** Mehmet'in onayıyla kök dizine `.mcp.json` eklendi; içinde yalnız Playwright tarayıcı aracı var (oyunu tarayıcıda açıp ekran görüntüsü almak, menülerin telefon yatay ekranına sığdığını kontrol etmek için). Oyun kodu ve sürüm değişmedi. Blender aracı bu dosyada yok: o yalnız Mehmet'in bilgisayarına özel (yerel ayar). Anahtar yok. Sıradaki: Mehmet PR'ı birleştirir, bilgisayarda `git pull` ve ilk açılışta aracı onaylar.
 
 **2026-11-29 ek (dal `araclar/gltf-transform`, sürüm 1.69.1):** Mehmet'in açık komutuyla `tools/asset_factory`'ye geliştirme aracı olarak `@gltf-transform/cli` 4.5.1 kuruldu. `package.json` zaten vardı; yalnız `devDependencies` eklendi (three 0.128.0 ve gltf-validator değişmedi). `npx gltf-transform --version` = 4.5.1. `inspect` salt okunur denendi (`models/cockpit_sahin_m.glb`), `models/` değişmedi, Draco kullanılmadı. Oyun kodu etkilenmez. `npm audit`: 4 orta düzey uyarı (aracın kendi bağımlılıkları, oyuna girmez). Sıradaki: Mehmet PR'ı birleştirir; aracın gerçek kullanımı (dedup/sıkıştırma) ayrı iş, Asset Factory ile ve Mehmet onayıyla.
