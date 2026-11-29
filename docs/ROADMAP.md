@@ -106,3 +106,4 @@ Sanat yönü reseti onaylı (K60–K63); üretim sırası Şahin → Akbaba → 
 | V-10 | Konum ışıkları ve ölçek ipucu donanımı (oyun tarafı) | Lead Developer | Backlog; Mehmet'e sorulacak |
 | V-11 | Lider ve patron gemileri | Asset Factory | En sonda |
 | V-12 | Gerçek cihaz testleri (iPhone/iPad), iPad kalıcı hız çözümü (#60 kapatıldı, geçici çözüm kullanılmayacak), Firebase kontrolü | Mehmet + Lead Developer | Bekliyor (cihaz/ekran görüntüsü gerekir) |
+| V-13 | NPC renk önerisi (dost/düşman/ticaret; [NPC_RENK_ONERISI.md](NPC_RENK_ONERISI.md)) | Asset Factory | Öneri hazır (dal `claude/npc-renk-onerisi`); Mehmet onayı bekliyor, oyun içi kıyas yapılmadı |

@@ -83,3 +83,9 @@ Asset Factory talimatları Mehmet'in kararlarını iletmekle sınırlı; 3B çiz
 - Mehmet kararı: güdümlü roket v2 (`claude/lead-roket-guided-v2`, 1.69.5, **PR #76**) alınır. Serbest roket eski resim kalır. **PR #78** (`lead-roket-model`, 1.69.3) kapatılabilir; ben kapatmadım, birleştirme de yapmadım.
 - PR durumu (GitHub, bu oturumda okundu): #76 açık, ana dalla ÇAKIŞIYOR (dirty); #78 açık, durumu GitHub henüz hesaplamamış (bilinmiyor). main şu an 1.69.4 (PR #87 birleşti).
 - Sıradaki adım: Mehmet #76'yı birleştirir (çakışma önce çözülmeli: ben isteyince v2 dalına main'i birleştirip index.html sürüm satırında 1.69.5'i korurum), #78'i kapatır. Roket işi (V-09) sonra gerçek cihazda denenir.
+
+## Ek (2026-11-29): NPC renk önerisi (dal `claude/npc-renk-onerisi`)
+- **Ne yapıldı:** Dost (devriye), düşman (korsan), ticaret/sivil (kargo, tanker, kurye, madenci) için tek paletli renk önerisi yazıldı: `docs/NPC_RENK_ONERISI.md`. Kıyas görselleri `docs/npc_renk_kiyas.jpg`, `docs/npc_renk_uzak_gri.jpg` (benzetim, oyun içi değil). Gri ton ve renk körlüğü ölçüldü: gövde üç görüşte de ayrılıyor, vurgu gri tonda zayıf.
+- **Yapılamayan:** Oyun içi görüntü alınamadı (Playwright aracı yok). Oyun kodu, `index.html` ve NPC modelleri değişmedi; sürüm artmadı.
+- **Sıradaki adım:** Mehmet paleti onaylarsa AF r3'te üç grup için dokuyu bu paletle üretir (ya da maske + oyunda renk ataması, Lead Developer); önce ziyaretçi tüccar `uTint` çakışması çözülür.
+- **Mehmet'ten beklenen karar:** Palet yönü (dost açık-mavi, ticaret kum-kehribar, düşman koyu-kırmızı) uygun mu?
