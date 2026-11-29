@@ -694,7 +694,7 @@ function fireMissile(){
   for (let i = 0; i < 2; i++){ const f = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.4, 0.9), msMat); f.position.z = -1.2; f.rotation.z = i * Math.PI / 2; g.add(f); }
   const gl = sprite(msGlowTex, 4, 0.9); gl.position.z = -2; g.add(gl);
   }
-  if (window.__glb && window.__glb.prop) window.__glb.prop(guided ? 'rocket_guided' : 'rocket_free', g, { size: 15, yaw: Math.PI / 2, hide: rkQuad ? [rkQuad] : [], done: rocketGlow });   /* GLB roket (?glb=1): resim yerine 3B model; kuyruk izi aynen kalır */
+  if (guided && window.__glb && window.__glb.prop) window.__glb.prop('rocket_guided', g, { size: 15, yaw: Math.PI / 2, hide: rkQuad ? [rkQuad] : [], done: rocketGlow });   /* GLB roket (?glb=1): yalnız güdümlü roket 3B model; serbest roket eski resim kalır; kuyruk izi aynen */
   g.position.copy(rig.localToWorld(V(missileSide * 8.5, -2.0, -3.5)));
   const right = V(1, 0, 0).applyQuaternion(rig.quaternion);
   const dir = guided ? fwd.clone().addScaledVector(right, missileSide * 0.22).normalize() : rig.position.clone().addScaledVector(fwd, 500).sub(g.position).normalize();
