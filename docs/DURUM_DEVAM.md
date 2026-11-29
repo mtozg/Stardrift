@@ -8,6 +8,14 @@
 
 **2026-11-29 ek (dal `araclar/gltf-transform`, sürüm 1.69.1):** Mehmet'in açık komutuyla `tools/asset_factory`'ye geliştirme aracı olarak `@gltf-transform/cli` 4.5.1 kuruldu. `package.json` zaten vardı; yalnız `devDependencies` eklendi (three 0.128.0 ve gltf-validator değişmedi). `npx gltf-transform --version` = 4.5.1. `inspect` salt okunur denendi (`models/cockpit_sahin_m.glb`), `models/` değişmedi, Draco kullanılmadı. Oyun kodu etkilenmez. `npm audit`: 4 orta düzey uyarı (aracın kendi bağımlılıkları, oyuna girmez). Sıradaki: Mehmet PR'ı birleştirir; aracın gerçek kullanımı (dedup/sıkıştırma) ayrı iş, Asset Factory ile ve Mehmet onayıyla.
 
+## 0. Son iş (2026-11-28): güdümlü roket 3B (V-09)
+- **Dal:** `claude/lead-roket-guided-v2` (main 71bfe40 üstüne), **sürüm 1.69.5** (1.69.4 koduna yalnız sürüm artışı; kod aynı). Roket GLB'leri (`prop_rocket_free/guided`) ve bağlama kodu `claude/lead-roket-model` dalından (5732ac0, 59dab63) alındı; serbest roket 3B bağı kaldırıldı. Yalnız güdümlü roket 3B (ölçek 15, hafif gövde parlaması, önyükleme yalnız güdümlü model); **serbest roket eski resim (Mehmet kararı)**. `lead-roket-model` 1.69.3 (serbest ölçek 20) bilerek alınmadı.
+- **Ana klasördeki commit edilmemiş değişiklikler:** index.html, js/game.js, js/glb.js, offline.json origin'deki 1.69.4 commit'iyle birebir aynıydı (yeni iş yok), commit edilmedi. `.claude/` ve `work/` roketle ilgisiz, dokunulmadı.
+- **Testler (yazılım ekran kartı swiftshader; gerçek cihazda DENENMEDİ; 1.69.5, kendi portumda):** glb_yukleyici PASS (ilk denemede açılış hatası "Execution context was destroyed", yeniden çalıştırınca PASS), hangar_geri PASS, ipad_kokpit PASS, hangar_bellek PASS, toplu_regresyon PASS (ilk 3 denemede aynı açılış hatası; 4. ve 5. denemede PASS; bir sahte FAIL Windows konsol kodlamasından geldi, `PYTHONIOENCODING=utf-8` ile PASS). Açılış hatası test betiğinin ilk açılış yarışı; oyun hatası değil. Roketin oyun içi görüntüsü alınmadı.
+- **Test ortamı notu:** 8771 portunu başka oturumlar tutabiliyor ve eski sürümü sunabiliyor; testleri `BASE=http://localhost:<boş port>/` ile kendi sunucuna yönlendir ve sürümü doğrula. Playwright node paketi repoda yok (repo dışı klasör C:/Users/mehmt/pw_tools, `NODE_PATH` ile).
+- **Mehmet'ten beklenen:** dalı gözden geçirip PR/merge kararı (PR açılmadı). Eski dallar `claude/lead-roket-model` ve yerel `claude/lead-roket-guided` artık gereksiz olabilir.
+- **Sıradaki:** merge sonrası güdümlü roketi telefonda yatay oyunda gör (boyut/parlama), gerekirse cila.
+
 ## 1. Ana koda alınanlar (main 1.68.3)
 - Oyun sonu E1 (#62), GLB entegrasyonu 1. dilim (#63: kaya, toplanabilir cevher, kırılan parça, monolit, lav, **Yük Devi**), kaya karanlık düzeltmesi (#66), **Yük Devi r011 + Hayalet r003 dış modelleri (#68)**.
 - 3B yükleyici (`js/glb.js`) **varsayılan AÇIK** (1.68.0). iPad'de otomatik kapalı (`?glb=1` ile açılabilir, kendi riskinle); bağlam kaybı olmuş cihazda kapalı.
@@ -79,7 +87,17 @@ Asset Factory talimatları Mehmet'in kararlarını iletmekle sınırlı; 3B çiz
 - Sürüm: 1.69.4. Daha yeni iş `lead-roket-guided-v2` dalında (1.69.5, V-09 testleri).
 - Sıradaki adım: Mehmet hangi roket dalını esas alacağını seçer (v2 = 1.69.5 önerilir); gerçek cihazda test yok.
 
+## Ek (2026-11-29): PR #76 ana dalla birleştirildi (çakışma çözüldü)
+- `claude/lead-roket-guided-v2` dalına `origin/main` (1.69.4) birleştirildi. Tek çakışma `index.html` sürüm satırıydı; 1.69.5 korundu. Oyun kodu değişmedi, test çalıştırılmadı.
+- Sıradaki adım: Mehmet PR #76'yı birleştirir.
+
 ## Ek (2026-11-29, karar): Roket için "v2 al" (K69)
 - Mehmet kararı: güdümlü roket v2 (`claude/lead-roket-guided-v2`, 1.69.5, **PR #76**) alınır. Serbest roket eski resim kalır. **PR #78** (`lead-roket-model`, 1.69.3) kapatılabilir; ben kapatmadım, birleştirme de yapmadım.
 - PR durumu (GitHub, bu oturumda okundu): #76 açık, ana dalla ÇAKIŞIYOR (dirty); #78 açık, durumu GitHub henüz hesaplamamış (bilinmiyor). main şu an 1.69.4 (PR #87 birleşti).
 - Sıradaki adım: Mehmet #76'yı birleştirir (çakışma önce çözülmeli: ben isteyince v2 dalına main'i birleştirip index.html sürüm satırında 1.69.5'i korurum), #78'i kapatır. Roket işi (V-09) sonra gerçek cihazda denenir.
+
+## Ek (2026-11-29): PR #76 ikinci çakışma çözümü (main PR #87/#88 sonrası)
+- Dal: `claude/lead-roket-guided-v2-cakisma` (PR #76 dalının üstüne `origin/main` birleştirildi; main'e birleştirme yapılmadı). Çakışan dosyalar yalnız `docs/DURUM_DEVAM.md` ve `docs/ROADMAP.md`; ikisinde de iki taraf korundu.
+- ROADMAP V-09 satırı: dal durumu (1.69.5, 5 test PASS swiftshader, gerçek cihaz yok) ile K69 kararı (v2 alınır, #78 kapatılabilir) tek satırda birleştirildi. K69 esas alındı.
+- Oyun kodu ve `index.html` bu işte değişmedi; dalın sürümü 1.69.5 (main 1.69.4).
+- Sıradaki adım: Mehmet bu dalı (veya #76'yı) birleştirir, #78'i kapatır; sonra roket gerçek cihazda denenir. Not: #79 (`durum-guncelle-2026-11-29`) da aynı iki dosyada main ile çakışıyor; ayrı iş.

@@ -102,7 +102,7 @@ Sanat yönü reseti onaylı (K60–K63); üretim sırası Şahin → Akbaba → 
 | V-06 | Şahin Çatal (konsept B) r005 | Asset Factory / Lead Developer | Hazır (dal 1.69.0), Mehmet "koyalım" dedi |
 | V-07 | NPC yeniden tasarımı (8 tür) | Asset Factory | Devam: Kurt, Yağmacı alınabilir (öneri); diğerleri revizede |
 | V-08 | Kapı çerçeveleri E2 | Asset Factory | Teslim, oyunda denenmedi |
-| V-09 | Roket modelinin bağlanması | Lead Developer | Karar verildi (K69): güdümlü v2 (#76, 1.69.5) alınacak; Mehmet birleştirir. Serbest roket sprite kalır. #78 kapatılabilir |
+| V-09 | Roket modelinin bağlanması | Lead Developer | Karar verildi (K69): güdümlü v2 (#76, dal `claude/lead-roket-guided-v2`, 1.69.5, 5 test PASS swiftshader, gerçek cihaz yok) alınacak; Mehmet birleştirir. Serbest roket Mehmet kararıyla eski resim (sprite) kalır. #78 kapatılabilir |
 | V-10 | Konum ışıkları ve ölçek ipucu donanımı (oyun tarafı) | Lead Developer | Backlog; Mehmet'e sorulacak |
 | V-11 | Lider ve patron gemileri | Asset Factory | En sonda |
 | V-12 | Gerçek cihaz testleri (iPhone/iPad), iPad kalıcı hız çözümü (#60 kapatıldı, geçici çözüm kullanılmayacak), Firebase kontrolü | Mehmet + Lead Developer | Bekliyor (cihaz/ekran görüntüsü gerekir) |
