@@ -52,6 +52,7 @@ Backlog · Planlandı · Devam · İnceleme · Test · Tamam · Bloke
 ### Açık kalanlar (gerçek cihaz bekleyenler aşağıdaki ayrı bölümde)
 - Masaüstünde gemi değişmeden "diğer" doku sayısının yavaş artışı (S1-02b gözlemi): çözülmedi, gözlem.
 - Bekçi `paused`: yalnız ekran yönünden geliyor, otomatik düzeltme doğru; `__menuOn` sezgisi cihazda gözlenecek.
+- **AÇIK (bulgu, kod düzeltmesi yapılmadı):** 1.69.4 testinde WebGL bağlam kaybı (`webglcontextlost`) görüldü: açılıştan yaklaşık 8,5 sn sonra, bir kez. Ortam: yazılım ekran kartı (swiftshader) test; gerçek cihazda doğrulanmadı. Yapılacak: yeniden üret (güdümlü roket önyüklemesi açık/kapalı kıyas), bağlam sayısı ve `sd_lost` sayacına bak, nedeni bulunca ayrı dalda düzelt. Sahibi: Lead Developer.
 
 Lead Developer işleri tek dalda (`claude/stardrift-hod-system-np3akq`) sırayla yürütür; aynı anda tek açık kod PR'ı. Sprint 1 birleşme sırası tamamlandı (PR #28-#33). Kokpit kodu (`CK3`, `__ckb`) yalnızca yeni kokpit entegrasyonu PR'ında değişir.
 
