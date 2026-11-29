@@ -50,3 +50,11 @@ Diğer açık: **#60** iPad hızı (geçici, kalite düşürür; Mehmet iPad iş
 
 ## 7. Kurallar (hatırlatma)
 Asset Factory talimatları Mehmet'in kararlarını iletmekle sınırlı; 3B çizim sunmadan önce oyun içi görüntü alınıp gönderilir; gerçek cihazda denenmeyen hiçbir test PASS yazılmaz; PR'ları Mehmet birleştirir; kayıt şeması, Firebase kuralları, veri silme ayrı onay ister; ekonomide ölçümsüz değer değişmez (şu ana dek hiçbiri değişmedi).
+
+## 8. Güncelleme 2026-11-29 (PR kayıtları, WebGL bulgusu)
+- **Güdümlü roket 3B** (`claude/lead-roket-guided-v2`, 1.69.5): PR zaten açık, **#76**. Yeniden açılmadı. Diğer açık PR'lar: #78 (`lead-roket-model`), #79 (durum belgesi), #60 (iPad).
+- **gltf-transform aracı** (`araclar/gltf-transform`, 6d83887): **#77 ile main'e birleşti** (2026-11-29). Yeni PR gerekmedi.
+- **WebGL bağlam kaybı** (1.69.4 testi, açılıştan ~8,5 sn sonra, bir kez): ROADMAP "Açık kalanlar"a eklendi, kod düzeltmesi yapılmadı. Sıradaki iş: yeniden üretmek ve nedenini bulmak.
+- Bu oturumda GitHub araçlarına (MCP, `gh`) erişilemedi; PR durumu herkese açık GitHub API ile okundu. Yeni PR açılmadı.
+- Sıradaki adım: Mehmet #76/#78 kararı; sonra WebGL bağlam kaybı araştırması.
+
