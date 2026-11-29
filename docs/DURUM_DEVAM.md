@@ -1,5 +1,71 @@
 # Durum ve devam notu (öncelik: gemi/NPC çizimleri ve entegrasyon)
 
+## Buluta devir (2026-11-29)
+
+Mehmet bilgisayardan buluta geçiyor. Bu bölüm, bilgisayarın (yerel makine) 2026-11-29 anlık görüntüsüdür. Aşağıdaki eski bölümlerde (1-9) sürüm ve durumlar geride kalmış olabilir; çelişkide bu bölüm geçerlidir.
+
+**Son durum:** `origin/main` = f26aee3, oyun sürümü **1.69.5** (güdümlü roket 3B v2 birleşti: #76, #89, #91). Ana klasörde yerel `main` 702df7a'da, origin'den 2 birleşim geride (`git pull` gerekir). Ana klasörde izlenen dosyada commit'lenmemiş değişiklik **yok**; yalnız izlenmeyen `.claude/` ve `work/` var (yerel araç/önizleme çıktısı, önemsiz).
+
+### Commit'lenmemiş işler (yalnız bilgisayarda, GitHub'da YOK)
+Bilgisayarda `C:\Users\mehmt\projeler\Stardrift-*` altında ayrı çalışma klasörleri (git worktree) var. Aşağıdakilerde commit'lenmemiş iş görüldü. Bulut bunlara ulaşamaz; commit edilip gönderilmezse buluta geçmez.
+| Yerel klasör (dal) | İçerik | Not |
+|---|---|---|
+| `Stardrift-motor-isik` (`claude/motor-isik-duzelt`) | `index.html` (1.69.5 -> **1.69.6**), `js/game.js`, `js/glb.js`; +7/-5 | Motor ışığı düzeltmesi, yarım. Arka plan ajanı çalışıyor olabilir. |
+| `Stardrift-gorsel` (`claude/gorsel-duzeltme-1`) | `js/game.js`, `js/glb.js` (+15/-7) | Görsel düzeltme 1. |
+| `.claude/wt_g` (`wt-guided`) | `index.html` (1.69.2 -> 1.69.4), `js/game.js`, `js/glb.js`, `offline.json` | Eski roket denemesi; içeriği büyük olasılıkla #76 ile main'e girdi. Atılabilir (doğrulanmadı). |
+| `Stardrift-hayalet-kasif` (`claude/stardrift-hayalet-kasif`) | 204 dosya hazırda (staged), +14257 satır: `tools/asset_factory/core/*` (bake, cleanup, export, hipoly, materials, shipkit) | Asset Factory alanı; Hayalet/Kaşif modeli. |
+| `Stardrift-npc-palet` (`claude/npc-palet-r3`) | 94 dosya staged (+8653) + 16 izlenmeyen | NPC renk paleti r3. |
+| `Stardrift-npc-kapi` (`claude/npc-kurt-yagmaci-kapi`) ve `Stardrift-npc-revize` (`claude/asset-npc-revize-2026-11-29`) | 51 dosya staged: `deliveries/npc_hard_r2/*` (görseller, NOT.md) | Aynı içerik iki klasörde. |
+| `Stardrift-hangar-cesit` (`claude/stardrift-hangar-cesit`) | `hangar_build.py` (+428, staged), `work_tmp_hg/` | Hangar çeşitliliği. |
+| `Stardrift-model` (`claude/model-revize-1`) | `deliveries/model_revize_1/` | Model revize teslimi. |
+| `Stardrift-model-af` (detached HEAD, eski taban 1.63.0) | `families/ship/hayalet_fused.py`, `specs/ship/hayalet_fused.json` | HEAD hiçbir dalda değil; commit'lenmezse kaybolur. |
+| `Stardrift-npc-r5` (`claude/af-npc-r5-pc`) | `qc/glb_view.py` | NPC r5; eski taban (1.63.0). |
+| `Stardrift-npc-renk` (`claude/npc-renk-r3`) | `pipeline/npc_palette.py` | NPC renk r3. |
+| `Stardrift-qa-boot` (`claude/qa-boot-yaris`) | `tools/qa/_rep_tmp.js` | QA açılış yarışı; geçici betik. |
+| `Stardrift-npc-kontrol` | `_tmp/` | Geçici, önemsiz. |
+
+`tools/asset_factory/` ve `models/` Asset Factory'nin alanıdır; lead bu işlere dokunmaz, Asset Factory oturumu sahiplenmeli.
+
+**GitHub'da olmayan yerel dallar** (git `origin`'de karşılığı yok; çoğu main ile aynı commit, yalnız commit'siz dosyaları var): `af-npc-kontrol-2911`, `af-npc-oyun-kontrol`, `af-oyunici-deneme`, `af-npc-r5-pc` (yanlışlıkla `origin/claude/asset-factory-npc`'yi izliyor), `asset-npc-revize-2026-11-29`, `gorsel-duzeltme-1`, `lead-webgl-baglam`, `model-revize-1`, `motor-isik-duzelt`, `npc-kurt-yagmaci-kapi`, `npc-palet-r3`, `npc-renk-r3`, `qa-boot-yaris`, `stardrift-hangar-cesit`, `stardrift-hayalet-kasif`, `stardrift-kod-duzelt`, `pr76-birlestirme`, `wt-guided` (hepsi `claude/` önekli, son ikisi hariç). Kesinleştirmek için `git branch -vv` ile `git branch -r` karşılaştır.
+
+### Açık işler
+| İş | Dal / PR | Sürüm | Durum | Mehmet'ten beklenen |
+|---|---|---|---|---|
+| Güdümlü roket 3B v2 | `lead-roket-guided-v2`, #76 | 1.69.5 | Bitti, main'de. Gerçek cihazda denenmedi | PR #78'i (`lead-roket-model`) kapat (ben kapatmadım) |
+| Motor ışığı düzeltmesi | `motor-isik-duzelt` (yerel) | 1.69.6 | Commit'siz, yarım | Devam mı, vazgeç mi |
+| Görsel düzeltme 1 | `gorsel-duzeltme-1` (yerel) | - | Commit'siz | Devam mı |
+| WebGL bağlam kaybı (açılıştan ~8,5 sn sonra bir kez) | `lead-webgl-baglam` (yerel, temiz) | - | Yeniden üretme/neden bulma yapılmadı | Öncelik onayı |
+| QA açılış yarışı | `qa-boot-yaris` (yerel) | - | Yarım, geçici betik | Gerek var mı |
+| NPC renk paleti r3 | `npc-palet-r3`, `npc-renk-r3` | - | Commit'siz (AF) | Palet onayı |
+| NPC r2/r5, Kurt+Yağmacı | `asset-factory-npc` (origin), `af-npc-*`, `npc-kurt-yagmaci-kapi` | - | Teslimler commit'siz; Kurt ve Yağmacı alınabilir önerisi (bölüm 3) | Oyuna alma kararı |
+| Hayalet/Kaşif modeli | `stardrift-hayalet-kasif`, `Stardrift-model-af` | - | Commit'siz, 204 dosya | Kaşif dokunulmaz kuralı geçerli; Hayalet cila onayı |
+| Hangar çeşitliliği, model revize 1 | `stardrift-hangar-cesit`, `model-revize-1` | - | Commit'siz | Değerlendirme |
+| Hangar yükleyici | `stardrift-hangar-yukleyici`, #69 | 1.68.6 | Açık PR | Toplu merge sırası |
+| Sonda/konteyner, gemi ışığı 2, Şahin r005 | `stardrift-props-sonda`, `-gemi-isik2`, `-sahin-r005` | 1.68.7 / 1.68.9 / 1.69.0 | Dallar hazır, PR yok; main 1.69.5 olduğundan sürüm çakışması beklenir | PR açılsın mı, sıra |
+| iPad hızı | #60 kapatıldı | - | Sonraya | Yeni çözüm istenir mi |
+| Tier 3-4 görevler, ekonomi turları, oyun sonu E2 (kayıt şeması), bölge devriyesi | - | - | Kod yok / bekliyor (bölüm 5) | Şema ve ekonomi için açık onay |
+| Kullanılmayacak 4 dal (`stardrift-ipad-hiz`, `-kaya-duzelt`, `festive-clarke-2pah2z`, `cizim-deneme`) | - | - | Silinmedi | Silme izni |
+
+### Doğrulanamayanlar
+- Arka plan ajanlarının (QA açılış yarışı, motor ışığı, NPC renk paleti, Hayalet/Kaşif modeli, NPC r5) şu an çalışıp çalışmadığı bu oturumdan bilinmiyor. Çalışıyorlarsa yukarıdaki commit'siz dosyalar değişiyor olabilir; tablo anlık görüntüdür.
+- Hiçbir test gerçek cihazda PASS işaretlenmedi; yerel testlerin hepsi swiftshader (yazılım ekran kartı) ile.
+- `wt-guided` içeriğinin main'de tamamen olduğu doğrulanmadı.
+
+### Sıradaki adım
+1. Mehmet bilgisayarda çalışan ajan var mı bakar; bitirir ya da durdurur.
+2. Commit'siz işler dal başına commit edilip `git push` ile gönderilir (bunu yalnız bilgisayar yapabilir). Öncelik: motor ışığı, görsel düzeltme, Hayalet/Kaşif, NPC palet ve r2.
+3. Bulut: `git pull`, sonra WebGL bağlam kaybı araştırması ve bekleyen PR'lar.
+
+### SENDEN (Mehmet) BEKLENEN KARARLAR
+1. Commit'siz işler commit edilip GitHub'a gönderilsin mi? Hangileri atılsın?
+2. Motor ışığı (1.69.6) ve görsel düzeltme 1 devam mı?
+3. PR #78 kapatılsın mı? Kurt ve Yağmacı oyuna alınsın mı?
+4. Hangar/sonda/ışık/Şahin dalları için PR açılsın mı, hangi sırayla?
+5. Dört kullanılmayacak dalın silinmesine izin; iPad hızı için yeni çözüm?
+6. Kayıt şeması (oyun sonu E2) ve ekonomi yalnız açık onayla değişir; hâlâ geçerli.
+
+---
+
 **Tarih:** 2026-11-29 · **Ana sürüm:** `main` = 1.68.3 · **Kural:** Mehmet PR'ları kendisi birleştirir; ben birleştirmem. **Nerede kaldığımızı unutma: bu belge.** (Önceki not 2026-11-21 tarihliydi; geliştirme "duraklatıldı, öncelik asset" kararı hâlâ geçerli, ancak Mehmet 11-27'de "oyun kodu geliştirmesine devam et" dedi.)
 
 **2026-11-29 ek (dal `araclar/playwright-edge`):** Mehmet'in bilgisayarında Google Chrome kurulu değil; Playwright aracı tarayıcı indirmeden Windows'ta hazır gelen Edge'i kullansın diye `.mcp.json`'a `--browser msedge` eklendi. Oyun kodu ve sürüm değişmedi.
