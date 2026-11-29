@@ -1,0 +1,20 @@
+{
+ "kind": "dielectric",
+ "metallic": 0.15,
+ "base": [
+  0.88,
+  0.94,
+  1.0
+ ],
+ "rough": [
+  0.15,
+  0.35
+ ],
+ "tone_var": [
+  0.8,
+  1.2
+ ],
+ "cloud_scale": 2.5,
+ "dirt": 0.2,
+ "bump": 0.05
+}

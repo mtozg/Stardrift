@@ -2,28 +2,43 @@
  "kind": "dielectric",
  "metallic": 0.0,
  "base": [
-  0.275,
-  0.254,
-  0.107
+  0.336,
+  0.31,
+  0.131
  ],
  "rough": [
   0.38,
   0.66
  ],
  "brush": 0.1,
- "scratch": 0.6,
- "wear": 1.2,
+ "scratch": 0.9,
+ "wear": 1.7,
  "wear_color": [
-  0.42,
-  0.41,
-  0.36
+  0.62,
+  0.62,
+  0.6
  ],
- "dirt": 0.45,
+ "dirt": 0.75,
  "bump": 0.04,
- "chips": 0.8,
- "chip_scale": 14.0,
- "grime": 0.5,
- "streaks": 0.35,
+ "chips": 1.3,
+ "chip_scale": 11.0,
+ "grime": 0.75,
+ "streaks": 0.6,
  "wear_radius": 0.02,
- "_note": "Yük Devi haki boyalı çelik (#8f8a5c, dış çizimlerden). PREVIEW değerleri; PRODUCTION malzeme geçişinde ayarlanır"
+ "_note": "Yük Devi haki boyalı çelik (#8f8a5c, dış çizimlerden). PREVIEW değerleri; PRODUCTION malzeme geçişinde ayarlanır",
+ "tone_var": [
+  0.66,
+  1.22
+ ],
+ "cloud_scale": 2.2,
+ "chip_color": [
+  0.62,
+  0.62,
+  0.6
+ ],
+ "_r010": "Mehmet: düz haki → belirgin leke, boya kırığı (çıplak çelik), akıntı",
+ "panels": 1.0,
+ "panel_scale": 2.4,
+ "dirt_distance": 0.1,
+ "_r013": "ton açıldı x1.22"
 }
