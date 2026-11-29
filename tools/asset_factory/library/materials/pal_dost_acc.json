@@ -1,0 +1,36 @@
+{
+ "kind": "dielectric",
+ "metallic": 0.0,
+ "base": [
+  0.0284,
+  0.2918,
+  0.6867
+ ],
+ "rough": [
+  0.76,
+  0.92
+ ],
+ "tone_var": [
+  0.85,
+  1.1
+ ],
+ "scratch": 0.5,
+ "wear": 1.6,
+ "wear_color": [
+  0.3199,
+  0.5043,
+  0.7807
+ ],
+ "chips": 1.8,
+ "chip_color": [
+  0.0128,
+  0.1313,
+  0.309
+ ],
+ "grime": 0.9,
+ "streaks": 1.0,
+ "dirt": 0.8,
+ "panels": 0.4,
+ "panel_scale": 3.0,
+ "_note": "NPC palet r3 (Dost: acik celik-mavi) acc #2F93D8"
+}

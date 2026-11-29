@@ -1,0 +1,36 @@
+{
+ "kind": "dielectric",
+ "metallic": 0.0,
+ "base": [
+  0.7913,
+  0.7991,
+  0.807
+ ],
+ "rough": [
+  0.76,
+  0.92
+ ],
+ "tone_var": [
+  0.85,
+  1.1
+ ],
+ "scratch": 0.5,
+ "wear": 1.6,
+ "wear_color": [
+  0.8539,
+  0.8594,
+  0.8649
+ ],
+ "chips": 1.8,
+ "chip_color": [
+  0.3561,
+  0.3596,
+  0.3631
+ ],
+ "grime": 0.9,
+ "streaks": 1.0,
+ "dirt": 0.8,
+ "panels": 0.4,
+ "panel_scale": 3.0,
+ "_note": "NPC palet r3 (Ziyaretci tint tabani: notr acik gri (uTint carpani saf renk verir)) acc #E6E7E8"
+}
