@@ -1,7 +1,7 @@
 # Stardrift — Yol Haritası ve Görev Kaydı
 
 Sahibi: HOD (Head of Development). Proje sahibi: Mehmet.
-Son güncelleme: 2026-11-28 · `main` 1.68.3 · açık PR #69 (1.68.6) + sırada 3 dal (aşağıda); toplu merge Mehmet'te
+Son güncelleme: 2026-11-29 · `main` 1.68.3 · açık PR #69 (1.68.6) + sırada 3 dal (aşağıda); toplu merge Mehmet'te · Araç: `@gltf-transform/cli` 4.5.1 `tools/asset_factory`'de (dal `araclar/gltf-transform`, 1.69.1, 2026-11-29)
 
 Kararlar için: [DECISIONS.md](DECISIONS.md)
 
