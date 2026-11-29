@@ -86,3 +86,7 @@ Asset Factory talimatları Mehmet'in kararlarını iletmekle sınırlı; 3B çiz
 - `origin/main` (PR #85 dahil; `.mcp.json` Playwright ayarı dalda mevcut) dala birleştirildi. Tek çakışma `index.html` sürüm satırı: 1.69.4 korundu (main 1.69.1). `node --check` js/game.js ve js/glb.js geçti; offline.json geçerli ve güncel.
 - Sürüm: 1.69.4. Daha yeni iş `lead-roket-guided-v2` dalında (1.69.5, V-09 testleri).
 - Sıradaki adım: Mehmet hangi roket dalını esas alacağını seçer (v2 = 1.69.5 önerilir); gerçek cihazda test yok.
+
+## Ek (2026-11-29): PR #76 ana dalla birleştirildi (çakışma çözüldü)
+- `claude/lead-roket-guided-v2` dalına `origin/main` (1.69.4) birleştirildi. Tek çakışma `index.html` sürüm satırıydı; 1.69.5 korundu. Oyun kodu değişmedi, test çalıştırılmadı.
+- Sıradaki adım: Mehmet PR #76'yı birleştirir.
