@@ -7930,16 +7930,17 @@ window.__olayModel = function(key){
       const npc = id && id.indexOf('npc:') === 0, N = NZ[id] || npcCol(id) || NZ.kasif, list = nozzles(g, id); if (!list.length) return null;
       if (!geo) geo = mkGeo();
       const parts = [];
-      for (const { p, r } of list){
+      const addPart = (p, r) => {
         const outer = new THREE.Mesh(geo, mat(N.col, N.core, false)), inner = new THREE.Mesh(geo, mat(N.col, N.core, true));
         outer.position.copy(p); inner.position.copy(p); outer.frustumCulled = inner.frustumCulled = false; outer.renderOrder = inner.renderOrder = 5;
         const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(Math.round(N.col[0] * 255), Math.round(N.col[1] * 255), Math.round(N.col[2] * 255)), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
         const hot = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(255, 245, 230), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
         halo.position.copy(p); hot.position.copy(p).x -= r * 0.15; halo.renderOrder = hot.renderOrder = 6;
-        [outer, inner, halo, hot].forEach(o => g.add(o)); parts.push({ outer, inner, halo, hot, r, ph: Math.random() * 6 });
-      }
+        [outer, inner, halo, hot].forEach(o => g.add(o)); const q = { outer, inner, halo, hot, r, ph: Math.random() * 6 }; parts.push(q); return q;
+      };
+      for (const { p, r } of list) addPart(p, r);
       const pl = npc ? { intensity: 0 } : new THREE.PointLight(new THREE.Color(...N.col), 0, list[0].r * 30); if (!npc){ pl.position.copy(list[0].p).x -= list[0].r * 3; g.add(pl); }   // ana sahnede NPC'lere ışık yok (performans)
-      const T = { g, parts, pl, p: power == null ? 0.45 : power, cur: power == null ? 0.45 : power, set(v){ this.p = Math.max(0, v); } };
+      const T = { g, parts, pl, addPart, p: power == null ? 0.45 : power, cur: power == null ? 0.45 : power, set(v){ this.p = Math.max(0, v); } };
       g.userData.thr = T; THR.push(T); return T;
     } catch (e) { console.warn('motor alevi', e); return null; }
   };
