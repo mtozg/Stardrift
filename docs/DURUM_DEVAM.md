@@ -1,6 +1,10 @@
 # Durum ve devam notu (öncelik: gemi/NPC çizimleri ve entegrasyon)
 
-**Tarih:** 2026-11-28 · **Ana sürüm:** `main` = 1.68.3 · **Kural:** Mehmet PR'ları kendisi birleştirir; ben birleştirmem. **Nerede kaldığımızı unutma: bu belge.** (Önceki not 2026-11-21 tarihliydi; geliştirme "duraklatıldı, öncelik asset" kararı hâlâ geçerli, ancak Mehmet 11-27'de "oyun kodu geliştirmesine devam et" dedi.)
+**Tarih:** 2026-11-29 · **Ana sürüm:** `main` = 1.68.3 · **Kural:** Mehmet PR'ları kendisi birleştirir; ben birleştirmem. **Nerede kaldığımızı unutma: bu belge.** (Önceki not 2026-11-21 tarihliydi; geliştirme "duraklatıldı, öncelik asset" kararı hâlâ geçerli, ancak Mehmet 11-27'de "oyun kodu geliştirmesine devam et" dedi.)
+
+**2026-11-29 ek (dal `araclar/playwright`):** Mehmet'in onayıyla kök dizine `.mcp.json` eklendi; içinde yalnız Playwright tarayıcı aracı var (oyunu tarayıcıda açıp ekran görüntüsü almak, menülerin telefon yatay ekranına sığdığını kontrol etmek için). Oyun kodu ve sürüm değişmedi. Blender aracı bu dosyada yok: o yalnız Mehmet'in bilgisayarına özel (yerel ayar). Anahtar yok. Sıradaki: Mehmet PR'ı birleştirir, bilgisayarda `git pull` ve ilk açılışta aracı onaylar.
+
+**2026-11-29 ek (dal `araclar/gltf-transform`, sürüm 1.69.1):** Mehmet'in açık komutuyla `tools/asset_factory`'ye geliştirme aracı olarak `@gltf-transform/cli` 4.5.1 kuruldu. `package.json` zaten vardı; yalnız `devDependencies` eklendi (three 0.128.0 ve gltf-validator değişmedi). `npx gltf-transform --version` = 4.5.1. `inspect` salt okunur denendi (`models/cockpit_sahin_m.glb`), `models/` değişmedi, Draco kullanılmadı. Oyun kodu etkilenmez. `npm audit`: 4 orta düzey uyarı (aracın kendi bağımlılıkları, oyuna girmez). Sıradaki: Mehmet PR'ı birleştirir; aracın gerçek kullanımı (dedup/sıkıştırma) ayrı iş, Asset Factory ile ve Mehmet onayıyla.
 
 ## 1. Ana koda alınanlar (main 1.68.3)
 - Oyun sonu E1 (#62), GLB entegrasyonu 1. dilim (#63: kaya, toplanabilir cevher, kırılan parça, monolit, lav, **Yük Devi**), kaya karanlık düzeltmesi (#66), **Yük Devi r011 + Hayalet r003 dış modelleri (#68)**.
@@ -48,3 +52,21 @@ Diğer açık: **#60** iPad hızı (geçici, kalite düşürür; Mehmet iPad iş
 
 ## 7. Kurallar (hatırlatma)
 Asset Factory talimatları Mehmet'in kararlarını iletmekle sınırlı; 3B çizim sunmadan önce oyun içi görüntü alınıp gönderilir; gerçek cihazda denenmeyen hiçbir test PASS yazılmaz; PR'ları Mehmet birleştirir; kayıt şeması, Firebase kuralları, veri silme ayrı onay ister; ekonomide ölçümsüz değer değişmez (şu ana dek hiçbiri değişmedi).
+
+## 8. Güncelleme 2026-11-29 (PR kayıtları, WebGL bulgusu)
+- **Güdümlü roket 3B** (`claude/lead-roket-guided-v2`, 1.69.5): PR zaten açık, **#76**. Yeniden açılmadı. Diğer açık PR'lar: #78 (`lead-roket-model`), #79 (durum belgesi), #60 (iPad).
+- **gltf-transform aracı** (`araclar/gltf-transform`, 6d83887): **#77 ile main'e birleşti** (2026-11-29). Yeni PR gerekmedi.
+- **WebGL bağlam kaybı** (1.69.4 testi, açılıştan ~8,5 sn sonra, bir kez): ROADMAP "Açık kalanlar"a eklendi, kod düzeltmesi yapılmadı. Sıradaki iş: yeniden üretmek ve nedenini bulmak.
+- Bu oturumda GitHub araçlarına (MCP, `gh`) erişilemedi; PR durumu herkese açık GitHub API ile okundu. Yeni PR açılmadı.
+- Sıradaki adım: Mehmet #76/#78 kararı; sonra WebGL bağlam kaybı araştırması.
+
+## 9. Kullanılmayacak dallar (2026-11-29)
+- **PR #60 (iPad hızı) kapatıldı** (birleştirilmeden, `gh pr close`; kapatma yorumu eklendi, PR içeriği güncellenmedi). iPad hızı kalıcı çözümü ayrı iş olarak sonraya kalır (bkz. bölüm 5, madde 6).
+- Aşağıdaki dört dal **kullanılmayacak**: PR açılmayacak, **silinmeyecek** (GitHub'da duruyor, yalnız kayıt için):
+  - `claude/stardrift-ipad-hiz` (PR #60'ın dalı)
+  - `claude/stardrift-kaya-duzelt` (kaya düzeltmesi main'e #66 ile girdi)
+  - `claude/festive-clarke-2pah2z`
+  - `claude/cizim-deneme`
+- Bu iş yalnız belgedir; kod ve `index.html` sürümü değişmedi.
+- **Sıradaki adım:** Mehmet açık PR'lara (#76, #78, #79 ve bu belge PR'ı) karar verir; sonra WebGL bağlam kaybı araştırması.
+- **Mehmet'ten beklenen karar:** bu dört dalın ileride silinmesine izin verir mi (ben silmem), ve iPad hızı için yeni bir çözüm istenir mi (şimdilik sona bırakıldı).
