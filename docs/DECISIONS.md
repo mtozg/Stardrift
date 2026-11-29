@@ -152,3 +152,4 @@ Not: K57–K66 bu oturumda Mehmet'in söylediklerinin özetidir; ayrıntı ve ta
 - Rütbeler: Çaylak 0 · Pilot 970 · Usta Pilot 2790 · Kaptan 5830 · Komodor 10780 · Efsane 18620 XP (`js/game.js` RANKS). Mehmet onayı olmadan değişmez.
 - Kapı ücretleri 250 / 600 / 1200 kredi; taraf değiştirme 1200 XP + 4000 kredi + Dost itibar. Mehmet onayı olmadan değişmez.
 - Asset Factory BUDGET MODE planı Mehmet tarafından onaylandı (Asset Factory'nin bildirimi).
+| K69 | **Roket: güdümlü v2 alındı (Mehmet kararı 2026-11-29).** Dal `claude/lead-roket-guided-v2` (1.69.5, PR #76) esas alınır. Serbest roket eski resim (sprite) kalır. Diğer deneme PR #78 (`lead-roket-model`, 1.69.3) kapatılabilir. Birleştirme ve kapatma henüz yapılmadı. | Kayıt şeması, ekonomi etkilenmez; PR #76 main ile çakışıyor (index.html sürüm satırı beklenir), birleştirmeden önce çözülmeli | Mehmet |
