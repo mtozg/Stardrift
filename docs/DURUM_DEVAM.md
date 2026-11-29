@@ -101,3 +101,9 @@ Asset Factory talimatları Mehmet'in kararlarını iletmekle sınırlı; 3B çiz
 - ROADMAP V-09 satırı: dal durumu (1.69.5, 5 test PASS swiftshader, gerçek cihaz yok) ile K69 kararı (v2 alınır, #78 kapatılabilir) tek satırda birleştirildi. K69 esas alındı.
 - Oyun kodu ve `index.html` bu işte değişmedi; dalın sürümü 1.69.5 (main 1.69.4).
 - Sıradaki adım: Mehmet bu dalı (veya #76'yı) birleştirir, #78'i kapatır; sonra roket gerçek cihazda denenir. Not: #79 (`durum-guncelle-2026-11-29`) da aynı iki dosyada main ile çakışıyor; ayrı iş.
+
+## Ek (2026-11-29): Güdümlü roket v2 main'e birleştirildi (1.69.5)
+- Mehmet'in açık komutuyla `claude/lead-roket-guided-v2-cakisma` dalı main'e PR ile birleştirildi; PR #76'nın yerini aldı (#76 kapatılır). PR #78 zaten kapalıydı.
+- Kontrol: main dalın atası, çakışma yok; main'e göre fark yalnız index.html sürümü (1.69.4 -> 1.69.5) ve iki belge. `node --check` js/game.js ve js/glb.js geçti, offline.json geçerli, çevrimdışı liste temiz.
+- Oyun içi testler (glb_yukleyici, hangar_geri) bu bilgisayarda açılışta "Execution context was destroyed" ile düştü; yeniden denemede ve main'de de aynı, yani dalın değil test ortamının sorunu. Testler çalıştırılamadı, PASS yazılmadı. Gerçek cihazda denenmedi.
+- Sıradaki adım: roketi gerçek cihazda dene; WebGL bağlam kaybı araştırması; test betiğinin açılış yarışını düzelt.
