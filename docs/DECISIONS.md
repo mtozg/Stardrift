@@ -146,6 +146,7 @@ Not: K57–K66 bu oturumda Mehmet'in söylediklerinin özetidir; ayrıntı ve ta
 | K65 | **Oyun içi gemi ışığı ve yüzey detayı denemesi** (Mehmet: "d'deki maddeleri deneyelim"): hangar gemisi gölge + üç noktalı ışık + ortam yansıması (yalnız masaüstü), normal harita/AO/anizotropi artışı. Dokunmatikte eski sade ışık. | Gerçek masaüstünde kare hızı ölçülmedi; kötü çıkarsa `window.__hgLux = 0` ile kapanır | Lead Developer |
 | K66 | **Ekonomi:** hiçbir değer değişmedi (ölçüm ve belge aşaması). iPad hızı işi sona bırakıldı (#60 geçici). | Ekonomi değişikliği ölçüm ve onay ister | Lead Developer |
 | K67 | **Geliştirme aracı: `@gltf-transform/cli` 4.5.1** Mehmet'in açık komutuyla `tools/asset_factory` içine kuruldu. Yalnız `devDependencies` eklendi; `three` 0.128.0 ve `gltf-validator` değişmedi. Oyun kodu (`js/`) ve `models/` etkilenmedi. | Aracın gerçek kullanımı (sıkıştırma, tekilleştirme) ayrı iş; Mehmet onayıyla yapılacak | Lead Developer |
+| K68 | **Geliştirme aracı: Playwright (tarayıcı testi)** Mehmet'in onayıyla kök `.mcp.json` dosyasına eklendi. Oyunu tarayıcıda açıp ekran görüntüsü almak ve menülerin telefon yatay ekranına sığdığını kontrol etmek için. Oyun kodu değişmedi. Blender aracı bu dosyaya girmez (yalnız Mehmet'in bilgisayarında). | Tarayıcı indirmesi gerekirse önce Mehmet'e sorulur (diskte yer az) | Mehmet |
 
 ## Önceden geçerli olan kurallar
 - Rütbeler: Çaylak 0 · Pilot 970 · Usta Pilot 2790 · Kaptan 5830 · Komodor 10780 · Efsane 18620 XP (`js/game.js` RANKS). Mehmet onayı olmadan değişmez.
