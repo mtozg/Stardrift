@@ -70,3 +70,9 @@ Asset Factory talimatları Mehmet'in kararlarını iletmekle sınırlı; 3B çiz
 - Bu iş yalnız belgedir; kod ve `index.html` sürümü değişmedi.
 - **Sıradaki adım:** Mehmet açık PR'lara (#76, #78, #79 ve bu belge PR'ı) karar verir; sonra WebGL bağlam kaybı araştırması.
 - **Mehmet'ten beklenen karar:** bu dört dalın ileride silinmesine izin verir mi (ben silmem), ve iPad hızı için yeni bir çözüm istenir mi (şimdilik sona bırakıldı).
+
+## Ek (2026-11-29): `claude/lead-roket-guided` dalı main ile birleştirildi
+- Yerel dalda kaydedilmemiş 1.69.4 değişiklikleri (güdümlü roket 3B, serbest roket eski resim) `origin/claude/lead-roket-guided-v2` içindeki `d0bf0d8` ile içerik olarak aynıydı; dalın kendi uzak karşılığı olmadığından yine de commit edildi (`59f6ab7`).
+- `origin/main` (PR #85 dahil; `.mcp.json` Playwright ayarı dalda mevcut) dala birleştirildi. Tek çakışma `index.html` sürüm satırı: 1.69.4 korundu (main 1.69.1). `node --check` js/game.js ve js/glb.js geçti; offline.json geçerli ve güncel.
+- Sürüm: 1.69.4. Daha yeni iş `lead-roket-guided-v2` dalında (1.69.5, V-09 testleri).
+- Sıradaki adım: Mehmet hangi roket dalını esas alacağını seçer (v2 = 1.69.5 önerilir); gerçek cihazda test yok.
