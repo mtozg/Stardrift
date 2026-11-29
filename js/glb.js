@@ -10,7 +10,7 @@
   var cache = {}, RETRY = 60000;
 
   // ---------- model listesi ----------
-  G.ready = fetch('models/glb/index.json' + v).then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }).then(function(j){ G.index = j || {}; return G.index; });
+  G.ready = fetch('models/glb/index.json' + v).then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }).then(function(j){ G.index = j || {}; G.indexOk = true; return G.index; });
 
   // ---------- yükleyici (tek örnek, gerekirse GLTFLoader betiği tembel yüklenir) ----------
   var loaderP = null;
@@ -51,9 +51,9 @@
     var env = window.__spaceEnv && window.__spaceEnv(); if (!env) return;
     root.traverse(function(o){ if (!o.isMesh || !o.material) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(function(m){ if (m.isMeshStandardMaterial && !m.envMap){ m.envMap = env; m.envMapIntensity = 1.2; if (!m.metalnessMap) m.metalness = Math.min(m.metalness, 0.4); m.needsUpdate = true; } }); });   /* tam metal (1,0) + koyu uzay haritası = simsiyah: yansıma haritası + metalliği 0,4'e indirme (oyun içi 4 değişken denemesinde okunur biçim veren en sade ayar) */
   }
-  /* kaya: metal değil (ORM haritasındaki metal kanalı yüzünden koyu/siyah çıkıyordu): metalik 0, mat; doku (renk) aynen kalır */
+  /* kaya: metal değil (ORM haritasındaki metal kanalı yüzünden koyu/siyah çıkıyordu): metalik 0, mat; doku (renk) aynen kalır. 1.69.6: asıl siyahlık nedeni örnek renk özniteliğinin boş doğmasıydı (imFor); eski telafi (yansıma x3, düz parlak emisyon) kaldırıldı: yansıma 1,2 ve çok hafif emisyon, doku ayrıntısı görünür */
   function kayaMat(root){
-    root.traverse(function(o){ if (!o.isMesh || !o.material) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(function(m){ if (!m.isMeshStandardMaterial) return; m.metalness = 0.02; m.metalnessMap = null; m.roughness = 1; m.envMapIntensity = 3.0; m.emissiveMap = null; m.emissive.setHex(0x1e222b); m.emissiveIntensity = 1; m.needsUpdate = true; }); });
+    root.traverse(function(o){ if (!o.isMesh || !o.material) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(function(m){ if (!m.isMeshStandardMaterial) return; m.metalness = 0.02; m.metalnessMap = null; m.roughness = 1; m.envMapIntensity = 1.2; m.emissiveMap = null; m.emissive.setHex(0x0d0f14); m.emissiveIntensity = 1; m.needsUpdate = true; }); });
   }
   G.load = function(key){
     return G.ready.then(function(){
@@ -113,7 +113,7 @@
   function imFor(type, vi, parent){
     var protos = rockProto[type]; if (!protos) return null; var i = Math.min(protos.length - 1, Math.floor(vi * protos.length)), id = type + '#' + i;
     var e = ims[id];
-    if (!e){ var pr = protos[i]; var m = new T.InstancedMesh(pr.geo, pr.mat, CAP); m.frustumCulled = false; m.count = 0; m.name = 'AST_inst_' + id; parent.add(m); e = ims[id] = { m: m, rad: pr.rad, n: 0 }; G.stats.kayaKumeleri++; }
+    if (!e){ var pr = protos[i]; var m = new T.InstancedMesh(pr.geo, pr.mat, CAP); m.frustumCulled = false; m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(CAP * 3).fill(1), 3); m.count = 0;   /* 1.69.6: renk özniteliği count=0 iken setColorAt ile boş (0 uzunlukta) doğuyordu: kayalar siyah çarpılıyordu. Önce beyazla doldur */ m.name = 'AST_inst_' + id; parent.add(m); e = ims[id] = { m: m, rad: pr.rad, n: 0 }; G.stats.kayaKumeleri++; }
     return e;
   }
 
@@ -165,8 +165,15 @@
   // game.js mkShip sonunda çağırır: GLB hazırsa kabuk gövdenin yerine geçer; yoksa hiçbir şey olmaz. Boyut: oyundaki gemi boyu (SPECS3D len; GLB L=1).
   G.ship = function(g, id, len){
     var key = 'ship_' + id;
-    G.ready.then(function(){ if (!G.index[key]) return; return G.load(key); }).then(function(p){
-      if (!p || g.userData.glb || g.userData.gone) return;
+    /* 1.69.6 (hangar "önce eski, sonra yeni" titremesi): model henüz inmediyse kabuk gövde ilk karede görünüyordu, sonra GLB gelince değişiyordu. Artık GLB'li bir gemide kabuk, model gelene (ya da yüklenemeyene / 6 sn dolana) kadar gizli kalır. Listede olmayan gemi (Kaşif) hiç gizlenmez. */
+    var th0 = g.userData.thr, keep0 = new Set(), hid = [], done = false;
+    if (th0){ th0.parts.forEach(function(q){ keep0.add(q.outer); keep0.add(q.inner); keep0.add(q.halo); keep0.add(q.hot); }); if (th0.pl) keep0.add(th0.pl); }
+    function bekle(){ g.children.forEach(function(c){ if (!keep0.has(c) && c.visible){ c.visible = false; hid.push(c); } }); }
+    function geriGoster(){ if (done) return; done = true; hid.forEach(function(c){ if (!g.userData.glb) c.visible = true; }); hid = []; }
+    if (!G.kapali && (!G.indexOk || G.index[key])){ bekle(); setTimeout(geriGoster, 6000); }
+    G.ready.then(function(){ if (!G.index[key]){ geriGoster(); return; } return G.load(key); }).then(function(p){
+      if (!p || g.userData.glb || g.userData.gone){ if (!p) geriGoster(); return; }
+      done = true;
       var r = inst(p); r.scale.setScalar(len * p.s); r.userData.glb = true;
       r.rotation.y = window.__glbShipYaw !== undefined ? window.__glbShipYaw : (id === 'kasif' ? 0 : Math.PI);   // AF modeli burun +Z, oyun gövdesi tersi: 180 derece
       r.traverse(function(o){ o.userData.shared = true; });   // game.js hgFree önbellekteki geometri/malzemeyi atmasın
@@ -187,7 +194,7 @@
       } g.userData.glb = { r: r, fb: fb, p: p, lod0: byName(r, 'LOD0') || r, lod1: byName(r, 'LOD1') };
       if (g.userData.glb.lod1 && g.userData.glb.lod1 !== g.userData.glb.lod0) g.userData.glb.lod1.visible = false;
       G.stats.gemi = (G.stats.gemi || 0) + 1;
-    }).catch(function(){});
+    }).catch(function(){ geriGoster(); });
   };
 
   // ---------- hangar giriş koridoru ve kapı (stationAnim sineması) ----------

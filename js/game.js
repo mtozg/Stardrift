@@ -10863,6 +10863,7 @@ toast('Kokpitesin. Sarı işaret üssü gösteriyor. Kuşakta kaz, geri dön. Ç
         + 'hız ' + Math.round(vel.length()) + ' itiş ' + (+thrustNow).toFixed(1) + ' ateş ' + (+!!firing) + ' lazer ' + (+!!laserOn) + ' | olay ' + evs.join(' ') + '\n'
         + 'hata: ' + (lastErr || '-'); }, 500);
   })();
+  if (window.__glb) setTimeout(() => { try { window.__glb.load('ship_' + save.ship).catch(() => {}); } catch (e) {} }, 2500);   /* 1.69.6: oyuncunun gemisinin GLB'si hangara girmeden hazır olsun (eski görünüm önce çıkmasın) */
   if (window.__glb) EXTRA.push(dt => window.__glb.frame(dt, camera));   /* GLB prototipi: LOD ve asteroit örnekleme (yalnız ?glb=1) */
   window.__sdm && window.__sdm('game-hazir');
   requestAnimationFrame(() => requestAnimationFrame(() => { document.documentElement.classList.add('sd-ready'); try { localStorage.setItem('sd_boot', '0'); } catch (e) {} if (window.__sdm){ window.__sdm('sd-ready'); requestAnimationFrame(() => window.__sdm('menu')); } }));   // açılış perdesi kalkar (index.html); oyun açıldı: çökme sayacı sıfırlanır (yalnız açılışta biten yüklemeler sayılır)
