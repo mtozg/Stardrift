@@ -72,14 +72,17 @@
   // ---------- NPC ----------
   var npcs = [];
   // game.js dressNpcs sonunda çağırır: GLB hazırsa kabuk modelin yerine geçer; yoksa hiçbir şey olmaz
+  var NPC_AD = { brute: 'npc_kurt', reaver: 'npc_yagmaci' };   /* 1.69.7: Kurt ve Yağmacı modelleri Türkçe adla da bulunur (Asset Factory adı) */
   G.npc = function(n, def){
     var key = 'npc_' + n.type;
-    G.ready.then(function(){ if (!G.index[key]) return; return G.load(key); }).then(function(p){
+    G.ready.then(function(){ if (!G.index[key] && NPC_AD[n.type] && G.index[NPC_AD[n.type]]) key = NPC_AD[n.type]; if (!G.index[key]) return; return G.load(key); }).then(function(p){
       if (!p || !n.g.parent || n._glb) return;
       var L = def.L, r = inst(p), fb = [];
-      r.scale.setScalar(L * p.s); n.g.children.forEach(function(c){ if (!c.isSprite && !c.userData.glb) fb.push(c); });
+      r.scale.setScalar(L * p.s); n.g.children.forEach(function(c){ if (!c.isSprite && !c.userData.glb && c !== n.flameG) fb.push(c); });   /* motor alevi modelle birlikte görünür kalır */
       r.userData.glb = true; n.g.add(r);
       var a = p.anch.eng[0]; if (a && n.eng) n.eng.position.set(a.x * L, a.y * L, a.z * L);
+      /* 1.69.7: kabuğun motor alevi modelin motor çapalarına taşınır; fazla çapa varsa alev kopyalanır (Kurt: 3 motor) */
+      if (n.flameG && p.anch.eng.length){ var f0 = n.flameG; p.anch.eng.forEach(function(e, i){ var f = f0; if (i > 0){ f = new T.Group(); f0.children.forEach(function(m){ var q = new T.Mesh(m.geometry, m.material); q.scale.copy(m.scale); q.rotation.copy(m.rotation); q.position.copy(m.position); q.frustumCulled = false; f.add(q); }); }   /* clone() userData'yı JSON ile kopyalar, alevde döngü vardı */ f.position.set(e.x * L, e.y * L, e.z * L); if (i > 0){ f.userData.glb = true; n.g.add(f); } }); }
       a = p.anch.nav[0]; if (a && n.nav) n.nav.position.set(a.x * L, a.y * L, a.z * L);
       n._glb = { r: r, lod0: null, lod1: null, fb: fb, mode: -1, L: L, p: p };
       // klonda LOD gruplarını bul (ad ile)
