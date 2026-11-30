@@ -380,8 +380,8 @@
    }
   },
   "yuk_cockpit": {
-   "state": "modeled",
-   "rev": 7,
+   "state": "delivered",
+   "rev": 15,
    "history": [
     {
      "t": "2026-11-16T10:45:12+00:00",
@@ -460,16 +460,395 @@
      "from": "draft",
      "to": "modeled",
      "reason": "model + lookdev render"
+    },
+    {
+     "t": "2026-11-20T08:16:40+00:00",
+     "from": "modeled",
+     "to": "visual_approved",
+     "reason": "onay: PREVIEW r007 görsel onayı (konsept B + yükseltilmiş ekranlar). PRODUCTION: K15 ile Mehmet başlattı.",
+     "by": "Mehmet (sohbet 2026-11-20: onay + Bash izni verildi; K3/K15 HOD üzerinden iletildi)"
+    },
+    {
+     "t": "2026-11-20T08:22:18+00:00",
+     "from": "visual_approved",
+     "to": "visual_approved",
+     "reason": "PRODUCTION modeli r008 (Kapı 1 onaylı r007 tasarımına dayanır)"
+    },
+    {
+     "t": "2026-11-20T08:48:54+00:00",
+     "from": "visual_approved",
+     "to": "prepared",
+     "reason": "GLB üretildi"
+    },
+    {
+     "t": "2026-11-20T08:49:19+00:00",
+     "from": "prepared",
+     "to": "qc_pass",
+     "reason": "QC WARN (66 PASS, 2 WARN, 0 FAIL)"
+    },
+    {
+     "t": "2026-11-20T09:34:45+00:00",
+     "from": "qc_pass",
+     "to": "visual_approved",
+     "reason": "PRODUCTION modeli r009 (Kapı 1 onaylı r008 tasarımına dayanır)"
+    },
+    {
+     "t": "2026-11-20T10:01:57+00:00",
+     "from": "visual_approved",
+     "to": "prepared",
+     "reason": "GLB üretildi"
+    },
+    {
+     "t": "2026-11-20T10:02:16+00:00",
+     "from": "prepared",
+     "to": "qc_fail",
+     "reason": "QC FAIL (65 PASS, 2 WARN, 1 FAIL)"
+    },
+    {
+     "t": "2026-11-20T11:09:48+00:00",
+     "from": "qc_fail",
+     "to": "qc_pass",
+     "reason": "QC WARN (66 PASS, 2 WARN, 0 FAIL)"
+    },
+    {
+     "t": "2026-11-20T11:31:22+00:00",
+     "from": "qc_pass",
+     "to": "tech_approved",
+     "reason": "onay: Yük Devi r009 teknik onayı; orta dikme 30 mm kalır. Tangent ve HUD (%10,1) uyarıları kabul. Kapsam: yalnız Asset Factory teslim paketi; entegrasyon Lead Developer'da.",
+     "by": "Mehmet (sohbet 2026-11-20: 'factory.py approve komutuna izin veriyorum, Yük Devi r009 teknik onayımı kaydet'; 'Yük Devi'ni onaylıyorum' HOD/Lead Developer oturumu üzerinden de iletildi)"
+    },
+    {
+     "t": "2026-11-20T11:31:33+00:00",
+     "from": "tech_approved",
+     "to": "delivered",
+     "reason": "teslim paketi: deliveries/yuk_cockpit/r009"
+    },
+    {
+     "t": "2026-11-20T13:12:36+00:00",
+     "from": "delivered",
+     "to": "draft",
+     "reason": "yeni revizyon r010: Mehmet görsel ret (r009 oyun içi): konsol/duvar/dikme ayrıntısı ve malzeme çeşitliliği Şahin r012 düzeyinde değil"
+    },
+    {
+     "t": "2026-11-20T13:20:35+00:00",
+     "from": "draft",
+     "to": "modeled",
+     "reason": "model + lookdev render"
+    },
+    {
+     "t": "2026-11-20T14:15:29+00:00",
+     "from": "modeled",
+     "to": "draft",
+     "reason": "yeni revizyon r011: Mehmet r010 ret: orta konsol boş, kumandalar oyuncak gibi, doygunluk; r011"
+    },
+    {
+     "t": "2026-11-20T14:24:36+00:00",
+     "from": "draft",
+     "to": "modeled",
+     "reason": "model + lookdev render"
+    },
+    {
+     "t": "2026-11-20T14:41:24+00:00",
+     "from": "modeled",
+     "to": "draft",
+     "reason": "yeni revizyon r012: Mehmet r011: uçlardaki sarı-siyah bloklar kalın/basit, en alt orta bölge karanlık, ince metal detayı Şahin düzeyine; r012"
+    },
+    {
+     "t": "2026-11-21T08:26:02+00:00",
+     "from": "draft",
+     "to": "draft",
+     "reason": "yeni revizyon r013: Kapı 2 kaydı: r013-r015 revizyonları (Mehmet r012→r015); r015 onaylı"
+    },
+    {
+     "t": "2026-11-21T08:26:02+00:00",
+     "from": "draft",
+     "to": "draft",
+     "reason": "yeni revizyon r014: Kapı 2 kaydı: r013-r015 revizyonları (Mehmet r012→r015); r015 onaylı"
+    },
+    {
+     "t": "2026-11-21T08:26:02+00:00",
+     "from": "draft",
+     "to": "draft",
+     "reason": "yeni revizyon r015: Kapı 2 kaydı: r013-r015 revizyonları (Mehmet r012→r015); r015 onaylı"
+    },
+    {
+     "t": "2026-11-21T08:50:14+00:00",
+     "from": "draft",
+     "to": "modeled",
+     "reason": "model + lookdev render"
+    },
+    {
+     "t": "2026-11-21T10:57:44+00:00",
+     "from": "modeled",
+     "to": "visual_approved",
+     "reason": "onay: Yük r015 Kapı 1 görsel onay: Mehmet 'Onaylıyorum' (2026-11-20/21); Kapı 2 kaydı için izin Mehmet'ten (2026-11-21)",
+     "by": "Mehmet (Lead aktarımı)"
+    },
+    {
+     "t": "2026-11-21T11:04:19+00:00",
+     "from": "visual_approved",
+     "to": "prepared",
+     "reason": "GLB üretildi"
+    },
+    {
+     "t": "2026-11-21T11:04:42+00:00",
+     "from": "prepared",
+     "to": "qc_pass",
+     "reason": "QC WARN (65 PASS, 3 WARN, 0 FAIL)"
+    },
+    {
+     "t": "2026-11-21T11:04:54+00:00",
+     "from": "qc_pass",
+     "to": "tech_approved",
+     "reason": "onay: Yük r015 Kapı 2 teknik onay: QC WARN (koyu doku aralığı, tangent uyarısı kabul); Mehmet izni 2026-11-21",
+     "by": "Mehmet (Lead aktarımı)"
+    },
+    {
+     "t": "2026-11-21T11:04:55+00:00",
+     "from": "tech_approved",
+     "to": "delivered",
+     "reason": "teslim paketi: deliveries/yuk_cockpit/r015"
     }
    ],
    "timings": {
-    "model": 1564.8
+    "model": 1452.6,
+    "prepare": 392.2,
+    "qc": 20.0
    },
-   "approvals": [],
-   "geometry_hash": "f5032de428ae3d351b6ad2c744e37eb2f8771124b2d7c125da07eabceb6ee1ca",
-   "spec_hash": "47d6ac74b5f2250085ec6cf666bd6f8a562ca59b7402d01b313dee815e3adba7",
+   "approvals": [
+    {
+     "t": "2026-11-20T08:16:40+00:00",
+     "gate": "visual",
+     "by": "Mehmet (sohbet 2026-11-20: onay + Bash izni verildi; K3/K15 HOD üzerinden iletildi)",
+     "note": "PREVIEW r007 görsel onayı (konsept B + yükseltilmiş ekranlar). PRODUCTION: K15 ile Mehmet başlattı.",
+     "accept_warn": []
+    },
+    {
+     "t": "2026-11-20T11:31:22+00:00",
+     "gate": "tech",
+     "by": "Mehmet (sohbet 2026-11-20: 'factory.py approve komutuna izin veriyorum, Yük Devi r009 teknik onayımı kaydet'; 'Yük Devi'ni onaylıyorum' HOD/Lead Developer oturumu üzerinden de iletildi)",
+     "note": "Yük Devi r009 teknik onayı; orta dikme 30 mm kalır. Tangent ve HUD (%10,1) uyarıları kabul. Kapsam: yalnız Asset Factory teslim paketi; entegrasyon Lead Developer'da.",
+     "accept_warn": [
+      "gltf.validator_warnings",
+      "cockpit.hud_zone_block"
+     ]
+    },
+    {
+     "t": "2026-11-21T10:57:44+00:00",
+     "gate": "visual",
+     "by": "Mehmet (Lead aktarımı)",
+     "note": "Yük r015 Kapı 1 görsel onay: Mehmet 'Onaylıyorum' (2026-11-20/21); Kapı 2 kaydı için izin Mehmet'ten (2026-11-21)",
+     "accept_warn": []
+    },
+    {
+     "t": "2026-11-21T11:04:54+00:00",
+     "gate": "tech",
+     "by": "Mehmet (Lead aktarımı)",
+     "note": "Yük r015 Kapı 2 teknik onay: QC WARN (koyu doku aralığı, tangent uyarısı kabul); Mehmet izni 2026-11-21",
+     "accept_warn": [
+      "pbr.base_dielectric",
+      "pbr.base_metal",
+      "gltf.validator_warnings"
+     ]
+    }
+   ],
+   "geometry_hash": "eea457fb9b075e68bd5383ceb011c5e51fe30606a7a1bd77cdf31579c081f494",
+   "spec_hash": "157dde99bf4296d72a88550f6733982ccf06b39f10c39d2de2cb0efa5b350c11",
    "fast": false,
-   "perf_baseline": null
+   "perf_baseline": {
+    "masaüstü 1200×750|1": 13.6,
+    "iPad Pro 11 landscape|1": 13.9,
+    "iPhone 13 landscape|1": 13.4,
+    "Pixel 7 landscape|1": 13.1
+   },
+   "notes": [],
+   "notes_applied": [
+    {
+     "rev": 9,
+     "notes": [
+      {
+       "t": "2026-11-20T09:33:46+00:00",
+       "text": "Mehmet (Lead Dev üzerinden, r008): sağ ve sol dikme çok kalın, biraz daha ince olsun; Kaşif/Şahin dikme kalınlığı referans; HUD %10,5 sınır altına inmeli; kıskaç, ekranlar, malzeme, kamera aynı kalsın"
+      }
+     ]
+    },
+    {
+     "rev": 11,
+     "notes": [
+      {
+       "t": "2026-11-20T14:15:29+00:00",
+       "text": "r011: orta konsol (radar altı) doldur; kumandalar küçük katmanlı gerçekçi; sarı/turuncu yalnız küçük vurgu; aşınma/derz pilot ölçeğinde okunur; HUD/ekran/ART/kamera aynı"
+      }
+     ]
+    },
+    {
+     "rev": 15,
+     "notes": [
+      {
+       "t": "2026-11-20T14:41:24+00:00",
+       "text": "r012: uç sarı-siyah bloklar → panel+bant+bulon, küçük sarı vurgu; alt orta bölge aydınlık/etiket/lamba/derz/aşınma; çıplak metal kenarlık, anahtar/düğme altı vida; HUD/ekran/ART/kamera aynı"
+      }
+     ]
+    }
+   ]
+  },
+  "sahin_r014_aday": {
+   "state": "delivered",
+   "rev": 1,
+   "history": [
+    {
+     "t": "2026-11-21T12:06:15+00:00",
+     "from": "draft",
+     "to": "modeled",
+     "reason": "model + lookdev render"
+    },
+    {
+     "t": "2026-11-21T12:06:15+00:00",
+     "from": "modeled",
+     "to": "visual_approved",
+     "reason": "onay: sahin_r014_aday: Mehmet görsel onayı (Kapı 1) Lead aktarımıyla; Kapı 2 kaydı izni 2026-11-21",
+     "by": "Mehmet (Lead aktarımı)"
+    },
+    {
+     "t": "2026-11-21T12:12:19+00:00",
+     "from": "visual_approved",
+     "to": "prepared",
+     "reason": "GLB üretildi"
+    },
+    {
+     "t": "2026-11-21T12:12:40+00:00",
+     "from": "prepared",
+     "to": "qc_pass",
+     "reason": "QC WARN (60 PASS, 2 WARN, 0 FAIL)"
+    },
+    {
+     "t": "2026-11-21T12:12:46+00:00",
+     "from": "qc_pass",
+     "to": "tech_approved",
+     "reason": "onay: Şahin r014 Kapı 2 teknik onay: QC WARN (metal aralığı, tangent uyarısı) kabul; izin 2026-11-21",
+     "by": "Mehmet (Lead aktarımı)"
+    },
+    {
+     "t": "2026-11-21T12:12:46+00:00",
+     "from": "tech_approved",
+     "to": "delivered",
+     "reason": "teslim paketi: deliveries/sahin_r014_aday/r001"
+    }
+   ],
+   "timings": {
+    "model": 1422.1,
+    "prepare": 363.4,
+    "qc": 19.0
+   },
+   "approvals": [
+    {
+     "t": "2026-11-21T12:06:15+00:00",
+     "gate": "visual",
+     "by": "Mehmet (Lead aktarımı)",
+     "note": "sahin_r014_aday: Mehmet görsel onayı (Kapı 1) Lead aktarımıyla; Kapı 2 kaydı izni 2026-11-21",
+     "accept_warn": []
+    },
+    {
+     "t": "2026-11-21T12:12:46+00:00",
+     "gate": "tech",
+     "by": "Mehmet (Lead aktarımı)",
+     "note": "Şahin r014 Kapı 2 teknik onay: QC WARN (metal aralığı, tangent uyarısı) kabul; izin 2026-11-21",
+     "accept_warn": [
+      "pbr.base_metal",
+      "gltf.validator_warnings"
+     ]
+    }
+   ],
+   "geometry_hash": "dae0f1ec48ed1508473a6a6ed8110fe7d9e3ffd2e3893ccf131872ed18e88084",
+   "spec_hash": "dff11477804d6187b283a217a14d0fe5f2af8e9dcdf1f7cc067b1b4fd9e8602a",
+   "fast": false,
+   "perf_baseline": {
+    "masaüstü 1200×750|1": 24.8,
+    "iPad Pro 11 landscape|1": 27,
+    "iPhone 13 landscape|1": 26.2,
+    "Pixel 7 landscape|1": 28
+   }
+  },
+  "hayalet_r007_aday": {
+   "state": "delivered",
+   "rev": 1,
+   "history": [
+    {
+     "t": "2026-11-21T12:25:04+00:00",
+     "from": "draft",
+     "to": "modeled",
+     "reason": "model + lookdev render"
+    },
+    {
+     "t": "2026-11-21T12:25:04+00:00",
+     "from": "modeled",
+     "to": "visual_approved",
+     "reason": "onay: hayalet_r007_aday: Mehmet görsel onayı (Kapı 1) Lead aktarımıyla; Kapı 2 kaydı izni 2026-11-21",
+     "by": "Mehmet (Lead aktarımı)"
+    },
+    {
+     "t": "2026-11-21T12:30:19+00:00",
+     "from": "visual_approved",
+     "to": "prepared",
+     "reason": "GLB üretildi"
+    },
+    {
+     "t": "2026-11-21T12:30:41+00:00",
+     "from": "prepared",
+     "to": "qc_pass",
+     "reason": "QC WARN (56 PASS, 6 WARN, 0 FAIL)"
+    },
+    {
+     "t": "2026-11-21T12:30:56+00:00",
+     "from": "qc_pass",
+     "to": "tech_approved",
+     "reason": "onay: Hayalet r007 Kapı 2: QC WARN 6 kabul (karbon-siyah palet dar aralık, metal ikili, tangent, Three-Cycles lum 0,078 sınıra yakın) ; izin 2026-11-21",
+     "by": "Mehmet (Lead aktarımı)"
+    },
+    {
+     "t": "2026-11-21T12:30:57+00:00",
+     "from": "tech_approved",
+     "to": "delivered",
+     "reason": "teslim paketi: deliveries/hayalet_r007_aday/r001"
+    }
+   ],
+   "timings": {
+    "model": 743.6,
+    "prepare": 314.7,
+    "qc": 18.4
+   },
+   "approvals": [
+    {
+     "t": "2026-11-21T12:25:04+00:00",
+     "gate": "visual",
+     "by": "Mehmet (Lead aktarımı)",
+     "note": "hayalet_r007_aday: Mehmet görsel onayı (Kapı 1) Lead aktarımıyla; Kapı 2 kaydı izni 2026-11-21",
+     "accept_warn": []
+    },
+    {
+     "t": "2026-11-21T12:30:56+00:00",
+     "gate": "tech",
+     "by": "Mehmet (Lead aktarımı)",
+     "note": "Hayalet r007 Kapı 2: QC WARN 6 kabul (karbon-siyah palet dar aralık, metal ikili, tangent, Three-Cycles lum 0,078 sınıra yakın) ; izin 2026-11-21",
+     "accept_warn": [
+      "pbr.base_dielectric",
+      "pbr.base_metal",
+      "pbr.metal_binary",
+      "gltf.validator_warnings",
+      "three.fidelity.N1_pilot",
+      "three.fidelity.N2_goz_sol"
+     ]
+    }
+   ],
+   "geometry_hash": "14e63311ead649ef21ce243bb1dffed8a7b1b74d603b4ad9f65dd80f5f4c1ae6",
+   "spec_hash": "5fe6edcd7002dbe49f4d36216e6325a67a38dbf5cb5c65d9ca1bc6b009988307",
+   "fast": false,
+   "perf_baseline": {
+    "masaüstü 1200×750|1": 25.7,
+    "iPad Pro 11 landscape|1": 26.2,
+    "iPhone 13 landscape|1": 26.6,
+    "Pixel 7 landscape|1": 26.9
+   }
   }
  }
 }
