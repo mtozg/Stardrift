@@ -186,6 +186,7 @@
       // motor alevi: kabuk gövdenin nozul konumları yerine modelin ANCH_ENG çapaları (yön: modelde -Z = kuyruk)
       if (th && p.anch.eng.length){
         var Y = new T.Vector3(0, 1, 0), ang = r.rotation.y, d = new T.Vector3(0, 0, -1).applyAxisAngle(Y, ang), rot = Math.atan2(d.z, -d.x) + (window.__glbFlameFlip ? Math.PI : 0);   // alev yerel -X yönüne uzar (kabuk gövdede kuyruk -X)
+        while (th.addPart && th.parts.length < p.anch.eng.length) th.addPart(th.parts[0].outer.position.clone(), th.parts[0].r);   // kabukta çapadan az meme varsa (Şahin: 1 meme, 2 çapa) eksik motorlara alev eklenir
         th.parts.forEach(function(q, i){
           var a = p.anch.eng[i], os = [q.outer, q.inner, q.halo, q.hot];
           os.forEach(function(o){ o.visible = !!a; }); if (!a) return;
