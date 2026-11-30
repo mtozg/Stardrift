@@ -90,5 +90,8 @@
  },
  "prop_rocket_guided": {
   "url": "models/glb/prop_rocket_guided.glb"
+ },
+ "ship_kasif": {
+  "url": "models/glb/ship_kasif.glb"
  }
 }
