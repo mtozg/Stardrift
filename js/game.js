@@ -1521,7 +1521,7 @@ function update(dt){
     if (lock){ aim = lock; bd = rig.position.distanceTo(lock.pos); tmp.copy(lock.pos).sub(rig.position).normalize(); lockOk = Math.acos(clamp(tmp.dot(fwd), -1, 1)) < 0.9; }
     const range = laserRange(), dps = 34 * (1 + 0.55 * lvL) * (window.__perkDmg || 1);
     const inRange = aim && lockOk && (aim.mesh || shootable(aim)) && (bd - aim.r) <= range;
-    const wantFire = !!(laserOn || keys.Space);
+    const wantFire = !!(laserOn || keys.Space) && !window.__menuOn && !docked;   /* 1.69.9: menü/hangar açıkken lazer ateşi ve 'Nişanda hedef yok' uyarısı yok (dokunmatik ateş düğmesi basılı kalabiliyordu) */
     if (laser.over && laser.heat < 40) laser.over = false;
     if (laser.burstT > 0){
       if (!wantFire) laser.burstT = 0;

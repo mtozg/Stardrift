@@ -55,13 +55,14 @@
   function kayaMat(root){
     root.traverse(function(o){ if (!o.isMesh || !o.material) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(function(m){ if (!m.isMeshStandardMaterial) return; m.metalness = 0.02; m.metalnessMap = null; m.roughness = 1; m.envMapIntensity = 1.2; m.emissiveMap = null; m.emissive.setHex(0x0d0f14); m.emissiveIntensity = 1; m.needsUpdate = true; }); });
   }
+  G.loaded = function(key){ var c = cache[key]; return !!(c && c.done); };
   G.load = function(key){
     return G.ready.then(function(){
       if (!G.index[key]) return Promise.reject(new Error('model listede yok: ' + key));
       var c = cache[key];
       if (c){ if (c.p) return c.p; if (c.fail && performance.now() - c.fail < RETRY) return Promise.reject(c.err); }
       c = cache[key] = {};
-      c.p = loader().then(function(L){ return new Promise(function(res, rej){ L.load(url(key), function(g){ try { var p = prep(key, g); envVer(p.root); if (/^(ship|npc)_/.test(key)) detayMat(p.root); if (/^ast_/.test(key)) kayaMat(p.root); G.stats.yuklenen++; res(p); } catch (e) { rej(e); } }, undefined, rej); }); })
+      c.p = loader().then(function(L){ return new Promise(function(res, rej){ L.load(url(key), function(g){ try { var p = prep(key, g); envVer(p.root); if (/^(ship|npc)_/.test(key)) detayMat(p.root); if (/^ast_/.test(key)) kayaMat(p.root); G.stats.yuklenen++; c.done = true; res(p); } catch (e) { rej(e); } }, undefined, rej); }); })
         .catch(function(e){ G.stats.basarisiz++; c.p = null; c.fail = performance.now(); c.err = e; try { console.warn('[glb] ' + key + ': ' + ((e && e.message) || e)); } catch (x) {} throw e; });
       return c.p;
     });
@@ -133,7 +134,9 @@
   G.pick = function(parent, type, size){
     if (G.kapali || !G.index['ast_' + type]) return;
     pickOf(type).then(function(w){ if (!w || !parent) return; var r = w.clone(true), ps = parent.scale, u = size * w.userData.unit; r.scale.set(u / ps.x, u / ps.y, u / ps.z); r.userData.glb = true;   // parent ölçeği iptal edilir: dünya boyutu = size
-       r.traverse(function(o){ o.userData.shared = true; }); parent.add(r); hideVis(parent); }).catch(function(){});
+       r.traverse(function(o){ o.userData.shared = true; }); parent.add(r); hideVis(parent);
+       parent.children.forEach(function(c){ if (c.isSprite && c !== r && c.material && !c.userData.glbDim){ c.userData.glbDim = 1; c.material.opacity = Math.min(c.material.opacity, 0.35); c.scale.multiplyScalar(0.8); } });   /* 1.69.9: renk halesi model üstünde bulanıklık yapıyordu; model varken hale sönük ve küçük */
+     }).catch(function(){});
   };
   var debrisN = ['debris0', 'debris1', 'debris2', 'debris3'];
   G.debris = function(parent, type, size){   // type: 'hurda' ise enkaz çeşitleri, değilse o cevherin PICK parçası
@@ -170,7 +173,7 @@
     if (th0){ th0.parts.forEach(function(q){ keep0.add(q.outer); keep0.add(q.inner); keep0.add(q.halo); keep0.add(q.hot); }); if (th0.pl) keep0.add(th0.pl); }
     function bekle(){ g.children.forEach(function(c){ if (!keep0.has(c) && c.visible){ c.visible = false; hid.push(c); } }); }
     function geriGoster(){ if (done) return; done = true; hid.forEach(function(c){ if (!g.userData.glb) c.visible = true; }); hid = []; }
-    if (!G.kapali && (!G.indexOk || G.index[key])){ bekle(); setTimeout(geriGoster, 6000); }
+    if (!G.kapali && (!G.indexOk || G.index[key])){ bekle(); setTimeout(geriGoster, G.loaded && G.loaded(key) ? 6000 : 1200); }   /* 1.69.8: model henüz inmemişse (yavaş bağlantı) gemi 6 sn görünmez kalıyordu; artık 1,2 sn sonra eski gövde görünür, model gelince değişir */
     G.ready.then(function(){ if (!G.index[key]){ geriGoster(); return; } return G.load(key); }).then(function(p){
       if (!p || g.userData.glb || g.userData.gone){ if (!p) geriGoster(); return; }
       done = true;
@@ -202,7 +205,7 @@
   // game.js sinema sahnesi kurulurken çağırır: GLB koridor (6 segment) ve kapı hazırsa kabuk parçaları (corr) gizlenir, yerlerine modeller konur.
   // Koridor modeli: boy +Z (0..XSEG), oyunda boy +X: 90 derece. Kapı: SD_hangar_kapi altında FRAME, DOOR_L, DOOR_R (kayma extras'ta; bu sürümde kapalı konumda sabit).
   /* hangar modelleri kenetlenme animasyonu başlamadan hazır olsun (animasyon ~4 sn; ilk yüklemede prosedürel kabuk görünüp sonra değişmesin) */
-  G.ready.then(function(){ setTimeout(function(){ Object.keys(G.index || {}).forEach(function(k){ if (/^(hangar_(koridor|kapi)_|prop_rocket_guided)/.test(k)) G.load(k).catch(function(){}); }); }, 4000); });
+  G.ready.then(function(){ setTimeout(function(){ Object.keys(G.index || {}).forEach(function(k){ if (/^(hangar_(koridor|kapi)_|prop_rocket_guided|ship_)/.test(k)) G.load(k).catch(function(){});   /* 1.69.8: oyuncu gemileri de önyüklenir (Gemiler sekmesinde Şahin vb. beklemeden görünsün) */ }); }, 4000); });
   G.hangar = function(scene, key, corr, LEN, SEG){
     var kk = 'hangar_koridor_' + key, kd = 'hangar_kapi_' + key;
     G.ready.then(function(){ if (!G.index[kk]) return; return Promise.all([G.load(kk), G.index[kd] ? G.load(kd) : null]); }).then(function(a){
