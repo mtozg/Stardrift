@@ -175,7 +175,7 @@
       if (!p || g.userData.glb || g.userData.gone){ if (!p) geriGoster(); return; }
       done = true;
       var r = inst(p); r.scale.setScalar(len * p.s); r.userData.glb = true;
-      r.rotation.y = window.__glbShipYaw !== undefined ? window.__glbShipYaw : (id === 'kasif' ? 0 : Math.PI);   // AF modeli burun +Z, oyun gövdesi tersi: 180 derece
+      r.rotation.y = window.__glbShipYaw !== undefined ? window.__glbShipYaw : Math.PI;   // AF modeli burun +Z, oyun gövdesi tersi: 180 derece (1.70.0: Kaşif de aynı sözleşmede; eski 0 istisnası kaldırıldı)
       r.traverse(function(o){ o.userData.shared = true; });   // game.js hgFree önbellekteki geometri/malzemeyi atmasın
       var th = g.userData.thr, keep = new Set(); if (th){ th.parts.forEach(function(q){ keep.add(q.outer); keep.add(q.inner); keep.add(q.halo); keep.add(q.hot); }); if (th.pl) keep.add(th.pl); }
       var fb = []; g.children.forEach(function(c){ if (keep.has(c)) return; fb.push(c); c.visible = false; });
