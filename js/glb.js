@@ -134,7 +134,9 @@
   G.pick = function(parent, type, size){
     if (G.kapali || !G.index['ast_' + type]) return;
     pickOf(type).then(function(w){ if (!w || !parent) return; var r = w.clone(true), ps = parent.scale, u = size * w.userData.unit; r.scale.set(u / ps.x, u / ps.y, u / ps.z); r.userData.glb = true;   // parent ölçeği iptal edilir: dünya boyutu = size
-       r.traverse(function(o){ o.userData.shared = true; }); parent.add(r); hideVis(parent); }).catch(function(){});
+       r.traverse(function(o){ o.userData.shared = true; }); parent.add(r); hideVis(parent);
+       parent.children.forEach(function(c){ if (c.isSprite && c !== r && c.material && !c.userData.glbDim){ c.userData.glbDim = 1; c.material.opacity = Math.min(c.material.opacity, 0.35); c.scale.multiplyScalar(0.8); } });   /* 1.69.9: renk halesi model üstünde bulanıklık yapıyordu; model varken hale sönük ve küçük */
+     }).catch(function(){});
   };
   var debrisN = ['debris0', 'debris1', 'debris2', 'debris3'];
   G.debris = function(parent, type, size){   // type: 'hurda' ise enkaz çeşitleri, değilse o cevherin PICK parçası
