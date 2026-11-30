@@ -96,5 +96,8 @@
  },
  "npc_yagmaci": {
   "url": "models/glb/npc_yagmaci.glb"
+ },
+ "ship_kasif": {
+  "url": "models/glb/ship_kasif.glb"
  }
 }
