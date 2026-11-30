@@ -13,3 +13,8 @@ Kurt 27 (silüet/mühendislik iyi; palet koyu), Yağmacı 25,5 (yama çeşitlili
 - Palet çok koyu (albedo ort. 0,25–0,29): belgenin uyardığı risk; oyun içi 100–170 m'de siyaha yakın okunabilir. Önlem olarak ışık #FF6B8A emissive ve vurgu; doğrulanmadı (oyun içi test yok).
 - Yağmacı'nın önceki çok renkli hurda kimliği K72'de kırmızı-kömür tek ailesine indi (yama dokusu kaldı, renk çeşitliliği gitti).
 - Kurt vurgu payı hedefin altında.
+
+## Diğer 6 tür (deliveries/npc_oyun_1/diger_6/, models/glb'ye KONMADI)
+sd_npc_{raider,corvette,courier,cargo,tanker,mining}.glb (STD, 12,3 MB GPU, Khronos 0 hata) + diger_6_k72_onizleme.png (Blender hızlı önizleme). K72 grupları: düşman (Akbaba=raider) pal_dus_*, dost (korvet) pal_dost_*, ticaret/sivil (kargo, tanker, kurye, madenci) pal_tic_*; ışık emit_pal_{dus,dost,tic}. Albedo ort.: raider 0,31, corvette 0,45, courier 0,38, cargo 0,40, tanker 0,42, mining 0,40.
+Kargo/madenci halkası: plain-burun kuşakları gövde dışına taşıyordu (cargo nose_z+0,8 > gövde sonu); kuşak konumları gövde içine alındı (cargo 5,75/6,05; madenci 3,55/3,85); önizlemede halka kayboldu. Kod: families/ship/npc_hard.py.
+Riskler: ticaret gemilerinde palet koyu-kum (oyun içi parlaklık doğrulanmadı); oyun içi test yok; ziyaretçi uTint çarpanı (belge §6) ticaret paletini kaydırabilir.
