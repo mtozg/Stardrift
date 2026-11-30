@@ -1,0 +1,31 @@
+{
+ "kind": "dielectric",
+ "metallic": 0.04,
+ "rough": [
+  0.72,
+  0.92
+ ],
+ "tone_var": [
+  0.45,
+  1.4
+ ],
+ "wear": 4.0,
+ "chips": 3.6,
+ "chip_scale": 10.0,
+ "grime": 2.8,
+ "streaks": 2.8,
+ "dirt": 2.2,
+ "bump": 0.03,
+ "panels": 0.0,
+ "base": [
+  0.62,
+  0.3,
+  0.08
+ ],
+ "chip_color": [
+  0.9,
+  0.55,
+  0.2
+ ],
+ "scratch": 2.2
+}
