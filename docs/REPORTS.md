@@ -181,3 +181,106 @@ Not: `evW` ve `feeT` yalnızca `:test` kaydında dışarı verilir. Gerçek ciha
 |---|---|
 | bulten: Filo, Lonca ve Korsan oyuncusu yanaşınca kendi önekli bülten satırı çıkar, `{u}` yer tutucusu kalmaz, sayfa hatası yok | PASS |
 Not: seçim rastgele; her koşul satırı tek tek otomatik doğrulanmadı. Başlık yanındaki yerleşim ekran görüntüsüyle kontrol edildi.
+
+## 19. Sürüm 1.63.1 test özeti
+| Test | Sonuç |
+|---|---|
+| zincir_telsiz: `__chainSay` korsan 1. ve Filo 3. adımda telsiz satırı verir, çift adımda (Lonca 2) vermez, sayfa hatası yok | PASS |
+Not: gerçek ana görev düğmesinden tetiklenme (kanca `S.src` kullanır) otomatik testte uçtan uca denenmedi; kanca tek satır ve `try/catch` içinde.
+
+## 20. Sürüm 1.63.2 test özeti
+| Test | Sonuç |
+|---|---|
+| hesap_kayit (taklit Firebase sunucusu): doğrulama e-postası bağlantı adresi yüzünden reddedilince önce adresli, sonra adressiz gönderilir ve kayıt "hesabı etkinleştir" ekranına geçer. Düzeltme öncesi aynı test "Bir sorun oldu: auth/unauthorized-continue-uri" ile FAIL | PASS |
+Not: gerçek Firebase sunucusu, Google girişi (iOS PWA'da açılır pencere sorunu olabilir) ve e-postanın gerçekten gelmesi test edilmedi. Authorized domains ayarı Firebase konsolunda kontrol edilmeli (mtozg.github.io).
+
+## 21. Sürüm 1.63.3 test özeti
+| Test | Sonuç |
+|---|---|
+| sifirla: Ayarlar'da Kayıt bölümünde düğme; yanlış yazıda hata ve kayıt duruyor; "sıfırla" yazınca kayıt silinir, oyun yeniden açılır ve eski pilot yok | PASS |
+Not: bulut silme gerçek Firebase'e karşı denenmedi (silme başarısız olursa yeni yerel kayıt daha yeni olduğu için buluta yazılır); gerçek cihaz test edilmedi. Arayüz ekran görüntüsüyle kontrol edildi.
+
+## 22. Sürüm 1.64.0 test özeti (Şahin r014 + Yük r015 kokpitleri)
+| Test | Sonuç |
+|---|---|
+| GLB sağlama: oyundaki 4 dosyanın SHA256 öneki teslim paketiyle aynı (Şahin d1305121 / 4a3626bb, Yük 590744a1 / 82517d0f) | Eşleşti |
+| Kaşif → Şahin → Yük döngüsü ×4 (masaüstü): doku/geometri tur boyunca sabit (76/123, 55/113, 55/119), sayfa hatası yok | PASS |
+| `qa_pr28.js` (Kaşif↔Şahin ×5 masaüstü ve iPhone 13 yatay boyutu): doku sabit (77→56→77→56→77; 62→41→62→41→62), engelli GLB'de toparlanma 10,4 sn, gerçek kayıtta `__ckb.swap` tanımsız | PASS |
+| Oyun içi görsel kontrol (Kaşif / Şahin r014 / Yük r015): ekranlar köşelere oturuyor, HUD sırtı doğru, orta dikme yok | Ekran görüntüsüyle |
+Not: swiftshader sayıları gerçek GPU'dan farklı olabilir; gerçek cihaz (iPhone/iPad) test edilmedi. Yük'te kıskaç statik. Resmî Kapı 2 kaydı (`factory.py approve/deliver`) Mehmet'in açık izni bekliyor.
+
+## 23. Sürüm 1.64.1 test özeti (Hayalet r001 kokpiti)
+| Test | Sonuç |
+|---|---|
+| GLB SHA256 öneki teslimle aynı (b7538903 / 3198e519) | Eşleşti |
+| Kaşif → Şahin → Yük → Hayalet döngüsü ×3: doku/geometri sabit (75/128, 54/118, 54/124, 54/118), sayfa hatası yok | PASS |
+| Oyun içi görsel kontrol: ekranlar oturuyor, HUD doğru, ortada dikme yok, koltuk büyük | Ekran görüntüsüyle |
+Not: swiftshader; gerçek cihaz test edilmedi. Teslimdeki HUD sırtı sağ kenarı düzeltildi (alt kenara kaçan son üç nokta sol kenarın aynasıyla değiştirildi). Altıgen güverte parlak (Asset Factory'nin de bildirdiği 1. sorun).
+
+## 24. Sürüm 1.65.0 test özeti (rozet çizimleri)
+| Test | Sonuç |
+|---|---|
+| kutuk (Başarımlar listesi, 9/30, kademeler) ve ekran görüntüsü: ikonlar kademe rengiyle, kilitliler soluk | PASS |
+| offline.json: 30 rozet ve 8 kokpit GLB'si (Hayalet dahil) listede | Doğrulandı |
+Not: 1.64.1'deki `offline.json` Hayalet GLB'lerini içermiyordu; bu sürümde düzeltildi. Gerçek cihaz test edilmedi.
+
+## 25. Sürüm 1.65.1 test özeti (Hayalet r003)
+| Test | Sonuç |
+|---|---|
+| GLB SHA256 öneki teslimle aynı (3ce380c2 / 55f4cee1) | Eşleşti |
+| Kaşif → Şahin → Yük → Hayalet döngüsü ×3: doku/geometri sabit (71/110, 50/100, 50/106, 50/100), sayfa hatası yok | PASS |
+| offline.json: 8 kokpit GLB'si (git add sonrası üretildi) | Doğrulandı |
+| Oyun içi görsel: ekranlar büyük ve çerçeveli, HUD doğru, ortada dikme yok | Ekran görüntüsüyle |
+Not: swiftshader; gerçek cihaz test edilmedi.
+
+## 26. Sürüm 1.65.2 test özeti (Kaşif ekranları)
+| Test | Sonuç |
+|---|---|
+| Kaşif ekranları %7 büyük: ekran görüntüsüyle önce/sonra karşılaştırıldı, kenarlara taşma yok, sayfa hatası yok | Görsel |
+Not: yalnız masaüstü boyutunda görüldü; iPhone yatay boyutunda ve gerçek cihazda ayrıca bakılmadı.
+
+## 27. Sürüm 1.65.3 test özeti (Hayalet r004)
+| Test | Sonuç |
+|---|---|
+| GLB SHA256 öneki teslimle aynı (e7ffaeb3 / 3dfc0848) | Eşleşti |
+| Kaşif → Şahin → Yük → Hayalet döngüsü ×3: doku/geometri sabit (77/135, 56/125, 56/131, 56/125), sayfa hatası yok | PASS |
+| offline.json: 8 kokpit GLB'si (git add sonrası üretildi) | Doğrulandı |
+| Oyun içi görsel: sırt sade, katmanlı konsol, ekranlar bir tık küçük, ekran altı neon oturuyor; direk ve kemer neonları hâlâ kopuk | Ekran görüntüsüyle |
+Not: swiftshader; gerçek cihaz test edilmedi.
+
+## 28. Telefon boyutu kokpit kontrolü ve kokpit_dongu testi (1.65.3)
+| Kontrol | Sonuç |
+|---|---|
+| 844×390 yatay boyutunda 4 kokpit (Kaşif, Şahin, Yük, Hayalet): ekranlar yerine oturuyor, HUD sırtı doğru, sayfa hatası yok (`docs/sabah/telefon_boyutu_kokpitler.webp`) | Görsel |
+| Yeni test `kokpit_dongu` (4 kokpit ×3 tur, doku/geometri sabit, hata yok) `run.sh` listesinde | PASS |
+Not: Kaşif'te canlı ekranlar telefon boyutunda en küçük görünenler (yazılar küçük). Emülasyon; gerçek cihaz test edilmedi.
+
+## 29. Sürüm 1.66.0 test özeti (K50 ölüm bedeli yenilemeyle atlatılamaz)
+| Test | Sonuç |
+|---|---|
+| olum_yenile: gemi parçalanınca kayıtta `dp` = 1; ekran açıkken sayfa yenilenince açılışta 2000 kredi (999999 → 997999), `dp` sıfırlanır | PASS |
+| olum_siniri, olum_hesap | PASS |
+Not: ölüm ekranında "Canlan"a basıp ödedikten sonra yenilemede ikinci kez alınmaması kod incelemesiyle doğrulandı (`dp = 0` ödeme anında yazılır), otomatik testte ayrıca denenmedi.
+
+## 30. Sürüm 1.66.1 test özeti (veri ayırma)
+| Test | Sonuç |
+|---|---|
+| Ayrılan veri birebir aynı: STSPEC3D, NPCSPEC3D(+patron) ve 20 ses kaydı (karşılaştırma betiği) | Eşit |
+| kutuk, bildirim, bulten, derin_sinyal, devriye_akis, kargo_kaydi, ozel_ekonomi, hangar_bellek, bekci, unvan_hata | PASS |
+Not: telefon/gerçek cihazda ilk açılış süresi ölçülmedi; iki ek betik dosyası aynı anda indirilir. Çevrimdışı: betikler sürüm adresiyle servis çalışanı tarafından saklanır (değişiklik gerekmedi).
+
+## 31. Sürüm 1.66.2 test özeti (Hayalet r006)
+| Test | Sonuç |
+|---|---|
+| GLB SHA256 öneki teslimle aynı (3a1b9733 / 07cee32b) | Eşleşti |
+| Kaşif → Şahin → Yük → Hayalet döngüsü ×3: doku/geometri sabit (76/125, 55/115, 55/121, 55/115), sayfa hatası yok | PASS |
+| Oyun içi görsel: neonlar kenar eğrisini izliyor, ekran altı neonu oturuyor, koltukta parlak ızgara yok | Ekran görüntüsüyle |
+Not: swiftshader; gerçek cihaz test edilmedi.
+
+## 32. Sürüm 1.66.4 test özeti (Hayalet r007)
+| Test | Sonuç |
+|---|---|
+| GLB SHA256 öneki teslimle aynı (1f68ea2e / 65290f10) | Eşleşti |
+| Kaşif → Şahin → Yük → Hayalet döngüsü ×3: doku/geometri sabit (75/116, 54/106, 54/112, 54/106), sayfa hatası yok | PASS |
+| Oyun içi görsel: direklerde cıvata sırası ve fırçalı yüzey seçiliyor, diğer yerler değişmedi | Ekran görüntüsüyle |
+Not: swiftshader; gerçek cihaz test edilmedi.
