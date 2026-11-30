@@ -33,6 +33,7 @@ Bilgisayarda `C:\Users\mehmt\projeler\Stardrift-*` altında ayrı çalışma kla
 |---|---|---|---|---|
 | Güdümlü roket 3B v2 | `lead-roket-guided-v2`, #76 | 1.69.5 | Bitti, main'de. Gerçek cihazda denenmedi | PR #78'i (`lead-roket-model`) kapat (ben kapatmadım) |
 | Motor ışığı düzeltmesi | `motor-isik-duzelt` (yerel) | 1.69.6 | Commit'siz, yarım | Devam mı, vazgeç mi |
+| Görüş netliği (kokpit camı pusu) | `claude/lead-gorus-netlik` (origin) | 1.69.6 | 2026-11-30: teşhis: kokpit camı pus perdesi (camPerde, 1.59.1) tüm pencereye sütlü katman ekliyordu (üstte %14, ortada %7 + güneşte artış). Pus ~%35'e indirildi (üst %5, orta %2), güneş parlaması 0,16→0,11. Bloom/sis/piksel oranı değişmedi. Önce/sonra görüntüsü Mehmet'e gönderildi. `?cam=0` ile pus tamamen kapanır. Gerçek cihazda denenmedi | Alınsın mı |
 | Görsel düzeltme 1 | `gorsel-duzeltme-1` (yerel) | - | Commit'siz | Devam mı |
 | WebGL bağlam kaybı (açılıştan ~8,5 sn sonra bir kez) | `lead-webgl-baglam` (yerel, temiz) | - | Yeniden üretme/neden bulma yapılmadı | Öncelik onayı |
 | QA açılış yarışı | `qa-boot-yaris` (yerel) | - | Yarım, geçici betik | Gerek var mı |

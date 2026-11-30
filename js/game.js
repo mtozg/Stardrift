@@ -10796,9 +10796,9 @@ toast('Kokpitesin. Sarı işaret üssü gösteriyor. Kuşakta kaz, geri dön. Ç
   window.__camOn = CAMP0;
   function camPerde(c){ if (!window.__camOn) return; const sa = Math.acos(clamp(fwd.dot(sunDir), -1, 1)), sun = Math.pow(clamp(1 - sa / 1.4, 0, 1), 2);
     c.save(); c.setTransform(DPR, 0, 0, DPR, 0, 0); c.globalCompositeOperation = 'source-over';
-    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(160,200,235,' + (0.14 + 0.10 * sun).toFixed(3) + ')'); g.addColorStop(0.5, 'rgba(130,170,215,' + (0.07 + 0.08 * sun).toFixed(3) + ')'); g.addColorStop(1, 'rgba(100,140,195,0.02)');
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(160,200,235,' + (0.05 + 0.06 * sun).toFixed(3) + ')'); g.addColorStop(0.5, 'rgba(130,170,215,' + (0.02 + 0.04 * sun).toFixed(3) + ')');   /* 1.69.6 (Mehmet: "oyun bulanık hissettiriyor"): cam pusu ~%35'e indirildi, dış sahne daha berrak */ g.addColorStop(1, 'rgba(100,140,195,0.02)');
     c.fillStyle = g; c.fillRect(0, 0, W, H);
-    if (sun > 0.05){ c.globalCompositeOperation = 'lighter'; const sp = proj(rig.position.clone().addScaledVector(sunDir, 30000)); if (!sp.behind){ const r = Math.max(W, H) * 0.8, rg = c.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, r); rg.addColorStop(0, 'rgba(255,240,215,' + (0.16 * sun).toFixed(3) + ')'); rg.addColorStop(1, 'rgba(255,240,215,0)'); c.fillStyle = rg; c.fillRect(0, 0, W, H); } }
+    if (sun > 0.05){ c.globalCompositeOperation = 'lighter'; const sp = proj(rig.position.clone().addScaledVector(sunDir, 30000)); if (!sp.behind){ const r = Math.max(W, H) * 0.8, rg = c.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, r); rg.addColorStop(0, 'rgba(255,240,215,' + (0.11 * sun).toFixed(3) + ')'); rg.addColorStop(1, 'rgba(255,240,215,0)'); c.fillStyle = rg; c.fillRect(0, 0, W, H); } }
     c.restore(); }
   { const _dhm = drawHud; drawHud = function(){ _dhm(); if (window.__ck3on && !window.__noHudMask) try { camPerde(hctx); hudMask(hctx); } catch (e) {} }; }   /* en son sarmalayıcı: tüm işaretler çizildikten sonra dashboard bölgesini siler */
     /* kokpit hazırlık ekranı: model gelene kadar boş ekran yerine gemi hazırlığı anlatılır; oyun bu sırada bekler (menü bayrağı) */
