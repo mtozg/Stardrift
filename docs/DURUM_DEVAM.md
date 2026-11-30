@@ -33,6 +33,7 @@ Bilgisayarda `C:\Users\mehmt\projeler\Stardrift-*` altında ayrı çalışma kla
 |---|---|---|---|---|
 | Güdümlü roket 3B v2 | `lead-roket-guided-v2`, #76 | 1.69.5 | Bitti, main'de. Gerçek cihazda denenmedi | PR #78'i (`lead-roket-model`) kapat (ben kapatmadım) |
 | Motor ışığı düzeltmesi | `claude/lead-motor-gorsel-2` (origin, commit e8274bc) | 1.69.6 | 2026-11-30 bitti: modelde kabuktan fazla motor çapası varsa eksik motorlara alev eklenir (Şahin artık 2 alev). 5 test PASS (swiftshader), gerçek cihazda denenmedi. PR yok | Alınsın mı (PR açılsın mı) |
+| Şahin görünmüyor (teşhis+düzeltme) | `claude/lead-sahin-gorunur` (origin) | 1.69.8 | 2026-11-30: Şahin GLB masaüstü ve telefonda yükleniyor; iPad'de GLB kapalı, eski Şahin görünüyor. Bulunan hata: Gemiler sekmesinde model henüz inmemişse (yavaş bağlantı) gemi 6 sn görünmez kalıyordu (#94'teki titreme önlemi). Düzeltme: oyuncu gemi modelleri açılıştan 4 sn sonra önyüklenir; model yoksa eski gövde 1,2 sn sonra görünür. Yavaş ağ (1,6 Mbps) iPhone benzetiminde önce 6 sn boş, sonra 1. sn'de yeni Şahin. Gerçek cihazda denenmedi | PR'ı Yönetici açacak |
 | Görsel düzeltme 1 | #94 (main'de) | 1.69.5 | Bitti, main'de; ek görsel iş yapılmadı | Harita/radar okunurluğu bir görünüm kararı: istenirse önce örnek görsel sunulur |
 | WebGL bağlam kaybı (açılıştan ~8,5 sn sonra bir kez) | `lead-webgl-baglam` (yerel, temiz) | - | Yeniden üretme/neden bulma yapılmadı | Öncelik onayı |
 | QA açılış yarışı | `qa-boot-yaris` (yerel) | - | Yarım, geçici betik | Gerek var mı |
