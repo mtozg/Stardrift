@@ -1,6 +1,86 @@
 # Durum ve devam notu (öncelik: gemi/NPC çizimleri ve entegrasyon)
 
-**Tarih:** 2026-11-28 · **Ana sürüm:** `main` = 1.68.3 · **Kural:** Mehmet PR'ları kendisi birleştirir; ben birleştirmem. **Nerede kaldığımızı unutma: bu belge.** (Önceki not 2026-11-21 tarihliydi; geliştirme "duraklatıldı, öncelik asset" kararı hâlâ geçerli, ancak Mehmet 11-27'de "oyun kodu geliştirmesine devam et" dedi.)
+## Buluta devir (2026-11-29)
+
+Mehmet bilgisayardan buluta geçiyor. Bu bölüm, bilgisayarın (yerel makine) 2026-11-29 anlık görüntüsüdür. Aşağıdaki eski bölümlerde (1-9) sürüm ve durumlar geride kalmış olabilir; çelişkide bu bölüm geçerlidir.
+
+**Son durum:** `origin/main` = f26aee3, oyun sürümü **1.69.5** (güdümlü roket 3B v2 birleşti: #76, #89, #91). Ana klasörde yerel `main` 702df7a'da, origin'den 2 birleşim geride (`git pull` gerekir). Ana klasörde izlenen dosyada commit'lenmemiş değişiklik **yok**; yalnız izlenmeyen `.claude/` ve `work/` var (yerel araç/önizleme çıktısı, önemsiz).
+
+### Commit'lenmemiş işler (yalnız bilgisayarda, GitHub'da YOK)
+Bilgisayarda `C:\Users\mehmt\projeler\Stardrift-*` altında ayrı çalışma klasörleri (git worktree) var. Aşağıdakilerde commit'lenmemiş iş görüldü. Bulut bunlara ulaşamaz; commit edilip gönderilmezse buluta geçmez.
+| Yerel klasör (dal) | İçerik | Not |
+|---|---|---|
+| `Stardrift-motor-isik` (`claude/motor-isik-duzelt`) | `index.html` (1.69.5 -> **1.69.6**), `js/game.js`, `js/glb.js`; +7/-5 | Motor ışığı düzeltmesi, yarım. Arka plan ajanı çalışıyor olabilir. |
+| `Stardrift-gorsel` (`claude/gorsel-duzeltme-1`) | `js/game.js`, `js/glb.js` (+15/-7) | Görsel düzeltme 1. |
+| `.claude/wt_g` (`wt-guided`) | `index.html` (1.69.2 -> 1.69.4), `js/game.js`, `js/glb.js`, `offline.json` | Eski roket denemesi; içeriği büyük olasılıkla #76 ile main'e girdi. Atılabilir (doğrulanmadı). |
+| `Stardrift-hayalet-kasif` (`claude/stardrift-hayalet-kasif`) | 204 dosya hazırda (staged), +14257 satır: `tools/asset_factory/core/*` (bake, cleanup, export, hipoly, materials, shipkit) | Asset Factory alanı; Hayalet/Kaşif modeli. |
+| `Stardrift-npc-palet` (`claude/npc-palet-r3`) | 94 dosya staged (+8653) + 16 izlenmeyen | NPC renk paleti r3. |
+| `Stardrift-npc-kapi` (`claude/npc-kurt-yagmaci-kapi`) ve `Stardrift-npc-revize` (`claude/asset-npc-revize-2026-11-29`) | 51 dosya staged: `deliveries/npc_hard_r2/*` (görseller, NOT.md) | Aynı içerik iki klasörde. |
+| `Stardrift-hangar-cesit` (`claude/stardrift-hangar-cesit`) | `hangar_build.py` (+428, staged), `work_tmp_hg/` | Hangar çeşitliliği. |
+| `Stardrift-model` (`claude/model-revize-1`) | `deliveries/model_revize_1/` | Model revize teslimi. |
+| `Stardrift-model-af` (detached HEAD, eski taban 1.63.0) | `families/ship/hayalet_fused.py`, `specs/ship/hayalet_fused.json` | HEAD hiçbir dalda değil; commit'lenmezse kaybolur. |
+| `Stardrift-npc-r5` (`claude/af-npc-r5-pc`) | `qc/glb_view.py` | NPC r5; eski taban (1.63.0). |
+| `Stardrift-npc-renk` (`claude/npc-renk-r3`) | `pipeline/npc_palette.py` | NPC renk r3. |
+| `Stardrift-qa-boot` (`claude/qa-boot-yaris`) | `tools/qa/_rep_tmp.js` | QA açılış yarışı; geçici betik. |
+| `Stardrift-npc-kontrol` | `_tmp/` | Geçici, önemsiz. |
+
+`tools/asset_factory/` ve `models/` Asset Factory'nin alanıdır; lead bu işlere dokunmaz, Asset Factory oturumu sahiplenmeli.
+
+**GitHub'da olmayan yerel dallar** (git `origin`'de karşılığı yok; çoğu main ile aynı commit, yalnız commit'siz dosyaları var): `af-npc-kontrol-2911`, `af-npc-oyun-kontrol`, `af-oyunici-deneme`, `af-npc-r5-pc` (yanlışlıkla `origin/claude/asset-factory-npc`'yi izliyor), `asset-npc-revize-2026-11-29`, `gorsel-duzeltme-1`, `lead-webgl-baglam`, `model-revize-1`, `motor-isik-duzelt`, `npc-kurt-yagmaci-kapi`, `npc-palet-r3`, `npc-renk-r3`, `qa-boot-yaris`, `stardrift-hangar-cesit`, `stardrift-hayalet-kasif`, `stardrift-kod-duzelt`, `pr76-birlestirme`, `wt-guided` (hepsi `claude/` önekli, son ikisi hariç). Kesinleştirmek için `git branch -vv` ile `git branch -r` karşılaştır.
+
+### Açık işler
+| İş | Dal / PR | Sürüm | Durum | Mehmet'ten beklenen |
+|---|---|---|---|---|
+| Güdümlü roket 3B v2 | `lead-roket-guided-v2`, #76 | 1.69.5 | Bitti, main'de. Gerçek cihazda denenmedi | PR #78'i (`lead-roket-model`) kapat (ben kapatmadım) |
+| Motor ışığı düzeltmesi | `motor-isik-duzelt` (yerel) | 1.69.6 | Commit'siz, yarım | Devam mı, vazgeç mi |
+| Görsel düzeltme 1 | `gorsel-duzeltme-1` (yerel) | - | Commit'siz | Devam mı |
+| WebGL bağlam kaybı (açılıştan ~8,5 sn sonra bir kez) | `lead-webgl-baglam` (yerel, temiz) | - | Yeniden üretme/neden bulma yapılmadı | Öncelik onayı |
+| QA açılış yarışı | `qa-boot-yaris` (yerel) | - | Yarım, geçici betik | Gerek var mı |
+| NPC renk paleti r3 | `npc-palet-r3`, `npc-renk-r3` | - | Commit'siz (AF) | Palet onayı |
+| NPC r2/r5, Kurt+Yağmacı | `asset-factory-npc` (origin), `af-npc-*`, `npc-kurt-yagmaci-kapi` | - | Teslimler commit'siz; Kurt ve Yağmacı alınabilir önerisi (bölüm 3) | Oyuna alma kararı |
+| Hayalet/Kaşif modeli | `stardrift-hayalet-kasif`, `Stardrift-model-af` | - | Commit'siz, 204 dosya | Kaşif dokunulmaz kuralı geçerli; Hayalet cila onayı |
+| Hangar çeşitliliği, model revize 1 | `stardrift-hangar-cesit`, `model-revize-1` | - | Commit'siz | Değerlendirme |
+| Hangar yükleyici | `stardrift-hangar-yukleyici`, #69 | 1.68.6 | Açık PR | Toplu merge sırası |
+| Sonda/konteyner, gemi ışığı 2, Şahin r005 | `stardrift-props-sonda`, `-gemi-isik2`, `-sahin-r005` | 1.68.7 / 1.68.9 / 1.69.0 | Dallar hazır, PR yok; main 1.69.5 olduğundan sürüm çakışması beklenir | PR açılsın mı, sıra |
+| iPad hızı | #60 kapatıldı | - | Sonraya | Yeni çözüm istenir mi |
+| Tier 3-4 görevler, ekonomi turları, oyun sonu E2 (kayıt şeması), bölge devriyesi | - | - | Kod yok / bekliyor (bölüm 5) | Şema ve ekonomi için açık onay |
+| Kullanılmayacak 4 dal (`stardrift-ipad-hiz`, `-kaya-duzelt`, `festive-clarke-2pah2z`, `cizim-deneme`) | - | - | Silinmedi | Silme izni |
+
+### Doğrulanamayanlar
+- Arka plan ajanlarının (QA açılış yarışı, motor ışığı, NPC renk paleti, Hayalet/Kaşif modeli, NPC r5) şu an çalışıp çalışmadığı bu oturumdan bilinmiyor. Çalışıyorlarsa yukarıdaki commit'siz dosyalar değişiyor olabilir; tablo anlık görüntüdür.
+- Hiçbir test gerçek cihazda PASS işaretlenmedi; yerel testlerin hepsi swiftshader (yazılım ekran kartı) ile.
+- `wt-guided` içeriğinin main'de tamamen olduğu doğrulanmadı.
+
+### Sıradaki adım
+1. Mehmet bilgisayarda çalışan ajan var mı bakar; bitirir ya da durdurur.
+2. Commit'siz işler dal başına commit edilip `git push` ile gönderilir (bunu yalnız bilgisayar yapabilir). Öncelik: motor ışığı, görsel düzeltme, Hayalet/Kaşif, NPC palet ve r2.
+3. Bulut: `git pull`, sonra WebGL bağlam kaybı araştırması ve bekleyen PR'lar.
+
+### SENDEN (Mehmet) BEKLENEN KARARLAR
+1. Commit'siz işler commit edilip GitHub'a gönderilsin mi? Hangileri atılsın?
+2. Motor ışığı (1.69.6) ve görsel düzeltme 1 devam mı?
+3. PR #78 kapatılsın mı? Kurt ve Yağmacı oyuna alınsın mı?
+4. Hangar/sonda/ışık/Şahin dalları için PR açılsın mı, hangi sırayla?
+5. Dört kullanılmayacak dalın silinmesine izin; iPad hızı için yeni çözüm?
+6. Kayıt şeması (oyun sonu E2) ve ekonomi yalnız açık onayla değişir; hâlâ geçerli.
+
+---
+
+**Tarih:** 2026-11-29 · **Ana sürüm:** `main` = 1.68.3 · **Kural:** Mehmet PR'ları kendisi birleştirir; ben birleştirmem. **Nerede kaldığımızı unutma: bu belge.** (Önceki not 2026-11-21 tarihliydi; geliştirme "duraklatıldı, öncelik asset" kararı hâlâ geçerli, ancak Mehmet 11-27'de "oyun kodu geliştirmesine devam et" dedi.)
+
+**2026-11-29 ek (dal `araclar/playwright-edge`):** Mehmet'in bilgisayarında Google Chrome kurulu değil; Playwright aracı tarayıcı indirmeden Windows'ta hazır gelen Edge'i kullansın diye `.mcp.json`'a `--browser msedge` eklendi. Oyun kodu ve sürüm değişmedi.
+
+**2026-11-29 ek (dal `araclar/playwright`):** Mehmet'in onayıyla kök dizine `.mcp.json` eklendi; içinde yalnız Playwright tarayıcı aracı var (oyunu tarayıcıda açıp ekran görüntüsü almak, menülerin telefon yatay ekranına sığdığını kontrol etmek için). Oyun kodu ve sürüm değişmedi. Blender aracı bu dosyada yok: o yalnız Mehmet'in bilgisayarına özel (yerel ayar). Anahtar yok. Sıradaki: Mehmet PR'ı birleştirir, bilgisayarda `git pull` ve ilk açılışta aracı onaylar.
+
+**2026-11-29 ek (dal `araclar/gltf-transform`, sürüm 1.69.1):** Mehmet'in açık komutuyla `tools/asset_factory`'ye geliştirme aracı olarak `@gltf-transform/cli` 4.5.1 kuruldu. `package.json` zaten vardı; yalnız `devDependencies` eklendi (three 0.128.0 ve gltf-validator değişmedi). `npx gltf-transform --version` = 4.5.1. `inspect` salt okunur denendi (`models/cockpit_sahin_m.glb`), `models/` değişmedi, Draco kullanılmadı. Oyun kodu etkilenmez. `npm audit`: 4 orta düzey uyarı (aracın kendi bağımlılıkları, oyuna girmez). Sıradaki: Mehmet PR'ı birleştirir; aracın gerçek kullanımı (dedup/sıkıştırma) ayrı iş, Asset Factory ile ve Mehmet onayıyla.
+
+## 0. Son iş (2026-11-28): güdümlü roket 3B (V-09)
+- **Dal:** `claude/lead-roket-guided-v2` (main 71bfe40 üstüne), **sürüm 1.69.5** (1.69.4 koduna yalnız sürüm artışı; kod aynı). Roket GLB'leri (`prop_rocket_free/guided`) ve bağlama kodu `claude/lead-roket-model` dalından (5732ac0, 59dab63) alındı; serbest roket 3B bağı kaldırıldı. Yalnız güdümlü roket 3B (ölçek 15, hafif gövde parlaması, önyükleme yalnız güdümlü model); **serbest roket eski resim (Mehmet kararı)**. `lead-roket-model` 1.69.3 (serbest ölçek 20) bilerek alınmadı.
+- **Ana klasördeki commit edilmemiş değişiklikler:** index.html, js/game.js, js/glb.js, offline.json origin'deki 1.69.4 commit'iyle birebir aynıydı (yeni iş yok), commit edilmedi. `.claude/` ve `work/` roketle ilgisiz, dokunulmadı.
+- **Testler (yazılım ekran kartı swiftshader; gerçek cihazda DENENMEDİ; 1.69.5, kendi portumda):** glb_yukleyici PASS (ilk denemede açılış hatası "Execution context was destroyed", yeniden çalıştırınca PASS), hangar_geri PASS, ipad_kokpit PASS, hangar_bellek PASS, toplu_regresyon PASS (ilk 3 denemede aynı açılış hatası; 4. ve 5. denemede PASS; bir sahte FAIL Windows konsol kodlamasından geldi, `PYTHONIOENCODING=utf-8` ile PASS). Açılış hatası test betiğinin ilk açılış yarışı; oyun hatası değil. Roketin oyun içi görüntüsü alınmadı.
+- **Test ortamı notu:** 8771 portunu başka oturumlar tutabiliyor ve eski sürümü sunabiliyor; testleri `BASE=http://localhost:<boş port>/` ile kendi sunucuna yönlendir ve sürümü doğrula. Playwright node paketi repoda yok (repo dışı klasör C:/Users/mehmt/pw_tools, `NODE_PATH` ile).
+- **Mehmet'ten beklenen:** dalı gözden geçirip PR/merge kararı (PR açılmadı). Eski dallar `claude/lead-roket-model` ve yerel `claude/lead-roket-guided` artık gereksiz olabilir.
+- **Sıradaki:** merge sonrası güdümlü roketi telefonda yatay oyunda gör (boyut/parlama), gerekirse cila.
 
 ## 1. Ana koda alınanlar (main 1.68.3)
 - Oyun sonu E1 (#62), GLB entegrasyonu 1. dilim (#63: kaya, toplanabilir cevher, kırılan parça, monolit, lav, **Yük Devi**), kaya karanlık düzeltmesi (#66), **Yük Devi r011 + Hayalet r003 dış modelleri (#68)**.
@@ -31,7 +111,7 @@ Diğer açık: **#60** iPad hızı (geçici, kalite düşürür; Mehmet iPad iş
 
 ## 5. Yarım kalan işler (sırayla)
 1. **PR'ları açmak:** sonda, ışık ve Şahin dalları için ayrı PR (Mehmet isterse); toplu merge sırası yukarıdaki tablo. Merge sonrası ana sürümde tüm istasyon hangarlarını, Şahin ve sondayı yeniden doğrula (Buzul/Kristal hangarını düzeltme sonrası yeniden çekemedim).
-2. **Roket modeli** (`prop_rocket_free/guided`) bağlı değil: roketler şu an düz resim (sprite); 3B modele geçiş ayrı iş.
+2. **Roket modeli:** güdümlü v2 alındı (K69, PR #76 birleştirme bekliyor); serbest roket eski resim kalır.
 3. **Gemi üstü konum ışıkları ve küçük donanım** (oyun tarafı): Mehmet'e sorulacak.
 4. **NPC revizeleri** Asset Factory'de; her teslimi oyunda yakın/uzak kıyasla (`/tmp` betikleri yeniden yazılabilir: sahte NPC'yi uzağa doğur, öldürme yok).
 5. **Kapı çerçeveleri (E2)** oyun içi deneme; Kadim kapı özel tasarımı yok.
@@ -48,3 +128,48 @@ Diğer açık: **#60** iPad hızı (geçici, kalite düşürür; Mehmet iPad iş
 
 ## 7. Kurallar (hatırlatma)
 Asset Factory talimatları Mehmet'in kararlarını iletmekle sınırlı; 3B çizim sunmadan önce oyun içi görüntü alınıp gönderilir; gerçek cihazda denenmeyen hiçbir test PASS yazılmaz; PR'ları Mehmet birleştirir; kayıt şeması, Firebase kuralları, veri silme ayrı onay ister; ekonomide ölçümsüz değer değişmez (şu ana dek hiçbiri değişmedi).
+
+## 8. Güncelleme 2026-11-29 (PR kayıtları, WebGL bulgusu)
+- **Güdümlü roket 3B** (`claude/lead-roket-guided-v2`, 1.69.5): PR zaten açık, **#76**. Yeniden açılmadı. Diğer açık PR'lar: #78 (`lead-roket-model`), #79 (durum belgesi), #60 (iPad).
+- **gltf-transform aracı** (`araclar/gltf-transform`, 6d83887): **#77 ile main'e birleşti** (2026-11-29). Yeni PR gerekmedi.
+- **WebGL bağlam kaybı** (1.69.4 testi, açılıştan ~8,5 sn sonra, bir kez): ROADMAP "Açık kalanlar"a eklendi, kod düzeltmesi yapılmadı. Sıradaki iş: yeniden üretmek ve nedenini bulmak.
+- Bu oturumda GitHub araçlarına (MCP, `gh`) erişilemedi; PR durumu herkese açık GitHub API ile okundu. Yeni PR açılmadı.
+- Sıradaki adım: Mehmet #76/#78 kararı; sonra WebGL bağlam kaybı araştırması.
+
+## 9. Kullanılmayacak dallar (2026-11-29)
+- **PR #60 (iPad hızı) kapatıldı** (birleştirilmeden, `gh pr close`; kapatma yorumu eklendi, PR içeriği güncellenmedi). iPad hızı kalıcı çözümü ayrı iş olarak sonraya kalır (bkz. bölüm 5, madde 6).
+- Aşağıdaki dört dal **kullanılmayacak**: PR açılmayacak, **silinmeyecek** (GitHub'da duruyor, yalnız kayıt için):
+  - `claude/stardrift-ipad-hiz` (PR #60'ın dalı)
+  - `claude/stardrift-kaya-duzelt` (kaya düzeltmesi main'e #66 ile girdi)
+  - `claude/festive-clarke-2pah2z`
+  - `claude/cizim-deneme`
+- Bu iş yalnız belgedir; kod ve `index.html` sürümü değişmedi.
+- **Sıradaki adım:** Mehmet açık PR'lara (#76, #78, #79 ve bu belge PR'ı) karar verir; sonra WebGL bağlam kaybı araştırması.
+- **Mehmet'ten beklenen karar:** bu dört dalın ileride silinmesine izin verir mi (ben silmem), ve iPad hızı için yeni bir çözüm istenir mi (şimdilik sona bırakıldı).
+
+## Ek (2026-11-29): `claude/lead-roket-guided` dalı main ile birleştirildi
+- Yerel dalda kaydedilmemiş 1.69.4 değişiklikleri (güdümlü roket 3B, serbest roket eski resim) `origin/claude/lead-roket-guided-v2` içindeki `d0bf0d8` ile içerik olarak aynıydı; dalın kendi uzak karşılığı olmadığından yine de commit edildi (`59f6ab7`).
+- `origin/main` (PR #85 dahil; `.mcp.json` Playwright ayarı dalda mevcut) dala birleştirildi. Tek çakışma `index.html` sürüm satırı: 1.69.4 korundu (main 1.69.1). `node --check` js/game.js ve js/glb.js geçti; offline.json geçerli ve güncel.
+- Sürüm: 1.69.4. Daha yeni iş `lead-roket-guided-v2` dalında (1.69.5, V-09 testleri).
+- Sıradaki adım: Mehmet hangi roket dalını esas alacağını seçer (v2 = 1.69.5 önerilir); gerçek cihazda test yok.
+
+## Ek (2026-11-29): PR #76 ana dalla birleştirildi (çakışma çözüldü)
+- `claude/lead-roket-guided-v2` dalına `origin/main` (1.69.4) birleştirildi. Tek çakışma `index.html` sürüm satırıydı; 1.69.5 korundu. Oyun kodu değişmedi, test çalıştırılmadı.
+- Sıradaki adım: Mehmet PR #76'yı birleştirir.
+
+## Ek (2026-11-29, karar): Roket için "v2 al" (K69)
+- Mehmet kararı: güdümlü roket v2 (`claude/lead-roket-guided-v2`, 1.69.5, **PR #76**) alınır. Serbest roket eski resim kalır. **PR #78** (`lead-roket-model`, 1.69.3) kapatılabilir; ben kapatmadım, birleştirme de yapmadım.
+- PR durumu (GitHub, bu oturumda okundu): #76 açık, ana dalla ÇAKIŞIYOR (dirty); #78 açık, durumu GitHub henüz hesaplamamış (bilinmiyor). main şu an 1.69.4 (PR #87 birleşti).
+- Sıradaki adım: Mehmet #76'yı birleştirir (çakışma önce çözülmeli: ben isteyince v2 dalına main'i birleştirip index.html sürüm satırında 1.69.5'i korurum), #78'i kapatır. Roket işi (V-09) sonra gerçek cihazda denenir.
+
+## Ek (2026-11-29): PR #76 ikinci çakışma çözümü (main PR #87/#88 sonrası)
+- Dal: `claude/lead-roket-guided-v2-cakisma` (PR #76 dalının üstüne `origin/main` birleştirildi; main'e birleştirme yapılmadı). Çakışan dosyalar yalnız `docs/DURUM_DEVAM.md` ve `docs/ROADMAP.md`; ikisinde de iki taraf korundu.
+- ROADMAP V-09 satırı: dal durumu (1.69.5, 5 test PASS swiftshader, gerçek cihaz yok) ile K69 kararı (v2 alınır, #78 kapatılabilir) tek satırda birleştirildi. K69 esas alındı.
+- Oyun kodu ve `index.html` bu işte değişmedi; dalın sürümü 1.69.5 (main 1.69.4).
+- Sıradaki adım: Mehmet bu dalı (veya #76'yı) birleştirir, #78'i kapatır; sonra roket gerçek cihazda denenir. Not: #79 (`durum-guncelle-2026-11-29`) da aynı iki dosyada main ile çakışıyor; ayrı iş.
+
+## Ek (2026-11-29): Güdümlü roket v2 main'e birleştirildi (1.69.5)
+- Mehmet'in açık komutuyla `claude/lead-roket-guided-v2-cakisma` dalı main'e PR ile birleştirildi; PR #76'nın yerini aldı (#76 kapatılır). PR #78 zaten kapalıydı.
+- Kontrol: main dalın atası, çakışma yok; main'e göre fark yalnız index.html sürümü (1.69.4 -> 1.69.5) ve iki belge. `node --check` js/game.js ve js/glb.js geçti, offline.json geçerli, çevrimdışı liste temiz.
+- Oyun içi testler (glb_yukleyici, hangar_geri) bu bilgisayarda açılışta "Execution context was destroyed" ile düştü; yeniden denemede ve main'de de aynı, yani dalın değil test ortamının sorunu. Testler çalıştırılamadı, PASS yazılmadı. Gerçek cihazda denenmedi.
+- Sıradaki adım: roketi gerçek cihazda dene; WebGL bağlam kaybı araştırması; test betiğinin açılış yarışını düzelt.
