@@ -25,7 +25,10 @@
   "pir_patchb",
   "pir_rubber",
   "pir_dust",
-  "pir_dgray"
+  "pir_dgray",
+  "pal_dus_a",
+  "pal_dus_b",
+  "pal_dus_acc"
  ],
  "texture_mode": "unique",
  "texture_size": 1024,
@@ -38,7 +41,8 @@
   "kind": "kurt",
   "scale_m": 44,
   "split_len": 0.4,
-  "bevel_m": 0.02
+  "bevel_m": 0.02,
+  "palette": "dus"
  },
  "prepare": {
   "tex": {

@@ -1,0 +1,41 @@
+{
+ "kind": "dielectric",
+ "metallic": 0.0,
+ "base": [
+  0.1845,
+  0.159,
+  0.1095
+ ],
+ "rough": [
+  0.76,
+  0.92
+ ],
+ "tone_var": [
+  0.9,
+  1.08
+ ],
+ "cloud_scale": 2.0,
+ "scratch": 0.7,
+ "wear": 1.4,
+ "wear_color": [
+  0.4291,
+  0.4113,
+  0.3766
+ ],
+ "wear_radius": 0.014,
+ "dirt": 0.7,
+ "dirt_distance": 0.2,
+ "bump": 0.03,
+ "chips": 1.4,
+ "chip_scale": 16.0,
+ "chip_color": [
+  0.083,
+  0.0715,
+  0.0493
+ ],
+ "grime": 1.0,
+ "streaks": 1.0,
+ "panels": 0.7,
+ "panel_scale": 3.0,
+ "_note": "NPC palet r3 (Ticaret/sivil: kum-kehribar) b #776F5D"
+}
