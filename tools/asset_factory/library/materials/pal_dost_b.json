@@ -1,0 +1,41 @@
+{
+ "kind": "dielectric",
+ "metallic": 0.0,
+ "base": [
+  0.2664,
+  0.3325,
+  0.402
+ ],
+ "rough": [
+  0.76,
+  0.92
+ ],
+ "tone_var": [
+  0.9,
+  1.08
+ ],
+ "cloud_scale": 2.0,
+ "scratch": 0.7,
+ "wear": 1.4,
+ "wear_color": [
+  0.4865,
+  0.5327,
+  0.5814
+ ],
+ "wear_radius": 0.014,
+ "dirt": 0.7,
+ "dirt_distance": 0.2,
+ "bump": 0.03,
+ "chips": 1.4,
+ "chip_scale": 16.0,
+ "chip_color": [
+  0.1199,
+  0.1496,
+  0.1809
+ ],
+ "grime": 1.0,
+ "streaks": 1.0,
+ "panels": 0.7,
+ "panel_scale": 3.0,
+ "_note": "NPC palet r3 (Dost: acik celik-mavi) b #8D9CAA"
+}

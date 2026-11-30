@@ -1,0 +1,41 @@
+{
+ "kind": "dielectric",
+ "metallic": 0.0,
+ "base": [
+  0.4342,
+  0.4508,
+  0.4678
+ ],
+ "rough": [
+  0.76,
+  0.92
+ ],
+ "tone_var": [
+  0.9,
+  1.08
+ ],
+ "cloud_scale": 2.0,
+ "scratch": 0.7,
+ "wear": 1.4,
+ "wear_color": [
+  0.6039,
+  0.6156,
+  0.6275
+ ],
+ "wear_radius": 0.014,
+ "dirt": 0.7,
+ "dirt_distance": 0.2,
+ "bump": 0.03,
+ "chips": 1.4,
+ "chip_scale": 16.0,
+ "chip_color": [
+  0.1954,
+  0.2029,
+  0.2105
+ ],
+ "grime": 1.0,
+ "streaks": 1.0,
+ "panels": 0.7,
+ "panel_scale": 3.0,
+ "_note": "NPC palet r3 (Ziyaretci tint tabani: notr acik gri (uTint carpani saf renk verir)) b #B0B3B6"
+}

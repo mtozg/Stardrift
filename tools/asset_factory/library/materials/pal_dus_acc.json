@@ -1,0 +1,36 @@
+{
+ "kind": "dielectric",
+ "metallic": 0.0,
+ "base": [
+  0.5776,
+  0.0319,
+  0.0497
+ ],
+ "rough": [
+  0.76,
+  0.92
+ ],
+ "tone_var": [
+  0.85,
+  1.1
+ ],
+ "scratch": 0.5,
+ "wear": 1.6,
+ "wear_color": [
+  0.7043,
+  0.3223,
+  0.3348
+ ],
+ "chips": 1.8,
+ "chip_color": [
+  0.2599,
+  0.0144,
+  0.0224
+ ],
+ "grime": 0.9,
+ "streaks": 1.0,
+ "dirt": 0.8,
+ "panels": 0.4,
+ "panel_scale": 3.0,
+ "_note": "NPC palet r3 (Dusman: koyu kirmizi (govde #5A4E52 altina inmez)) acc #C8323F"
+}

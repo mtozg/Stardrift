@@ -74,10 +74,13 @@ def _unroute(undo):
 SIZE_GROUP = {'base': 'base', 'emit': 'base', 'normal': 'normal', 'ao': 'orm', 'rough': 'orm', 'metal': 'orm'}
 
 
-def bake(ob, size, samples=32, ao_samples=96, margin=12, log=print):
+def bake(ob, size, samples=32, ao_samples=96, margin=12, log=print, ao_distance=None):
     """size: tek sayı ya da {'base','orm','normal'} sözlüğü (ORM kanalları aynı boyutta pişer)."""
     sizes = size if isinstance(size, dict) else {'base': size, 'orm': size, 'normal': size}
     sc = bpy.context.scene
+    if sc.world is None:
+        sc.world = bpy.data.worlds.new('SD_World')
+        sc.world.use_nodes = True
     sc.render.engine = 'CYCLES'
     sc.cycles.device = 'CPU'
     sc.cycles.use_denoising = False
@@ -96,6 +99,8 @@ def bake(ob, size, samples=32, ao_samples=96, margin=12, log=print):
         _target(mats, img)
         with bpy.context.temp_override(active_object=ob, object=ob, selected_objects=[ob], selected_editable_objects=[ob]):
             if key == 'ao':
+                if ao_distance:      # ayrıntı ölçekli AO (köşe/birleşim gölgesi); varsayılan dünya mesafesi (10 m) yalnız genel kapalılığı verir
+                    sc.world.light_settings.distance = ao_distance
                 sc.cycles.samples = ao_samples
                 bpy.ops.object.bake(type='AO')
             elif key == 'normal':
@@ -154,10 +159,14 @@ def gltf_body_material(name, base, orm, normal, emit=None):
         nt.nodes.remove(n)
     out = nt.nodes.new('ShaderNodeOutputMaterial')
     b = nt.nodes.new('ShaderNodeBsdfPrincipled')
-    tb, to, tn = (nt.nodes.new('ShaderNodeTexImage') for _ in range(3))
-    tb.image, to.image, tn.image = base, orm, normal
+    tb, to = (nt.nodes.new('ShaderNodeTexImage') for _ in range(2))
+    tb.image, to.image = base, orm
+    tn = nm = None
+    if normal is not None:      # NPC/istasyon: normal haritasız (albedo + ORM) paket
+        tn = nt.nodes.new('ShaderNodeTexImage')
+        tn.image = normal
+        nm = nt.nodes.new('ShaderNodeNormalMap')
     sep = nt.nodes.new('ShaderNodeSeparateColor')
-    nm = nt.nodes.new('ShaderNodeNormalMap')
     grp = nt.nodes.new('ShaderNodeGroup')
     grp.node_tree = _occlusion_group()
     L = nt.links.new
@@ -166,8 +175,9 @@ def gltf_body_material(name, base, orm, normal, emit=None):
     L(sep.outputs['Red'], grp.inputs['Occlusion'])
     L(sep.outputs['Green'], b.inputs['Roughness'])
     L(sep.outputs['Blue'], b.inputs['Metallic'])
-    L(tn.outputs['Color'], nm.inputs['Color'])
-    L(nm.outputs['Normal'], b.inputs['Normal'])
+    if nm is not None:
+        L(tn.outputs['Color'], nm.inputs['Color'])
+        L(nm.outputs['Normal'], b.inputs['Normal'])
     L(b.outputs['BSDF'], out.inputs['Surface'])
     if emit is not None:
         te = nt.nodes.new('ShaderNodeTexImage')
@@ -182,3 +192,49 @@ def assign_single(ob, mat):
     ob.data.materials.append(mat)
     for p in ob.data.polygons:
         p.material_index = 0
+
+
+def bake_normal_from_high(low, high, size, cage=0.08, ray=0.25, margin=12, samples=4):
+    """Yüksek poligon → düşük poligon tangent normal haritası (selected-to-active). Düşük nesnenin UV'si ve tek malzemesi hazır olmalı."""
+    sc = bpy.context.scene
+    sc.render.engine = 'CYCLES'
+    sc.cycles.device = 'CPU'
+    sc.cycles.use_denoising = False
+    sc.cycles.samples = samples
+    bk = sc.render.bake
+    bk.margin = margin
+    bk.margin_type = 'EXTEND'
+    bk.use_clear = True
+    bk.use_selected_to_active = True
+    bk.cage_extrusion = cage
+    bk.max_ray_distance = ray
+    bk.normal_space = 'TANGENT'
+    img = bpy.data.images.new('bake_normal_hi', size, size, alpha=False, float_buffer=True)
+    img.colorspace_settings.name = 'Non-Color'
+    mats = [s.material for s in low.material_slots if s.material]
+    _target(mats, img)
+    for o in bpy.context.view_layer.objects:
+        o.select_set(False)
+    high.select_set(True)
+    low.select_set(True)
+    bpy.context.view_layer.objects.active = low
+    with bpy.context.temp_override(active_object=low, object=low, selected_objects=[low, high], selected_editable_objects=[low, high]):
+        bpy.ops.object.bake(type='NORMAL')
+    bk.use_selected_to_active = False
+    return img
+
+
+def curvature_from_normal(nrm_px, k_edge=7.0, k_cav=7.0):
+    """tangent normal haritasından (r,g = xy) kenar (dışbükey) ve girinti (içbükey) maskeleri"""
+    nx = nrm_px[..., 0] * 2 - 1
+    ny = nrm_px[..., 1] * 2 - 1
+    div = np.gradient(nx, axis=1) + np.gradient(ny, axis=0)
+    div = div * (nrm_px.shape[0] / 1024.0)
+    from PIL import Image, ImageFilter
+    def blur(a, r):
+        im = Image.fromarray(np.clip((a * 0.5 + 0.5) * 255, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r))
+        return (np.asarray(im, np.float32) / 255.0 - 0.5) * 2
+    d = blur(np.clip(div, -1, 1), 0.8)
+    edge = np.clip(-d * k_edge, 0, 1)
+    cav = np.clip(d * k_cav, 0, 1)
+    return edge, cav
