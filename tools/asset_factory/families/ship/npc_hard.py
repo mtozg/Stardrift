@@ -23,6 +23,24 @@ def _soften(bm):
             bmesh.ops.bevel(bm, geom=list(bm.edges), offset=min(0.03, m * 0.22), segments=1, affect='EDGES')
 
 
+
+# ---- NPC grup paleti (r3, Mehmet onayli: dost=celik-mavi, ticaret=kum-kehribar, dusman=koyu kirmizi; docs/NPC_RENK_ONERISI.md)
+# Tur kimligi geometriden gelir; renk gruptan: spec params.palette = dost | tic | dus | tint (tint = ziyaretci uTint tabani, notr acik gri)
+PAL_GROUPS = {g: {'body': 'pal_%s_a' % g, 'body2': 'pal_%s_b' % g, 'acc': 'pal_%s_acc' % g} for g in ('dost', 'tic', 'dus', 'tint')}
+
+
+def pal_map(spec, main='pir_gray', alt='pir_gray2', accent='pir_orange'):
+    """turun main/alt/accent yuva adlarini grup malzemelerine esler; palette yoksa None (eski r5 rengi)"""
+    g = PAL_GROUPS.get(spec['params'].get('palette'))
+    if not g:
+        return None
+    m = {'pir_gray': g['body'], 'pir_white': g['body'], 'pir_gray2': g['body2'], 'pir_orange': g['acc'], 'pir_yellow': g['acc'], 'pir_blue': g['acc']}
+    m[main] = g['body']
+    m[alt] = g['body2'] if alt != main else g['body']
+    m[accent] = g['acc']
+    return m
+
+
 def repaint(objs, mats, palmap):
     """tür paleti: slot başına malzemeyi değiştir (geometri/slot dizini aynı kalır)"""
     for ob in objs:
@@ -235,7 +253,7 @@ def build_akbaba(spec, mats):
         small('talon', _rot_z(box_bm((-0.12 + k * 0.12, 0.50 - k * 0.012, 2.5), (0.035, 0.012, 0.5)), 0.45, (-0.12 + k * 0.12, 0.50, 2.5)), 'pir_yellow')
     seg7(small, '23', (-1.29, -0.5, 0.2), 0.28, 'pir_yellow', axis='x', face=-1)
     seg7(small, '07', (CX + 1.16, 0.5, -2.6), 0.4, 'pir_yellow', axis='x', face=1)
-    repaint(out_body + out_hi, mats, {'pir_gray': 'pir_rust', 'pir_gray2': 'pir_titan', 'pir_orange': 'pir_yellow'})
+    repaint(out_body + out_hi, mats, pal_map(spec) or {'pir_gray': 'pir_rust', 'pir_gray2': 'pir_titan', 'pir_orange': 'pir_yellow'})
     socks = [{'name': 'ANCH_ENG_1', 'loc': tuple(geo.g2b(Vector((CX, 0.0, -4.30)))), 'dir': (0.0, 1.0, 0.0), 'extras': {'kind': 'engine'}},
              {'name': 'ANCH_ENG_2', 'loc': tuple(geo.g2b(Vector((-1.55, -0.20, -3.42)))), 'dir': (0.0, 1.0, 0.0), 'extras': {'kind': 'engine'}}]
     for i, p in enumerate(((0.0, 0.18, 4.2), (-1.55, 0.17, -2.9), (CX, 1.34, -1.4)), 1):
@@ -390,7 +408,7 @@ def build_kurt(spec, mats):
     for sx in (-1, 1):
         small('lstrip', box_bm((sx * (hw(0.8)[0] - 0.01), 0.35, 0.3), (0.035, 0.03, 3.4)), 'emit_blue')
         small('lstrip2', box_bm((sx * 2.6, -0.1, -1.0), (0.035, 0.03, 3.0)), 'emit_blue')
-    repaint(out_body + out_hi, mats, {'pir_gray': 'pir_dgray', 'pir_orange': 'pir_yellow'})
+    repaint(out_body + out_hi, mats, pal_map(spec) or {'pir_gray': 'pir_dgray', 'pir_orange': 'pir_yellow'})
     socks = []
     for i, (x, y, r) in enumerate(ENG, 1):
         socks.append({'name': 'ANCH_ENG_%d' % i, 'loc': tuple(geo.g2b(Vector((x, y, -4.43)))), 'dir': (0.0, 1.0, 0.0), 'extras': {'kind': 'engine'}})
@@ -573,7 +591,7 @@ def build_yagmaci(spec, mats):
         small('xs1', _rot_z(box_bm((1.83, 0.45 + sx_ * 0.0, -2.6), (0.015, 0.1, 1.5)), 0.6, (1.83, 0.45, -2.6)), 'pir_yellow')
     small('xs2', _rot_z(box_bm((1.83, 0.45, -2.6), (0.015, 0.1, 1.5)), -0.6, (1.83, 0.45, -2.6)), 'pir_yellow')
     seg7(small, '13', (1.83, -0.2, -3.0), 0.45, 'pir_yellow', axis='x', face=1)
-    repaint(out_body + out_hi, mats, {'pir_gray': 'pir_patchg', 'pir_gray2': 'pir_rust', 'pir_orange': 'pir_yellow', 'pir_white': 'pir_patchb', 'pir_blue': 'pir_dust', 'pir_yellow': 'pir_white'})
+    repaint(out_body + out_hi, mats, pal_map(spec) or {'pir_gray': 'pir_patchg', 'pir_gray2': 'pir_rust', 'pir_orange': 'pir_yellow', 'pir_white': 'pir_patchb', 'pir_blue': 'pir_dust', 'pir_yellow': 'pir_white'})
     socks = []
     for i, (x, y, r) in enumerate(ENG, 1):
         socks.append({'name': 'ANCH_ENG_%d' % i, 'loc': tuple(geo.g2b(Vector((x, y, -4.83)))), 'dir': (0.0, 1.0, 0.0), 'extras': {'kind': 'engine'}})
@@ -718,7 +736,9 @@ def build_generic(spec, mats, C):
     small('tstrip', box_bm((0.0, hw(C['win_z'][0])[1] + 0.002, (C['win_z'][0] + C['win_z'][-1]) / 2), (0.05, 0.012, abs(C['win_z'][-1] - C['win_z'][0]) + 0.8)), 'emit_blue')
     for i, p in enumerate(nav):
         small('nav', box_bm(p, (0.14, 0.14, 0.14)), 'emit_red' if i % 2 == 0 else 'emit_blue')
-    if C.get('palmap'):
+    if pal_map(spec, C['main'], C['alt'], C['accent']):
+        repaint(out_body + out_hi, mats, pal_map(spec, C['main'], C['alt'], C['accent']))
+    elif C.get('palmap'):
         repaint(out_body + out_hi, mats, C['palmap'])
     socks = []
     for i, (x, y, r) in enumerate(C['engs'], 1):

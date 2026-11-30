@@ -25,7 +25,10 @@
   "pir_patchb",
   "pir_rubber",
   "pir_dust",
-  "pir_dgray"
+  "pir_dgray",
+  "pal_tic_a",
+  "pal_tic_b",
+  "pal_tic_acc"
  ],
  "texture_mode": "unique",
  "texture_size": 1024,
@@ -38,7 +41,8 @@
   "kind": "mining",
   "scale_m": 52,
   "split_len": 0.4,
-  "bevel_m": 0.02
+  "bevel_m": 0.02,
+  "palette": "tic"
  },
  "prepare": {
   "tex": {
