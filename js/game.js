@@ -33,7 +33,7 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(70, 1, 1, 80000);
 const rig = new THREE.Object3D();   // geminin kendisi
 rig.add(camera); scene.add(rig);
-let W = 0, H = 0, DPR = 1, DH = 100, PW = 30, VT = 30, baseFov = 68;
+let W = 0, H = 0, DPR = 1, HDPR = 1, DH = 100, PW = 30, VT = 30, baseFov = 68;
 let LAND = false, Hv = 0, OY = 0, OX = 0, VIEW = { l: 0, r: 0, t: 0, b: 0 }, WINS = [];
 const IMG = { img: null, ok: false, iw: 1600, ih: 672 };
 let SX = 0, SY = 0, SK = 1, IMGMODE = false, SCR = [], paused = false, forcePlay = false;
@@ -79,10 +79,11 @@ function resize(){
     SX = Math.round((vw - W * SK) / 2); SY = Math.round((vh - H * SK) / 2);
   }
   DPR = DPR * SK;
+  HDPR = Math.min(window.devicePixelRatio || 1, 2.5) * SK;   /* 1.69.11: göstergeler, yazılar ve kokpit katmanları (2B tuvaller) cihazın gerçek piksel oranında (en çok 2,5x) çizilir: yazılar keskin; 3B sahne DPR ile aynı kalır (kare hızı korunur) */
   st.style.transformOrigin = '0 0'; st.style.transform = 'scale(' + SK + ')';
   st.style.left = SX + 'px'; st.style.top = SY + 'px'; st.style.width = W + 'px'; st.style.height = H + 'px';
   renderer.setPixelRatio(DPR); renderer.setSize(W, H, false); if (window.__bloomResize) window.__bloomResize();
-  hud.width = W * DPR; hud.height = H * DPR; hud2.width = W * DPR; hud2.height = H * DPR; scb.width = W * DPR; scb.height = H * DPR; ckc.width = Math.round((W + 2 * CKM) * DPR); ckc.height = Math.round((H + 2 * CKM) * DPR); ckl.width = Math.round((W + 2 * CKM) * CKLS); ckl.height = Math.round((H + 2 * CKM) * CKLS); ckDirty = true;
+  hud.width = W * HDPR; hud.height = H * HDPR; hud2.width = W * HDPR; hud2.height = H * HDPR; scb.width = W * HDPR; scb.height = H * HDPR; ckc.width = Math.round((W + 2 * CKM) * HDPR); ckc.height = Math.round((H + 2 * CKM) * HDPR); ckl.width = Math.round((W + 2 * CKM) * CKLS); ckl.height = Math.round((H + 2 * CKM) * CKLS); ckDirty = true;
   LAND = W >= 700 && W / H >= 1.25;
   DH = Math.round(LAND ? clamp(H * 0.27, 100, 230) : clamp(H * 0.2, 92, 150)); PW = 30; VT = 30;
   layoutCockpit();
@@ -1747,7 +1748,7 @@ function hudRidgePath(c, keep, lo, still){   /* dashboard bölgesi (sırtın alt
   ((ck3Of() || {}).ridge || HUD_RIDGE).forEach(([x, y], i) => { const X = (B ? OX + (x - 800) * sb : IM.dx + x * IM.s) + sx, Y = (B ? OY + (y - 239.5) * sb : IM.dy + IM.my(y) * IM.s) + sy; if (i) c.lineTo(X, Y); else c.moveTo(X, Y); });
   c.lineTo(W + 600, H + 600); c.lineTo(-600, H + 600); c.closePath();
 }
-function hudMask(c){ if (!IMGMODE || !IM.my) return; c.save(); c.setTransform(DPR, 0, 0, DPR, 0, 0); c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000'; hudRidgePath(c); c.fill(); c.restore(); }
+function hudMask(c){ if (!IMGMODE || !IM.my) return; c.save(); c.setTransform(HDPR, 0, 0, HDPR, 0, 0); c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000'; hudRidgePath(c); c.fill(); c.restore(); }
 /* ?ck=b ekran oranları (Blender ekran geometrisi v2: RADAR +%20 yükseklik, SYS/HULL %12 dar). Canlı tuvaller yalnızca ?ck=b çizilirken yeni oranda yeniden kurulur;
    paralaks (q) ve eski kokpitlerde oran değişmez. Katsayılar anchors/kasif.json'daki eski ve yeni ekran dörtgenlerinin (CKP) ölçülerinden. */
 var B_SCR_K = { bars: [0.893, 1.007], map: [1.003, 1.206], hull: [0.893, 1.008] };
@@ -1759,8 +1760,8 @@ function scrShape(mode){
   const qwh = q => [(Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) + Math.hypot(q[2][0] - q[3][0], q[2][1] - q[3][1])) / 2 * sb, (Math.hypot(q[3][0] - q[0][0], q[3][1] - q[0][1]) + Math.hypot(q[2][0] - q[1][0], q[2][1] - q[1][1])) / 2 * sb];
   for (const sc of SCR){ if (!sc.px) continue; const k = (K3 && (K3.scrK || {})[sc.kind]) || [1, 1], wh = K3 && K3.q && KI[sc.kind] !== undefined ? qwh(K3.q[KI[sc.kind]]) : null,
     lwp = wh ? wh[0] : sc.px[0] * k[0], lhp = wh ? wh[1] : sc.px[1] * k[1], kz = Math.max(1, 96 / Math.max(1, lhp));
-    sc.cv = document.createElement('canvas'); sc.cv.width = Math.round(lwp * DPR * SCRK); sc.cv.height = Math.round(lhp * DPR * SCRK); sc.g = sc.cv.getContext('2d');
-    sc.lw = Math.round(lwp * kz); sc.lh = Math.round(lhp * kz); sc.ps = DPR * SCRK / kz; sc.drawn = false; }
+    sc.cv = document.createElement('canvas'); sc.cv.width = Math.round(lwp * HDPR * SCRK); sc.cv.height = Math.round(lhp * HDPR * SCRK); sc.g = sc.cv.getContext('2d');
+    sc.lw = Math.round(lwp * kz); sc.lh = Math.round(lhp * kz); sc.ps = HDPR * SCRK / kz; sc.drawn = false; }
 }
 function layoutCockpit(){
   scrShapeMode = 'q'; OX = W / 2; IMGMODE = false; $('toast').style.top = ''; { const hs = $('hint').style; hs.top = ''; hs.fontSize = ''; hs.maxWidth = ''; }
@@ -1778,8 +1779,8 @@ function layoutCockpit(){
       const lw = Math.round((Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) + Math.hypot(q[2][0] - q[3][0], q[2][1] - q[3][1])) / 2);
       const lh = Math.round((Math.hypot(q[3][0] - q[0][0], q[3][1] - q[0][1]) + Math.hypot(q[2][0] - q[1][0], q[2][1] - q[1][1])) / 2);
       // küçük ekranlarda içerik üst üste binmesin: ekran içi en az 96 birim yükseklikte çizilir, sonra ekrana küçültülür
-      const kz = Math.max(1, 96 / Math.max(1, lh)), cv = document.createElement('canvas'); cv.width = Math.round(lw * DPR * SCRK); cv.height = Math.round(lh * DPR * SCRK);
-      return { q, lw: Math.round(lw * kz), lh: Math.round(lh * kz), ps: DPR * SCRK / kz, cv, g: cv.getContext('2d'), kind: d.kind, px: [lw, lh] };
+      const kz = Math.max(1, 96 / Math.max(1, lh)), cv = document.createElement('canvas'); cv.width = Math.round(lw * HDPR * SCRK); cv.height = Math.round(lh * HDPR * SCRK);
+      return { q, lw: Math.round(lw * kz), lh: Math.round(lh * kz), ps: HDPR * SCRK / kz, cv, g: cv.getContext('2d'), kind: d.kind, px: [lw, lh] };
     });
     return;
   }
@@ -2200,9 +2201,9 @@ function glassLayer(k, paint){
   if (window.__noGlass) return;
   k.save(); k.globalCompositeOperation = 'destination-over';
   // 1) çerçeve kenarında ince açık parıltı (camın kesik kenarı ışığı yakalar)
-  k.shadowColor = 'rgba(200,232,255,0.5)'; k.shadowBlur = 1.8 * DPR; k.shadowOffsetX = -1 * DPR; k.shadowOffsetY = -1 * DPR; paint();
+  k.shadowColor = 'rgba(200,232,255,0.5)'; k.shadowBlur = 1.8 * HDPR; k.shadowOffsetX = -1 * HDPR; k.shadowOffsetY = -1 * HDPR; paint();
   // 2) çerçevenin cama düşen yumuşak gölgesi (derinlik)
-  k.shadowColor = 'rgba(0,4,10,0.75)'; k.shadowBlur = 22 * DPR; k.shadowOffsetX = 0; k.shadowOffsetY = 5 * DPR; paint();
+  k.shadowColor = 'rgba(0,4,10,0.75)'; k.shadowBlur = 22 * HDPR; k.shadowOffsetX = 0; k.shadowOffsetY = 5 * HDPR; paint();
   k.shadowColor = 'transparent'; k.shadowBlur = 0; k.shadowOffsetX = k.shadowOffsetY = 0;
   // 3) toz ve ince çizikler (her açılışta aynı desen)
   let sd = 1337; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
@@ -2228,7 +2229,7 @@ function scrPaint(sc){ sc.drawn = true; sc.ver = (sc.ver || 0) + 1; const g = sc
   (sc.kind === 'bars' ? sys2Screen : sc.kind === 'map' ? radar2Screen : hull2Screen)(g, I); scr2Glass(g, sc.lw, sc.lh); }
 function drawCockpitImg(c){
   const s = IM.s, my = IM.my || (y => y), mp = (x, y) => [IM.dx + x * s, IM.dy + my(y) * s];
-  if (IMG.img && (ckDirty || ckx.__img !== IMG.img)){ ckDirty = false; ckx.__img = IMG.img; const k = ckx; k.setTransform(DPR, 0, 0, DPR, CKM * DPR, CKM * DPR); k.clearRect(-CKM, -CKM, W + 2 * CKM, H + 2 * CKM); k.imageSmoothingEnabled = true; k.imageSmoothingQuality = 'high';
+  if (IMG.img && (ckDirty || ckx.__img !== IMG.img)){ ckDirty = false; ckx.__img = IMG.img; const k = ckx; k.setTransform(HDPR, 0, 0, HDPR, CKM * HDPR, CKM * HDPR); k.clearRect(-CKM, -CKM, W + 2 * CKM, H + 2 * CKM); k.imageSmoothingEnabled = true; k.imageSmoothingQuality = 'high';
     const paint = (k = ckx) => { if (IM.R1){   // iki parça: pencere bölgesi uzar, panel bölgesi kısalır
       const im = IMG.img, f = im.naturalHeight / IMG.ih, y1 = IM.R1 * f, h1 = IM.R1 * IM.a * s;
       k.drawImage(im, 0, 0, im.naturalWidth, y1, IM.dx, IM.dy, IMG.iw * s, h1 + 0.6);
@@ -2239,7 +2240,7 @@ function drawCockpitImg(c){
     { const im = IMG.img, nw = im.naturalWidth, nh = im.naturalHeight, x0 = IM.dx, x1 = IM.dx + IMG.iw * s, y1 = IM.dy + (IM.T || IMG.ih) * s, y0 = IM.dy;
       if (y1 < H + CKM) k.drawImage(im, 0, nh - 3, nw, 3, x0, y1 - 0.5, x1 - x0, H + CKM - y1 + 1);
       if (y0 > -CKM) k.drawImage(im, 0, 0, nw, 3, x0, -CKM, x1 - x0, y0 + CKM + 0.5);
-      try { const sxL = clamp(Math.round((x0 + CKM) * DPR) + 1, 0, ckc.width - 2), sxR = clamp(Math.round((x1 + CKM) * DPR) - 3, 0, ckc.width - 2);
+      try { const sxL = clamp(Math.round((x0 + CKM) * HDPR) + 1, 0, ckc.width - 2), sxR = clamp(Math.round((x1 + CKM) * HDPR) - 3, 0, ckc.width - 2);
         if (x0 > -CKM) k.drawImage(ckc, sxL, 0, 2, ckc.height, -CKM, -CKM, x0 + CKM + 0.5, H + 2 * CKM);
         if (x1 < W + CKM) k.drawImage(ckc, sxR, 0, 2, ckc.height, x1 - 0.5, -CKM, W + CKM - x1 + 1, H + 2 * CKM); } catch (e) { console.warn(e); } }
     try { cockpitTone(k); glassLayer(k, paint); litLayer(paint); } catch (e) { console.warn(e); } }
@@ -2254,7 +2255,7 @@ function drawCockpitImg(c){
   // ekranlar: içerik önce küçük bir tuvale çizilir, sonra eğik ekran yüzeyine oturtulur
   const ui = scrTick++ % Math.max(1, SCR.length);   // her karede tek ekranın içeriği yenilenir (sırayla, ~20 Hz); hepsi her karede yerine oturtulur
   if (window.__ck3on || window.__ck3wait){ if (window.__ck3on) SCR.forEach((sc, i) => { if (i === ui || !sc.drawn) scrPaint(sc); }); c.restore(); return; }   /* 3B kokpit: ekranlar 3B panelde, resim ve lambalar çizilmez */
-  const sbx = scb.getContext('2d'); sbx.setTransform(DPR, 0, 0, DPR, 0, 0); sbx.clearRect(0, 0, W, H); sbx.save(); sbx.translate(sway.x, sway.y);
+  const sbx = scb.getContext('2d'); sbx.setTransform(HDPR, 0, 0, HDPR, 0, 0); sbx.clearRect(0, 0, W, H); sbx.save(); sbx.translate(sway.x, sway.y);
   SCR.forEach((sc, i) => {
     if (i === ui || !sc.drawn){ sc.drawn = true; const g = sc.g; g.setTransform(sc.ps, 0, 0, sc.ps, 0, 0); g.clearRect(0, 0, sc.lw, sc.lh);
       if (window.__oldScr){ const I = scrBase(g, sc.lw, sc.lh, sc.kind === 'bars' ? 'Sistem' : sc.kind === 'map' ? 'Radar' : 'Gövde'); (sc.kind === 'bars' ? barsScreen : sc.kind === 'map' ? radarScreen : hullScreen)(g, I); }
@@ -2282,7 +2283,7 @@ const scratches = Array.from({ length: 16 }, () => ({ x: Math.random(), y: Math.
 const streaks = Array.from({ length: 170 }, () => ({ a: rand(0, TAU), o: Math.random(), s: rand(0.6, 1.4) }));
 function drawGlass(c, speed){
   c.save(); if (!IMGMODE){ c.translate(sway.x, sway.y); c.beginPath(); WINS.forEach(w => polyPath(c, w)); c.clip(); }
-  c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  c.setTransform(HDPR, 0, 0, HDPR, 0, 0);
   const ox = OX, oy = OY;
   // hız çizgileri
   if (speed > 50){
@@ -2498,10 +2499,10 @@ function overlayTap(x, y){
 const OVL = {};
 function drawOverlay(c){
   if (!overlay) return;
-  const r0 = overlayRect(overlay), L = ovLogic(overlay, r0), r = { x: r0.x, y: r0.y, w: L.w, h: L.h }, cvw = Math.round(r0.w * DPR * 1.6), cvh = Math.round(r0.h * DPR * 1.6);
+  const r0 = overlayRect(overlay), L = ovLogic(overlay, r0), r = { x: r0.x, y: r0.y, w: L.w, h: L.h }, cvw = Math.round(r0.w * HDPR * 1.6), cvh = Math.round(r0.h * HDPR * 1.6);
   let o = OVL[overlay];
   if (!o || o.cv.width !== cvw || o.cv.height !== cvh){ const cv = document.createElement('canvas'); cv.width = cvw; cv.height = cvh; o = OVL[overlay] = { cv, g: cv.getContext('2d') }; }
-  const g = o.g; g.setTransform(DPR * 1.6 / L.s, 0, 0, DPR * 1.6 / L.s, 0, 0); g.clearRect(0, 0, r.w, r.h);
+  const g = o.g; g.setTransform(HDPR * 1.6 / L.s, 0, 0, HDPR * 1.6 / L.s, 0, 0); g.clearRect(0, 0, r.w, r.h);
   g.fillStyle = 'rgba(5,11,22,0.72)'; g.strokeStyle = 'rgba(150,220,230,0.6)'; g.lineWidth = 2; rrect(g, 2, 2, r.w - 4, r.h - 4, 10); g.fill(); g.stroke(); if (window.__drawFr) window.__drawFr(g, r.w, r.h);
   g.fillStyle = 'rgba(150,220,230,0.07)'; for (let yy = 8; yy < r.h; yy += 3) g.fillRect(6, yy, r.w - 12, 1);
   g.textAlign = 'left'; g.fillStyle = '#7fd8ff'; g.font = fnt(700, 15); g.fillText(overlay === 'bars' ? 'Sistem' : overlay === 'map' ? 'Harita' : 'Gövde ve kalkan', 16, 26);
@@ -2547,7 +2548,7 @@ function drawRing(c, ox, oy, speed){
   c.restore();
 }
 function drawHud(){
-  const c = hctx; scrFlash = Math.max(0, scrFlash - 0.03); c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, W, H);
+  const c = hctx; scrFlash = Math.max(0, scrFlash - 0.03); c.setTransform(HDPR, 0, 0, HDPR, 0, 0); c.clearRect(0, 0, W, H);
   const ox = OX, oy = OY, speed = vel.length();
   drawGlass(c, speed);
 
@@ -2599,7 +2600,7 @@ function drawHud(){
     c.stroke(); c.fillStyle = c.strokeStyle; c.fillRect(ox - 1, oy - 1, 2, 2);
   }
 
-  { const c = hctx2; c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, W, H);
+  { const c = hctx2; c.setTransform(HDPR, 0, 0, HDPR, 0, 0); c.clearRect(0, 0, W, H);
   if (!IMGMODE && ckx.__img !== null){ ckx.__img = null; ckx.setTransform(1, 0, 0, 1, 0, 0); ckx.clearRect(0, 0, ckc.width, ckc.height); scb.getContext('2d').clearRect(0, 0, scb.width, scb.height); }
   drawCockpit(c);
   if (!docked){ if (window.__ck3on && IMGMODE){ c.save(); c.beginPath(); c.rect(-600, -600, W + 1200, H + 1200); hudRidgePath(c, true, 14, true); c.clip('evenodd');   /* halka yazıları sırta oturur (14 px pay) ve sallanmayla gizlenmez: nötr sırta göre kırpılır */ drawRing(c, ox, oy, speed); c.restore(); } else drawRing(c, ox, oy, speed); drawOverlay(c); }
@@ -10796,7 +10797,7 @@ toast('Kokpitesin. Sarı işaret üssü gösteriyor. Kuşakta kaz, geri dön. Ç
   const CAMP0 = (() => { try { if (/[?&]cam=1/.test(location.search)) localStorage.removeItem('sd_cam'); if (/[?&]cam=0/.test(location.search)) localStorage.setItem('sd_cam', '0'); return localStorage.getItem('sd_cam') !== '0'; } catch (e) { return true; } })();
   window.__camOn = CAMP0;
   function camPerde(c){ if (!window.__camOn) return; const sa = Math.acos(clamp(fwd.dot(sunDir), -1, 1)), sun = Math.pow(clamp(1 - sa / 1.4, 0, 1), 2);
-    c.save(); c.setTransform(DPR, 0, 0, DPR, 0, 0); c.globalCompositeOperation = 'source-over';
+    c.save(); c.setTransform(HDPR, 0, 0, HDPR, 0, 0); c.globalCompositeOperation = 'source-over';
     const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(160,200,235,' + (0.05 + 0.06 * sun).toFixed(3) + ')'); g.addColorStop(0.5, 'rgba(130,170,215,' + (0.02 + 0.04 * sun).toFixed(3) + ')');   /* 1.69.6 (Mehmet: "oyun bulanık hissettiriyor"): cam pusu ~%35'e indirildi, dış sahne daha berrak */ g.addColorStop(1, 'rgba(100,140,195,0.02)');
     c.fillStyle = g; c.fillRect(0, 0, W, H);
     if (sun > 0.05){ c.globalCompositeOperation = 'lighter'; const sp = proj(rig.position.clone().addScaledVector(sunDir, 30000)); if (!sp.behind){ const r = Math.max(W, H) * 0.8, rg = c.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, r); rg.addColorStop(0, 'rgba(255,240,215,' + (0.11 * sun).toFixed(3) + ')'); rg.addColorStop(1, 'rgba(255,240,215,0)'); c.fillStyle = rg; c.fillRect(0, 0, W, H); } }
