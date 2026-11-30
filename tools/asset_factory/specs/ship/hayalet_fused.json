@@ -2,9 +2,9 @@
  "id": "hayalet_fused",
  "family": "ship",
  "class": "player_ship",
- "seed": 7104,
+ "seed": 7004,
  "profile": "PRODUCTION",
- "concept": "Hayalet r004: bütünleşik tek gövde (Mehmet 2026-11-29: plaka plaka görünüm kalksın); r003 silüeti/paleti/soketleri korunur",
+ "concept": "Hayalet r004: bütünleşik gövde (Mehmet 2026-11-29: plaka plaka değil, diğer gemiler gibi bütün). r003 ile aynı silüet/palet/boy.",
  "length_m": 6.0,
  "materials": [
   "hayalet_hull",
@@ -14,10 +14,11 @@
   "emit_violet2",
   "steel_dark",
   "gunmetal",
+  "yuk_rubber",
   "yuk_soot",
   "emit_violet",
-  "emit_red",
-  "emit_amber"
+  "emit_amber",
+  "emit_red"
  ],
  "texture_mode": "unique",
  "texture_size": 1024,
@@ -28,8 +29,14 @@
  "params": {
   "layout": "hayalet_fused",
   "scale_m": 6.0,
-  "split_len": 0.07,
-  "bevel_m": 0.02
+  "core_ratio": 1.0,
+  "dissolve_deg": 3.0,
+  "bevel_m": 0.012,
+  "bevel_seg": 2,
+  "bevel_angle": 20,
+  "split_len": 9.0,
+  "groove_depth": 0.004,
+  "groove_w": 0.0042
  },
  "prepare": {
   "tex": {
@@ -54,23 +61,17 @@
    "edge_metal": 0.7,
    "cage": 0.06,
    "ray": 0.2,
-   "panel": 0.5,
-   "frac": 0.95,
+   "panel": 1.2,
+   "frac": 0.12,
    "relief": [
-    0.006,
-    0.018
+    0.002,
+    0.006
    ],
-   "rivet_p": 0.6,
-   "rivet_r": 0.022,
-   "rivet_h": 0.012
-  }
- },
- "material_overrides": {
-  "hayalet_hull": {
-   "panels": 0.0,
-   "wear": 1.4,
-   "chips": 0.9,
-   "grime": 0.8
+   "inset": 0.03,
+   "bevel": 0.004,
+   "rivet_p": 0.0,
+   "rivet_r": 0.02,
+   "rivet_h": 0.01
   }
  }
 }
