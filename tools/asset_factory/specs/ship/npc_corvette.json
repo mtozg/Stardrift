@@ -28,7 +28,11 @@
   "pir_dgray",
   "pal_dost_a",
   "pal_dost_b",
-  "pal_dost_acc"
+  "pal_dost_acc",
+  "emit_pal_dus",
+  "emit_pal_dost",
+  "emit_pal_tic",
+  "emit_pal_tint"
  ],
  "texture_mode": "unique",
  "texture_size": 1024,
