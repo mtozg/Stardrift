@@ -32,8 +32,8 @@ Bilgisayarda `C:\Users\mehmt\projeler\Stardrift-*` altında ayrı çalışma kla
 | İş | Dal / PR | Sürüm | Durum | Mehmet'ten beklenen |
 |---|---|---|---|---|
 | Güdümlü roket 3B v2 | `lead-roket-guided-v2`, #76 | 1.69.5 | Bitti, main'de. Gerçek cihazda denenmedi | PR #78'i (`lead-roket-model`) kapat (ben kapatmadım) |
-| Motor ışığı düzeltmesi | `motor-isik-duzelt` (yerel) | 1.69.6 | Commit'siz, yarım | Devam mı, vazgeç mi |
-| Görsel düzeltme 1 | `gorsel-duzeltme-1` (yerel) | - | Commit'siz | Devam mı |
+| Motor ışığı düzeltmesi | `claude/lead-motor-gorsel-2` (origin, commit e8274bc) | 1.69.6 | 2026-11-30 bitti: modelde kabuktan fazla motor çapası varsa eksik motorlara alev eklenir (Şahin artık 2 alev). 5 test PASS (swiftshader), gerçek cihazda denenmedi. PR yok | Alınsın mı (PR açılsın mı) |
+| Görsel düzeltme 1 | #94 (main'de) | 1.69.5 | Bitti, main'de; ek görsel iş yapılmadı | Harita/radar okunurluğu bir görünüm kararı: istenirse önce örnek görsel sunulur |
 | WebGL bağlam kaybı (açılıştan ~8,5 sn sonra bir kez) | `lead-webgl-baglam` (yerel, temiz) | - | Yeniden üretme/neden bulma yapılmadı | Öncelik onayı |
 | QA açılış yarışı | `qa-boot-yaris` (yerel) | - | Yarım, geçici betik | Gerek var mı |
 | NPC renk paleti r3 | `npc-palet-r3`, `npc-renk-r3` | - | Commit'siz (AF) | Palet onayı |
