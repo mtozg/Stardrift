@@ -1,4 +1,7 @@
-# AF durum notu (WIP, PC'ye geçiş) — dal: claude/asset-factory-npc
+# AF durum notu — dal: claude/asset-factory-npc
+
+> GÜNCEL (2026-11-30): NPC r5 TAMAMLANDI, teslim: deliveries/npc_hard_r3/ (8 tür STD + kimlik testi karesi + (a–g) puanı). Aşağıdaki 'DEVAM EDEN' bölümü tarihsel; tüm 8 tür bake+görünüm tamam.
+
 
 ## Teslim edilmiş ve push'lanmış son durum
 - Şahin Çatal (Konsept B): son teslim catal_r005 → deliveries/gemi_dis_yeni/sahin/catal_r005/ (STD 12,3 MB, HD 33,3 MB GPU; gerçekçilik (a–g) 26/35). Oyuna alınmadı.
