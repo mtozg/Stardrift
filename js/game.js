@@ -676,15 +676,16 @@ function rkUpdate(cand, dt){
 }
 function sfxLock(){ if (!AC || !soundOn) return; try { [880, 1320].forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + i * 0.1; o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12); o.connect(g); g.connect(AC.master); o.start(t); o.stop(t + 0.14); }); } catch (e) {} }
 function pickMissileTarget(){ return rk.ok && rk.t && tAlive(rk.t) ? rk.t : null; }
+function rocketGlow(r){ r.traverse(o => { if (!o.isMesh || !o.material) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (!m.isMeshStandardMaterial || m.userData.rkGlow) return; m.userData.rkGlow = 1; if (m.map && !m.emissiveMap){ m.emissiveMap = m.map; m.emissive.setHex(0xffffff); m.emissiveIntensity = 0.35; } else { m.emissive.offsetHSL(0, 0, 0.12); } m.needsUpdate = true; }); }); }   /* roket gövdesi uzayda koyu kalıyordu: kendi dokusuyla hafif parlama (kuyruk izinden sönük) */
 function fireMissile(){
   if (docked || missileCd > 0) return;
   const guided = !!(lock && (lock.mesh || lock.kind === 'npc') && tAlive(lock) && save.ammo > 0);
   if (!guided && save.ammoD <= 0){ toast(save.ammo > 0 ? 'Güdümlü roket için önce Kilit ile hedef seç.' : 'Roket kalmadı. Üste dönüp doldur.'); return; }
   if (guided) save.ammo--; else save.ammoD--;
   missileCd = guided ? 0.9 : 0.6; missileSide *= -1; persist();
-  const g = new THREE.Group();
+  const g = new THREE.Group(); let rkQuad = null;
   if (rocketTex && trailTex){
-    const rk = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 6.2 * 107 / 512), new THREE.MeshBasicMaterial({ map: rocketTex, transparent: true, alphaTest: 0.04, depthWrite: false, side: THREE.DoubleSide }));
+    const rk = rkQuad = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 6.2 * 107 / 512), new THREE.MeshBasicMaterial({ map: rocketTex, transparent: true, alphaTest: 0.04, depthWrite: false, side: THREE.DoubleSide }));
     const tr = new THREE.Mesh(new THREE.PlaneGeometry(14, 14 * 120 / 512), new THREE.MeshBasicMaterial({ map: trailTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     tr.position.x = -3.1 - 6.6; if (!guided){ rk.material.color.setHex(0xc8b79a); tr.material.opacity = 0.45; tr.scale.set(0.7, 0.7, 1); } g.add(rk); g.add(tr); g.userData.bb = true;
   } else {
@@ -693,6 +694,7 @@ function fireMissile(){
   for (let i = 0; i < 2; i++){ const f = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.4, 0.9), msMat); f.position.z = -1.2; f.rotation.z = i * Math.PI / 2; g.add(f); }
   const gl = sprite(msGlowTex, 4, 0.9); gl.position.z = -2; g.add(gl);
   }
+  if (guided && window.__glb && window.__glb.prop) window.__glb.prop('rocket_guided', g, { size: 15, yaw: Math.PI / 2, hide: rkQuad ? [rkQuad] : [], done: rocketGlow });   /* GLB roket (?glb=1): yalnız güdümlü roket 3B model; serbest roket eski resim kalır; kuyruk izi aynen */
   g.position.copy(rig.localToWorld(V(missileSide * 8.5, -2.0, -3.5)));
   const right = V(1, 0, 0).applyQuaternion(rig.quaternion);
   const dir = guided ? fwd.clone().addScaledVector(right, missileSide * 0.22).normalize() : rig.position.clone().addScaledVector(fwd, 500).sub(g.position).normalize();
@@ -10861,6 +10863,7 @@ toast('Kokpitesin. Sarı işaret üssü gösteriyor. Kuşakta kaz, geri dön. Ç
         + 'hız ' + Math.round(vel.length()) + ' itiş ' + (+thrustNow).toFixed(1) + ' ateş ' + (+!!firing) + ' lazer ' + (+!!laserOn) + ' | olay ' + evs.join(' ') + '\n'
         + 'hata: ' + (lastErr || '-'); }, 500);
   })();
+  if (window.__glb) setTimeout(() => { try { window.__glb.load('ship_' + save.ship).catch(() => {}); } catch (e) {} }, 2500);   /* 1.69.6: oyuncunun gemisinin GLB'si hangara girmeden hazır olsun (eski görünüm önce çıkmasın) */
   if (window.__glb) EXTRA.push(dt => window.__glb.frame(dt, camera));   /* GLB prototipi: LOD ve asteroit örnekleme (yalnız ?glb=1) */
   window.__sdm && window.__sdm('game-hazir');
   requestAnimationFrame(() => requestAnimationFrame(() => { document.documentElement.classList.add('sd-ready'); try { localStorage.setItem('sd_boot', '0'); } catch (e) {} if (window.__sdm){ window.__sdm('sd-ready'); requestAnimationFrame(() => window.__sdm('menu')); } }));   // açılış perdesi kalkar (index.html); oyun açıldı: çökme sayacı sıfırlanır (yalnız açılışta biten yüklemeler sayılır)
