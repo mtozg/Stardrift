@@ -90,5 +90,11 @@
  },
  "prop_rocket_guided": {
   "url": "models/glb/prop_rocket_guided.glb"
+ },
+ "npc_kurt": {
+  "url": "models/glb/npc_kurt.glb"
+ },
+ "npc_yagmaci": {
+  "url": "models/glb/npc_yagmaci.glb"
  }
 }

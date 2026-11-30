@@ -26,7 +26,7 @@ def _soften(bm):
 
 # ---- NPC grup paleti (r3, Mehmet onayli: dost=celik-mavi, ticaret=kum-kehribar, dusman=koyu kirmizi; docs/NPC_RENK_ONERISI.md)
 # Tur kimligi geometriden gelir; renk gruptan: spec params.palette = dost | tic | dus | tint (tint = ziyaretci uTint tabani, notr acik gri)
-PAL_GROUPS = {g: {'body': 'pal_%s_a' % g, 'body2': 'pal_%s_b' % g, 'acc': 'pal_%s_acc' % g} for g in ('dost', 'tic', 'dus', 'tint')}
+PAL_GROUPS = {g: {'body': 'pal_%s_a' % g, 'body2': 'pal_%s_b' % g, 'acc': 'pal_%s_acc' % g, 'light': 'emit_pal_%s' % g} for g in ('dost', 'tic', 'dus', 'tint')}
 
 
 def pal_map(spec, main='pir_gray', alt='pir_gray2', accent='pir_orange'):
@@ -34,7 +34,11 @@ def pal_map(spec, main='pir_gray', alt='pir_gray2', accent='pir_orange'):
     g = PAL_GROUPS.get(spec['params'].get('palette'))
     if not g:
         return None
-    m = {'pir_gray': g['body'], 'pir_white': g['body'], 'pir_gray2': g['body2'], 'pir_orange': g['acc'], 'pir_yellow': g['acc'], 'pir_blue': g['acc']}
+    # vurgu payı gövdenin ~%15-20'si: yama sınıflarının yalnız bir kısmı vurgu, kalanı gövde tonları (K72)
+    m = {'pir_gray': g['body'], 'pir_white': g['body2'], 'pir_gray2': g['body2'], 'pir_orange': g['acc'], 'pir_yellow': g['acc'], 'pir_blue': g['body']}
+    if spec['params'].get('palette') == 'dus':
+        m['pir_titan'] = g['body2']                                              # koyu gövdede açık çelik yama kamuflaj gibi durmasın
+    m['emit_blue'] = g['light']; m['emit_red'] = g['light']                 # K72: pencere/nav/şerit ışığı grup ışık rengi
     m[main] = g['body']
     m[alt] = g['body2'] if alt != main else g['body']
     m[accent] = g['acc']
@@ -333,7 +337,7 @@ def build_kurt(spec, mats):
                 h = (int((gx + 4.0) / 0.55) * 73856093 ^ int((gz + 6.0) / 0.5) * 19349663 ^ int((gy + 2.0) / 0.4) * 83492791) % 16
                 if h in (0, 1, 2):
                     f.material_index = SLOT['pir_gray'] if cur == 'pir_gray2' else SLOT['pir_gray2']
-                elif h == 3:
+                elif h in (3, 5, 6):
                     f.material_index = SLOT['pir_orange']
                 elif h == 4:
                     f.material_index = SLOT['pir_titan']
@@ -835,7 +839,7 @@ def _cfg_cargo():
         small('crane2', tube((0.0, 2.2, -3.2), (0.0, 2.0, -1.2), 0.07, 0.06, 10), 'pir_gun')
     return {'hs': hs, 'union': union, 'engs': [(-0.55, 0.0, 0.40), (0.55, 0.0, 0.40)], 'zend': -5.6, 'hatch_z': [-4.0], 'ring_z': [-4.6, -3.4, -2.2, 3.8, 4.6, 5.4],
             'nose_z': 5.8, 'tail_z': -4.95, 'canopy': (4.6, 6.2, 0.72, 0.4), 'win_z': [-4.2, -3.8, -3.4, 4.4, 4.7, 5.0], 'ytop': 0.72, 'ant_z': -4.2, 'mark_z': [-4.4, -3.6], 'gear': [(-0.8, -4.0), (0.8, -4.0), (0.0, 5.0)],
-            'bplate_z': [-4.0, 4.0], 'details': details, 'nav': [(-1.3, 0.3, -4.6), (1.3, 0.3, -4.6), (0.0, 0.7, -3.4)], 'muz': [(0.0, 0.0, 6.7)], 'main': 'pir_gray', 'alt': 'pir_gray2', 'accent': 'pir_orange', 'nose': 'plain', 'engine': 'ring'}
+            'bplate_z': [-4.0, 4.0], 'details': details, 'nav': [(-1.3, 0.3, -4.6), (1.3, 0.3, -4.6), (0.0, 0.7, -3.4)], 'muz': [(0.0, 0.0, 6.7)], 'main': 'pir_gray', 'alt': 'pir_gray2', 'accent': 'pir_orange', 'nose': 'plain', 'engine': 'ring', 'nose_bands': (5.75, 6.05)}
 
 
 def _cfg_tanker():
@@ -894,7 +898,7 @@ def _cfg_mining():
         small('strut', tube((-1.3, 0.8, -1.8), (-1.3, 0.3, -0.2), 0.05, None, 8), 'pir_gun')
     return {'hs': hs, 'union': union, 'engs': [(-0.85, 0.0, 0.5), (0.85, 0.0, 0.5)], 'zend': -4.6, 'hatch_z': [-3.0, -1.0], 'ring_z': [-3.2, -2.2, -1.2, -0.2, 0.8, 1.6],
             'nose_z': 3.4, 'tail_z': -3.9, 'canopy': (1.2, 2.7, 0.8, 0.5), 'win_z': [-2.6, -2.2, -1.8, 0.6, 0.9, 1.2], 'ytop': 0.8, 'ant_z': -2.6, 'mark_z': [-3.2, -2.5], 'gear': [(-1.0, -2.6), (1.0, -2.6), (0.0, 1.8)],
-            'bplate_z': [-2.8, -0.6], 'details': details, 'nav': [(-1.8, 0.2, -2.0), (1.8, 0.2, -2.0), (0.0, 1.0, -3.8)], 'muz': [(0.0, 0.0, 4.0)], 'main': 'pir_orange', 'alt': 'pir_gray2', 'accent': 'pir_yellow', 'nose': 'plain', 'engine': 'duct', 'palmap': {'pir_orange': 'pir_dust'}}
+            'bplate_z': [-2.8, -0.6], 'details': details, 'nav': [(-1.8, 0.2, -2.0), (1.8, 0.2, -2.0), (0.0, 1.0, -3.8)], 'muz': [(0.0, 0.0, 4.0)], 'main': 'pir_orange', 'alt': 'pir_gray2', 'accent': 'pir_yellow', 'nose': 'plain', 'engine': 'duct', 'palmap': {'pir_orange': 'pir_dust'}, 'nose_bands': (3.55, 3.85)}
 
 
 CFG = {}
