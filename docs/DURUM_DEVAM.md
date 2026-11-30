@@ -33,6 +33,7 @@ Bilgisayarda `C:\Users\mehmt\projeler\Stardrift-*` altında ayrı çalışma kla
 |---|---|---|---|---|
 | Güdümlü roket 3B v2 | `lead-roket-guided-v2`, #76 | 1.69.5 | Bitti, main'de. Gerçek cihazda denenmedi | PR #78'i (`lead-roket-model`) kapat (ben kapatmadım) |
 | Motor ışığı düzeltmesi | `motor-isik-duzelt` (yerel) | 1.69.6 | Commit'siz, yarım | Devam mı, vazgeç mi |
+| Kurt ve Yağmacı GLB yükleme (kod) | `claude/lead-npc-kurt-yagmaci` (origin) | 1.69.7 | 2026-11-30: kod hazır. `G.npc` Kurt/Yağmacı için `npc_kurt`/`npc_yagmaci` adlarını da bulur (eski `npc_brute`/`npc_reaver` de geçerli); motor alevi modelin ANCH_ENG çapalarına taşınır, fazla çapa için alev eklenir (Kurt 3 motor); motor alevi modelle birlikte görünür kalır. Hata düzeltmesi: alev kopyası için `clone()` userData döngüsünde çöküyordu, elle kopyalanıyor. GLB yoksa eski görünüm. AF dosyaları (claude/af-npc-oyun-1) henüz gelmedi; test AF npc_hard_r2 dosyalarıyla yapıldı. Gerçek cihazda denenmedi | AF dosyaları gelince oyun içi kıyas; PR'ı Yönetici açacak |
 | Görsel düzeltme 1 | `gorsel-duzeltme-1` (yerel) | - | Commit'siz | Devam mı |
 | WebGL bağlam kaybı (açılıştan ~8,5 sn sonra bir kez) | `lead-webgl-baglam` (yerel, temiz) | - | Yeniden üretme/neden bulma yapılmadı | Öncelik onayı |
 | QA açılış yarışı | `qa-boot-yaris` (yerel) | - | Yarım, geçici betik | Gerek var mı |
