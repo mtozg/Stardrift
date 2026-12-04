@@ -5,3 +5,9 @@
 - `onizleme.png`: üst satır LOD0, alt satır LOD1, sağda cevher parçaları. `atlas_*.png`: kaynak dokular.
 ## Dürüst notlar
 Cevher parçaları sade (80 üçgen facet kaya, turuncu-demir doku; kristal değil). Renk biraz soluk/gri-kahve, parıltı yok; asteroit ölçeği ve LOD geçiş mesafesi oyunda ayarlanmalı. Oyun içi kare yok. models/glb'ye konmadı, PR yok.
+
+## v2 (revize) — v2/ klasörü, gen_ast_demir_v2.py, once_sonra_v1_v2.png (üst v1, alt v2)
+- Renk: kahve-kızıl-gri taş + pas + metalik gri damarlar; ORM artık atlas renginden (metalik damar parlaması, 512²).
+- Yüzey: rastgele kırık düzlemlerle kesilmiş bloklar (keskin kırık kenarlar), güçlü kraterler, daha pürüzlü fbm; gölgeleme açısı 75° (düz facet azaldı).
+- Cevher: 80 → 260 üçgen, smart-UV + pas/metal doku (4. karo). LOD0 1500 / LOD1 400 aynı. GPU: base1024+normal1024+ORM512 ≈ 12,7 MB.
+- Dürüst: cevher hâlâ yumuşak kaya gibi, beyaz metal lekeleri biraz yamalı; asteroit 3'ünde krater/kırık kesişiminde hafif sıkışma var. Oyun içi kare yok.

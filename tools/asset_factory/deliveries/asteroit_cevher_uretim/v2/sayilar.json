@@ -1,0 +1,24 @@
+{
+ "AST_demir_1": {
+  "LOD0": 1500,
+  "LOD1": 400
+ },
+ "AST_demir_2": {
+  "LOD0": 1500,
+  "LOD1": 400
+ },
+ "AST_demir_3": {
+  "LOD0": 1500,
+  "LOD1": 400
+ },
+ "ORE_demir_1": {
+  "LOD0": 260
+ },
+ "ORE_demir_2": {
+  "LOD0": 260
+ },
+ "ORE_demir_3": {
+  "LOD0": 260
+ },
+ "glb_bytes": 496932
+}
