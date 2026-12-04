@@ -76,11 +76,11 @@ def shape(dirs, vid):
         lim = np.where(dn_ > 0.05, off / np.maximum(dn_, 0.05), 1e9)
         r = np.minimum(r * ax.max(), lim) / ax.max()
     if '--m4' in sys.argv:
-        for _ in range(5 if TUR != 'titan' else 2):                              # ek kırık düzlemler (sert kenarlar)
+        for _ in range(5 if TUR != 'titan' else 5):                              # ek kırık düzlemler (sert kenarlar)
             n_ = rng.normal(size=3); n_ /= np.linalg.norm(n_); off = rng.uniform(0.7, 0.88) * ax.max()
             dn_ = dirs @ n_; lim = np.where(dn_ > 0.05, off / np.maximum(dn_, 0.05), 1e9)
             r = np.minimum(r * ax.max(), lim) / ax.max()
-        for _ in range(9 if TUR != 'titan' else 5):                              # sivri kırık çıkıntılar (koni/kama)
+        for _ in range(9 if TUR != 'titan' else 2):                              # sivri kırık çıkıntılar (koni/kama)
             c = rng.normal(size=3); c /= np.linalg.norm(c)
             ang = np.arccos(np.clip(dirs @ c, -1, 1)); rad = rng.uniform(0.16, 0.30); hh = rng.uniform(0.10, 0.22)
             t = np.clip(ang / rad, 0, 1); r += hh * (1 - t) ** 1.3 * (1.0 + 0.25 * np.sin(ang * 31 + rng.uniform(0, 6)))
@@ -254,22 +254,26 @@ def m3_detail(col_u8, nrm_u8, seed):
     bcol = np.array([0.40, 0.16, 0.06]) if TUR != 'titan' else np.array([0.10, 0.11, 0.16])
     tint = tint * (1 - 0.4 * bl) + bcol * 0.4 * bl
     if TUR == 'titan':                                                   # mor titanyum damarları (ince, dallı)
-        vn = nz(6.5, seed + 41, 4); vein = np.clip(1 - np.abs(vn - 0.5) / 0.021, 0, 1) ** 0.9; halo = np.clip(1 - np.abs(vn - 0.5) / 0.10, 0, 1) ** 2
-        vn2 = nz(11, seed + 43, 3); vein2 = np.clip(1 - np.abs(vn2 - 0.5) / 0.013, 0, 1)
-        vm = np.clip(vein + 0.6 * vein2, 0, 1)[..., None] * np.clip((nz(2.5, seed + 47) - 0.15) * 3, 0, 1)[..., None]
+        vn = nz(6.5, seed + 41, 4); vein = np.clip(1 - np.abs(vn - 0.5) / 0.015, 0, 1) ** 1.1; halo = np.clip(1 - np.abs(vn - 0.5) / 0.06, 0, 1) ** 2
+        vn2 = nz(11, seed + 43, 3); vein2 = np.clip(1 - np.abs(vn2 - 0.5) / 0.011, 0, 1)
+        vn3 = nz(17, seed + 53, 3); vein3 = np.clip(1 - np.abs(vn3 - 0.5) / 0.009, 0, 1)
+        vm = np.clip(vein + 0.8 * vein2 + 0.6 * vein3, 0, 1)[..., None] * np.clip((nz(2.5, seed + 47) - 0.15) * 3, 0, 1)[..., None]
         hm = (halo * np.clip((nz(2.5, seed + 47) - 0.15) * 3, 0, 1))[..., None]
-        tint = tint * (1 - 0.35 * hm) + np.array([0.16, 0.08, 0.34]) * 0.35 * hm
-        tint = tint * (1 - 0.95 * vm) + np.array([0.70, 0.42, 1.0]) * 0.95 * vm
+        tint = tint * (1 - 0.18 * hm) + np.array([0.16, 0.08, 0.34]) * 0.18 * hm
+        tint = tint * (1 - 0.95 * vm) + np.array([0.80, 0.50, 1.0]) * 0.95 * vm
     # kenar çizgisi: koyu çatlak + yanında açık dudak
     cm_ = np.clip((nz(7, seed + 23) - 0.38) * 4, 0.15, 1); crack = (1 - _sm(0.015, 0.05, edge)) * cm_; lip = _sm(0.05, 0.09, edge) * (1 - _sm(0.09, 0.18, edge)) * cm_
     tint = tint * (1 - 0.65 * crack[..., None]) * (1 + 0.3 * lip[..., None])
     crack2 = (1 - _sm(0.025, 0.07, edge2)) * cm_
     tint = tint * (1 - (0.35 if TUR != 'titan' else 0.08) * crack2[..., None])
+    if TUR == 'titan':                                                   # mat taş: ince gren + leke
+        gr = nz(70, seed + 61, 2)[..., None]; sp = nz(24, seed + 63, 3)[..., None]
+        tint = tint * (0.78 + 0.45 * gr) * (0.85 + 0.3 * sp)
     # kontrast
     tint = np.clip((tint - 0.12) * 1.18 + 0.12, 0, 1)
     out_col = (np.clip(tint, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)
     # yükseklik: plakalar kabarık, kenarda oyuk + ince gren; normal = baked + gradyan
-    h = _sm(0.0, 0.35, edge) * 1.0 + (0.35 if TUR != 'titan' else 0.06) * _sm(0.0, 0.3, edge2) + (0.12 if TUR != 'titan' else 0.38) * nz(40, seed + 17, 3)
+    h = _sm(0.0, 0.35, edge) * 1.0 + (0.35 if TUR != 'titan' else 0.06) * _sm(0.0, 0.3, edge2) + (0.12 if TUR != 'titan' else 0.55) * nz(60, seed + 17, 3)
     gy, gx = np.gradient(h)
     k = (4.0 if TUR != 'titan' else 2.6) * T / 512
     nt = nrm_u8.astype(np.float32) / 255.0 * 2 - 1
