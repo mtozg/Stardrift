@@ -69,7 +69,7 @@
    "cage": 0.15,
    "ray": 0.4
   },
-  "ao_lift": 0.92,
+  "ao_lift": 0.97,
   "metal_max": 0.3,
   "rough_min": 0.55
  }

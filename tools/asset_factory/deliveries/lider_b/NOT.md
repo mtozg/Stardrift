@@ -27,3 +27,8 @@ Kurt 27, Yağmacı 25,5 (onlarla aynı kriterle; öz-puan).
 - Köprü altı ışıkla açıldı ama altı hâlâ koyu okunuyor (gölge/AO); oyun içi ışıkla farklı olabilir.
 - Kaplama levhaları ayrı parça (hi-poly bake'e alınmadı, kenarda normal haritası etkisi yok); köprü sol dış kenarında siyah dikdörtgen yama (hatch çerçevesi) görünüyor.
 - Oyun içi kare yok; `models/glb`'ye girmedi.
+
+## r009 (son tur) — dürüst durum
+Değişenler: levhalar (skin/sskin) artık yüksek poligon kopyasıyla bake'e dahil; sol dış kenardaki siyah dikdörtgen = radyatör çerçevesi metalik (steel_dark) olduğu için siyah çıkıyordu → plaka malzemesine çevrildi, artık koyu gri dokulu levha; köprü altına 9 sıcak emissive yüzey ışığı eklendi (gri-kirli altyüz korunarak), AO kaldırma 0.97.
+Önce/sonra: once_sonra_r008_r009.png (üç-çeyrek, sol r008 sağ r009), once_sonra_alt_r008_r009.png (alttan; üst r008, alt r009). GLB: ship_lider_b_std.glb (r009, 1,11 MB, STD ≈12,3 MB GPU); r009/ klasöründe ayrıca.
+Kalan: köprü altının albedo'su hâlâ koyu (lookdev'de alttan ışık yok; oyunda güneş/ortam ışığına bağlı), ışıklar yüzeyi okutuyor ama tam "aydınlık" değil. Radyatörün iç (köprü) tarafı çıplak levha. Önerilen puan: ≈30/36 (r008: 29).

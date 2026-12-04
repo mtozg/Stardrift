@@ -81,7 +81,7 @@ def build(spec, mats):
             hull = o
         else:
             core_parts.append(o)
-        core_parts.append(_obj('rad', box_bm((sx * 7.5, 0.0, -2.0), (0.12, 3.8, 6.0)), 'steel', mats))
+        core_parts.append(_obj('rad', box_bm((sx * 7.5, 0.0, -2.0), (0.12, 3.8, 6.0)), 'plate', mats))
         core_parts.append(_obj('poded', cyl_bm((sx * 8.2, -0.4, -11.0), (sx * 8.2, -0.4, -6.0), 0.55, None, 20), 'steel', mats))
         core_parts.append(_obj('strut', box_bm((sx * 2.85, 0.2, -4.0), (1.3, 1.8, 6.5)), 'plate', mats))
         core_parts.append(_obj('strutO', box_bm((sx * 6.9, -0.2, -8.5), (1.6, 0.4, 0.5)), 'plate', mats))   # dış motor kapsülünü gövdeye bağlar
@@ -141,7 +141,7 @@ def build(spec, mats):
         if gz < -10.8 and abs(gy) < 2.2:
             f.material_index = SLOT['yuk_soot']                                # motor çevresi is/kurum
         elif gy < -0.55 and abs(gx) < 4.0:
-            f.material_index = SLOT['pal_dus_b']                              # köprü altı: kirli ama aydınlık (siyah değil)
+            f.material_index = SLOT['pal_dus_b']                              # köprü altı: kirli ama aydınlık (r009: alt lambalar eklendi)
         elif gy < -0.55:
             f.material_index = SLOT['yuk_soot'] if int((gz + 20) / 1.3) % 3 == 0 else SLOT['pal_dus_b']      # alt yüz: yağ/kir birikimi şeritleri
         elif abs(gx) > 7.2 and abs(gy) < 1.2:
@@ -185,10 +185,13 @@ def build(spec, mats):
                 h_ = rng.uniform(0.04, 0.09)
                 bmp = box_bm((sx * 5.2 + xo, y, zc), (rng.uniform(0.7, 0.9), h_, rng.uniform(1.5, 1.9)))
                 bmesh.ops.rotate(bmp, cent=(sx * 5.2 + xo, y, zc), matrix=__import__('mathutils').Matrix.Rotation(rng.uniform(-0.03, 0.03), 3, 'Z'), verts=bmp.verts)
-                small('skin', bmp, rng.choice(('plate', 'plate', 'hull', 'steel')), hi_copy=False)
+                small('skin', bmp, rng.choice(('plate', 'plate', 'hull', 'steel')))
         for zc in [-7.5 + k * 2.4 for k in range(7)]:                       # yan kaplamalar (dış yüz)
             wd = hsec(zc)[0]
-            small('sskin', box_bm((sx * (5.2 + wd * 0.99), -0.1, zc), (rng.uniform(0.05, 0.1), rng.uniform(0.9, 1.3), rng.uniform(1.4, 1.8))), rng.choice(('plate', 'hull')), hi_copy=False)
+            small('sskin', box_bm((sx * (5.2 + wd * 0.99), -0.1, zc), (rng.uniform(0.05, 0.1), rng.uniform(0.9, 1.3), rng.uniform(1.4, 1.8))), rng.choice(('plate', 'hull')))
+    for zc in (-6.4, -4.0, -1.6):                                         # r009: köprü altı yüzey ışıkları (sıcak, emissive) — alt yüz okunur olsun
+        for xo in (-1.9, 0.0, 1.9):
+            small('ulamp', box_bm((xo, -0.74, zc), (1.1, 0.06, 0.6)), 'win')
     # kanopi + köprü cam şeridi
     small('canopy', loft_bm([(1.0, 0.9, 0.5, 0.05, 2.4, 0, 2.4), (3.0, 1.0, 0.55, 0.05, 2.4, 0, 2.4), (4.4, 0.4, 0.25, 0.05, 2.4, 0, 2.3)], 20), 'steel')
     small('bridgewin', box_bm((0, 1.12, -2.2), (3.0, 0.12, 0.25)), 'win')
