@@ -351,6 +351,9 @@ const ORE = {
   titan:   { ad: 'Titan',   hex: 0xb8a8ff, css: '#b8a8ff', fiyat: 20 },
   hurda:   { ad: 'Hurda',   hex: 0xe0a060, css: '#e0a060', fiyat: 15 }
 };
+/* 1.69.26 (Mehmet kararı): uzaydaki cevher parçasının renk halesi kaya türünün rengiyle aynı: demir pas-kahve, buz mavi, kristal kırmızı (AF modellerindeki parça rengiyle eş).
+   Yalnız oyun dünyası; kargo/pazar ekranlarındaki ORE.css renkleri değişmedi. */
+const ORE_DUNYA = { demir: { hex: 0xb0673a }, buz: { hex: 0x7fd8ff }, kristal: { hex: 0xff3b4e } }, oreHex = t => (ORE_DUNYA[t] || ORE[t]).hex;
 // her cevher yalnızca kendi haritasında: ev haritalarında titan ve enkaz (hurda)
 const SYSORE = { 0: 'titan', 1: 'demir', 2: 'buz', 3: 'kristal', 4: 'titan', 5: 'titan' };
 const UPG = {
@@ -668,7 +671,7 @@ function updateDebris(dt){
   if (flashT > 0){ flashT -= dt; flashLight.intensity = flashPow * Math.max(0, flashT / 0.35); } else flashLight.intensity = 0;
 }
 function breakAsteroid(a, big, noOre){
-  const p = a.pos.clone(), col = ORE[a.type].hex;
+  const p = a.pos.clone(), col = oreHex(a.type);
   for (let i = 0; !noOre && i < a.units; i++){
     const m = oreVis(a.type);
     m.position.copy(p).add(V(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(a.r * 0.4)); scene.add(m);
@@ -838,7 +841,7 @@ function spawnOre(p, type){
   const m = oreVis(type);
   m.position.copy(p).add(V(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(6)); scene.add(m);
   if (window.__glb) window.__glb.pick(m, type, 3.4);   /* GLB cevher parçası (?glb=1): dünya boyutu 3,4 birim */
-  const gl = sprite(oreGlowTex, m.isSprite ? 1.3 : 7, 0.55); gl.material.color.setHex(ORE[type].hex); m.add(gl);
+  const gl = sprite(oreGlowTex, m.isSprite ? 1.3 : 7, 0.55); gl.material.color.setHex(oreHex(type)); m.add(gl);
   ores.push({ mesh: m, vel: V(rand(-1, 1), rand(-1, 1), rand(-1, 1)).normalize().multiplyScalar(rand(8, 22)), type, life: 90 });
 }
 function spawnNpc(type, pos, home){
@@ -1615,7 +1618,7 @@ function update(dt){
       if (!o.s0) o.s0 = o.mesh.scale.clone(); o.mesh.scale.copy(o.s0).multiplyScalar(o.pull && d < 50 ? clamp(d / 50, 0.3, 1) : 1);
       o.vel.multiplyScalar(Math.exp(-1.0 * dt)); o.mesh.position.addScaledVector(o.vel, dt); if (o.mesh.isSprite) o.mesh.material.rotation += dt * 1.2; else { o.mesh.rotation.x += dt * 2; o.mesh.rotation.y += dt * 3; }
       if (d < 14){
-        if (cargoSum() < cap){ cargo[o.type]++; if (cargoSum() >= cap && window.__ctStep) window.__ctStep('doldur', 1); window.__oreGot && window.__oreGot(o.type); burst(o.mesh.position, ORE[o.type].hex, 5, 14, 0.35); ((window.__sfx && window.__sfx('toplama', 0.5)) || blip(900 + cargoSum() * 25, 0.1)); scene.remove(o.mesh); ores.splice(i, 1); }
+        if (cargoSum() < cap){ cargo[o.type]++; if (cargoSum() >= cap && window.__ctStep) window.__ctStep('doldur', 1); window.__oreGot && window.__oreGot(o.type); burst(o.mesh.position, oreHex(o.type), 5, 14, 0.35); ((window.__sfx && window.__sfx('toplama', 0.5)) || blip(900 + cargoSum() * 25, 0.1)); scene.remove(o.mesh); ores.splice(i, 1); }
         else if (time - fullWarn > 4){ fullWarn = time; toast('Kargo dolu. Üsse dön ve sat.'); }
       }
     }
