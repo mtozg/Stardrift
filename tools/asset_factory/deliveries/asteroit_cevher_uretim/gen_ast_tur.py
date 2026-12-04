@@ -13,8 +13,8 @@ from core import geo, export, bake as B, render as R
 out = sys.argv[1]; os.makedirs(out, exist_ok=True)
 TUR = sys.argv[sys.argv.index('--tur') + 1] if '--tur' in sys.argv else 'demir'
 PAL = {
-    'demir': dict(rock=[0.20, 0.14, 0.12], rust=[0.48, 0.17, 0.075], steel=[0.46, 0.46, 0.50], steel_k=1.0, metal=0.5, shard=0.0,
-                  ore=([0.26, 0.11, 0.05], [0.42, 0.17, 0.07], [0.50, 0.40, 0.32])),     # cevher: pas-kahve
+    'demir': dict(rock=[0.17, 0.125, 0.09], rust=[0.36, 0.215, 0.105], steel=[0.43, 0.38, 0.33], steel_k=1.0, metal=0.5, shard=0.0,
+                  ore=([0.22, 0.14, 0.08], [0.38, 0.25, 0.13], [0.52, 0.43, 0.33])),     # cevher: pas-kahve
     'kristal': dict(rock=[0.06, 0.055, 0.07], rust=[0.15, 0.09, 0.12], steel=[0.72, 0.035, 0.10], steel_k=1.0, metal=0.0, shard=0.22,
                     ore=([0.40, 0.04, 0.08], [0.55, 0.07, 0.12], [0.95, 0.55, 0.58])),   # cevher: kırmızı kristal
 }[TUR]
