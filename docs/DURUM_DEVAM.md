@@ -180,3 +180,7 @@ Asset Factory talimatları Mehmet'in kararlarını iletmekle sınırlı; 3B çiz
 - Kontrol: main dalın atası, çakışma yok; main'e göre fark yalnız index.html sürümü (1.69.4 -> 1.69.5) ve iki belge. `node --check` js/game.js ve js/glb.js geçti, offline.json geçerli, çevrimdışı liste temiz.
 - Oyun içi testler (glb_yukleyici, hangar_geri) bu bilgisayarda açılışta "Execution context was destroyed" ile düştü; yeniden denemede ve main'de de aynı, yani dalın değil test ortamının sorunu. Testler çalıştırılamadı, PASS yazılmadı. Gerçek cihazda denenmedi.
 - Sıradaki adım: roketi gerçek cihazda dene; WebGL bağlam kaybı araştırması; test betiğinin açılış yarışını düzelt.
+
+## AF — asteroit/kristal (claude/af-asteroit-uretim)
+- ast_kristal v2 revize 2: kristal demetleri + kristal yüzeyli cevher (deliveries/asteroit_cevher_uretim/kristal/). models/glb'ye KONMADI; af-kristal-oyun dalı bekletildi (birleşmeyecek). Bekleyen: Yönetici onayı sonrası models/glb güncelle.
+- ast_demir nihai (pas-kahve): claude/af-demir-pas. af-lider-oyun ve af-cevher-renk'teki ast_demir.glb sürümleri GEÇERSİZ.

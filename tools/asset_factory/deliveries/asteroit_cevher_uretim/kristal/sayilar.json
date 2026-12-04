@@ -12,13 +12,13 @@
   "LOD1": 400
  },
  "ORE_kristal_1": {
-  "LOD0": 260
+  "LOD0": 190
  },
  "ORE_kristal_2": {
-  "LOD0": 260
+  "LOD0": 190
  },
  "ORE_kristal_3": {
-  "LOD0": 260
+  "LOD0": 190
  },
- "glb_bytes": 697460
+ "glb_bytes": 559896
 }
