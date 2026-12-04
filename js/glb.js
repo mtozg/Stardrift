@@ -129,6 +129,8 @@
       if (pickProto[type]) return pickProto[type];
       var n = byName(p.root, 'PICK_' + type); if (!n) return null;
       var c = n.clone(true); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.scale.set(1, 1, 1);
+      /* 1.69.21: cevher parçası krom gibi parlıyordu: kaya malzemesindeki pürüzlülük haritası düşük değerli (parlak) ve uzay yansıması 1,2. Parça için ayrı malzeme (büyük kaya aynı kalır): metalik 0, pürüzlülük 0,9 (harita yok), yansıma 0,3; ayırt edici renk sönmesin diye renk dokusu hafif (0,3) kendi ışığıyla parlar. Renk halesi korunur: yalnız mat kaya etkisi. */
+      c.traverse(function(o){ if (!o.isMesh || !o.material) return; var m = o.material.clone(); m.metalness = 0; m.metalnessMap = null; m.roughness = 0.9; m.roughnessMap = null; m.envMapIntensity = 0.3; m.flatShading = false; if (m.map){ m.emissiveMap = m.map; m.emissive.setRGB(1, 1, 1); m.emissiveIntensity = 0.3; } m.needsUpdate = true; o.material = m; });
       var bb = new T.Box3().setFromObject(c), sz = bb.getSize(new T.Vector3()), mx = Math.max(sz.x, sz.y, sz.z, 1e-4), ctr = bb.getCenter(new T.Vector3());
       var w = new T.Group(); c.position.sub(ctr); w.add(c); w.userData.unit = 1 / mx; return (pickProto[type] = w);
     });
