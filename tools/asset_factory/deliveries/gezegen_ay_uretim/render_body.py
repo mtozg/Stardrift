@@ -32,6 +32,11 @@ bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=128, ring_count=64); ob 
 ob.rotation_euler = (math.radians(15), 0, math.radians(-30))
 if var == 'before':
     ob.data.materials.append(mk_mat(bef))
+elif var == 'after2':
+    T2 = os.path.dirname(os.path.abspath(__file__)) + '/tex_v2/'
+    n = lambda s: T2 + name + '_' + s + '_v2.webp'
+    nr = n('normal_hd') if os.path.exists(n('normal_hd')) else None
+    ob.data.materials.append(mk_mat(n('albedo_hd'), nr, 0.85, None, 1.0))
 else:
     n = lambda s: T + name + '_' + s + '.webp'
     nr = n('normal_std') if os.path.exists(n('normal_std')) else None
@@ -57,6 +62,6 @@ if False and atm:
     em.inputs['Strength'].default_value = 1.6
     nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o_.inputs[0]); a.data.materials.append(m)
 ld = bpy.data.lights.new('s', 'SUN'); ld.energy = 4.5; lo = bpy.data.objects.new('s', ld); sc.collection.objects.link(lo); lo.rotation_euler = (math.radians(75), 0, math.radians(115))
-cd = bpy.data.cameras.new('c'); cd.lens = 70; cam = bpy.data.objects.new('c', cd); sc.collection.objects.link(cam); sc.camera = cam
-cam.location = (0, -6.2, 0.6); cam.rotation_euler = (Vector((0, 0, 0)) - cam.location).to_track_quat('-Z', 'Y').to_euler()
+cd = bpy.data.cameras.new('c'); cd.lens = 70; cd.clip_start = 0.01; cam = bpy.data.objects.new('c', cd); sc.collection.objects.link(cam); sc.camera = cam
+cam.location = (1.5, -2.2, 0.3) if os.environ.get('NEAR') else (0, -6.2, 0.6); cam.rotation_euler = ((Vector((0.75, 0, 0)) if os.environ.get('NEAR') else Vector((0, 0, 0))) - cam.location).to_track_quat('-Z', 'Y').to_euler()
 sc.render.filepath = out; bpy.ops.render.render(write_still=True)
