@@ -79,6 +79,7 @@ function resize(){
     SX = Math.round((vw - W * SK) / 2); SY = Math.round((vh - H * SK) / 2);
   }
   DPR = DPR * SK;
+  if (window.__drs) DPR = window.__drs.apply(DPR, SK);   /* 1.69.14: dinamik çözünürlük (kare süresine göre yumuşak aralık) */
   HDPR = Math.min(window.devicePixelRatio || 1, 2.5) * SK;   /* 1.69.11: göstergeler, yazılar ve kokpit katmanları (2B tuvaller) cihazın gerçek piksel oranında (en çok 2,5x) çizilir: yazılar keskin; 3B sahne DPR ile aynı kalır (kare hızı korunur) */
   st.style.transformOrigin = '0 0'; st.style.transform = 'scale(' + SK + ')';
   st.style.left = SX + 'px'; st.style.top = SY + 'px'; st.style.width = W + 'px'; st.style.height = H + 'px';
@@ -7703,6 +7704,28 @@ const rankOf = xp => { let r = 0; for (let i = 0; i < RANKS.length; i++) if (xp 
     box.insertAdjacentHTML('beforeend', '<div class="sect">İstatistikler</div>' + I.satir.map(r => '<div class="line"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>').join('')); } catch (e) { console.warn(e); } };
 }
 
+// 1.69.15: oyunun hedef kare hızı 30 fps (Mehmet). Kalite koruyucusu 30 altında 3 ölçümde (6 sn) kaliteyi düşürür; dinamik çözünürlük 27 altında 2 ölçümde (2 sn) -0,15, 42 ve üstünde 3 ölçümde (3 sn) +0,1 (27–42 arası değişmez: titreşim yok)
+const FPS_HEDEF = 30; window.__fpsHedef = FPS_HEDEF;
+// ---- 1.69.14: dinamik çözünürlük. Kare süresine göre 3B sahnenin piksel oranı yumuşak aralıkta ayarlanır (telefon 1,25–2,0; tablet/bilgisayar 1,5–2,0; cihaz oranını aşmaz). Histerezis: 50 fps altı iki ölçümde 0,15 düşer, 57 fps üstü üç ölçümde 0,1 artar. 38 fps altını kalite koruyucusu yönetir (ilk o düşürür). Kapatma: ?drs=0
+window.__drs = (() => {
+  let off = false; try { if (/[?&]drs=1/.test(location.search)) localStorage.removeItem('sd_drs'); if (/[?&]drs=0/.test(location.search)) localStorage.setItem('sd_drs', '0'); off = localStorage.getItem('sd_drs') === '0'; } catch (e) {}
+  const phone = TOUCHX && !IPADX, lo0 = phone ? 1.25 : 1.5, hi0 = 2.0;
+  const D = { on: !off, f: null, lo: lo0, hi: hi0, cur: 0,
+    apply(dpr, sk){ if (!D.on) { D.cur = dpr; return dpr; } const dev = (window.devicePixelRatio || 1) * sk, hi = Math.min(hi0 * sk, dev), lo = Math.min(lo0 * sk, hi);
+      const base = Math.min(dpr, hi); if (D.f === null || D.q !== window.__qLevel){ D.f = base; D.q = window.__qLevel; }   /* kalite değişince (el ile ya da kalite koruyucusu) o kalitenin tavanından yeniden başlar */ D.lo = lo; D.hi = hi; D.f = Math.max(lo, Math.min(hi, D.f)); if (base < lo) D.f = base; D.cur = D.f; return D.f; } };
+  let acc = 0, n = 0, hiN = 0, loN = 0, last = performance.now();
+  const tick = now => { const dt = now - last; last = now; acc += dt; n++;
+    if (acc > 1000){ const fps = n * 1000 / acc; acc = 0; n = 0;
+      const busy = docked || paused || window.__menuOn || window.__hjOn || document.hidden;
+      if (D.on && !busy && D.f !== null){
+        if (fps < FPS_HEDEF - 3){ hiN = 0; if (++loN >= 2 && D.f > D.lo + 1e-3){ loN = 0; D.f = Math.max(D.lo, D.f - 0.15); resize(); } }
+        else if (fps >= FPS_HEDEF + 12){ loN = 0; if (++hiN >= 3 && D.f < D.hi - 1e-3){ hiN = 0; D.f = Math.min(D.hi, D.f + 0.1); resize(); } }
+        else { loN = 0; hiN = 0; }
+      } }
+    requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+  return D;
+})();
 // ---- görüntü kalitesi: değiştirme ve kasarsa otomatik düşürme
 window.__qSet = (lv, manual) => { window.__qLevel = lv; try { localStorage.setItem('sd_q', String(lv)); if (manual) localStorage.setItem('sd_qm', '1'); } catch (e) {} resize(); };
 {
@@ -7713,7 +7736,7 @@ window.__qSet = (lv, manual) => { window.__qLevel = lv; try { localStorage.setIt
       const fps = frames * 1000 / acc; acc = 0; frames = 0;
       let manual = false; try { manual = localStorage.getItem('sd_qm') === '1'; } catch (e) {}
       const busy = docked || paused || window.__menuOn || window.__hjOn || document.hidden;
-      if (!busy && !manual && window.__qLevel > 0 && fps < 38 && (window.devicePixelRatio || 1) > QCAP[window.__qLevel - 1]){ if (++low >= 3){ low = 0; window.__qSet(window.__qLevel - 1, false); toast('Oyun akıcı kalsın diye görüntü kalitesi düşürüldü (Ayarlar > Görüntü kalitesi).', 3600); } }
+      if (!busy && !manual && window.__qLevel > 0 && fps < FPS_HEDEF && (window.devicePixelRatio || 1) > QCAP[window.__qLevel - 1]){ if (++low >= 3){ low = 0; window.__qSet(window.__qLevel - 1, false); toast('Oyun akıcı kalsın diye görüntü kalitesi düşürüldü (Ayarlar > Görüntü kalitesi).', 3600); } }
       else low = 0;
     }
     requestAnimationFrame(tick);
@@ -8208,8 +8231,36 @@ function bloomBuild(){
   } catch (e) { console.warn('bloom', e); window.__noBloom = true; BLOOM = null; }
 }
 window.__bloomResize = () => { if (BLOOM){ BLOOM.comp.setPixelRatio(DPR); BLOOM.comp.setSize(W, H); } };
+/* 1.69.14: keskinleştirme (CAS benzeri, tek geçiş): büyütülen sahnenin kenar ve yıldızlarını netleştirir. Yüksek'te bloom zincirinin sonuna, Dengeli/Performans'ta tek başına eklenir. Kapatma: adres ?cas=0 (kalıcı: localStorage sd_cas=0), açma ?cas=1 */
+window.__casOn = (() => { try { if (/[?&]cas=1/.test(location.search)) localStorage.removeItem('sd_cas'); if (/[?&]cas=0/.test(location.search)) localStorage.setItem('sd_cas', '0'); return localStorage.getItem('sd_cas') !== '0'; } catch (e) { return true; } })();
+const CAS_SHADER = { uniforms: { tDiffuse: { value: null }, uTexel: { value: new THREE.Vector2(1, 1) }, uAmt: { value: 0.55 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'uniform sampler2D tDiffuse; uniform vec2 uTexel; uniform float uAmt; varying vec2 vUv;'
+    + 'void main(){ vec4 c4 = texture2D(tDiffuse, vUv); vec3 c = c4.rgb;'
+    + ' vec3 n = texture2D(tDiffuse, vUv + vec2(0.0, -uTexel.y)).rgb, s = texture2D(tDiffuse, vUv + vec2(0.0, uTexel.y)).rgb, w = texture2D(tDiffuse, vUv + vec2(-uTexel.x, 0.0)).rgb, e = texture2D(tDiffuse, vUv + vec2(uTexel.x, 0.0)).rgb;'
+    + ' vec3 mn = min(c, min(min(n, s), min(w, e))), mx = max(c, max(max(n, s), max(w, e)));'
+    + ' vec3 amp = sqrt(clamp(min(mn, 2.0 - mx) / max(mx, 1e-4), 0.0, 1.0));'
+    + ' vec3 wgt = -amp * mix(0.125, 0.2, uAmt);'
+    + ' vec3 r = (c + (n + s + w + e) * wgt) / (1.0 + 4.0 * wgt);'
+    + ' gl_FragColor = vec4(clamp(r, 0.0, 1.0), c4.a); }' };
+let POST = null;
+const casWanted = () => window.__casOn && !!THREE.ShaderPass && !!THREE.EffectComposer && !window.__noCas;
+function postBuild(){
+  try {
+    const sz = renderer.getDrawingBufferSize(new THREE.Vector2()); let rt;
+    if (renderer.capabilities.isWebGL2 && THREE.WebGLMultisampleRenderTarget){ rt = new THREE.WebGLMultisampleRenderTarget(sz.x, sz.y, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat }); rt.samples = TOUCHX ? 2 : 4; }
+    const comp = new THREE.EffectComposer(renderer, rt); comp.setPixelRatio(DPR); comp.setSize(W, H);
+    comp.addPass(new THREE.RenderPass(scene, camera));
+    const cas = new THREE.ShaderPass(CAS_SHADER); comp.addPass(cas);
+    POST = { comp, cas }; postTexel();
+  } catch (e) { console.warn('cas', e); window.__noCas = true; POST = null; }
+}
+function postTexel(){ const sz = renderer.getDrawingBufferSize(new THREE.Vector2()); const t = 1 / Math.max(1, sz.x), u = 1 / Math.max(1, sz.y);
+  if (POST) POST.cas.uniforms.uTexel.value.set(t, u); if (BLOOM && BLOOM.cas) BLOOM.cas.uniforms.uTexel.value.set(t, u); }
+const _bloomResize0 = window.__bloomResize; window.__bloomResize = () => { _bloomResize0(); if (POST){ POST.comp.setPixelRatio(DPR); POST.comp.setSize(W, H); } postTexel(); };
 function renderMain(){
-  if (bloomWanted()){ if (!BLOOM) bloomBuild(); if (BLOOM){ BLOOM.comp.render(); return; } }
+  if (bloomWanted()){ if (!BLOOM) bloomBuild(); if (BLOOM){ if (casWanted() && !BLOOM.cas){ try { BLOOM.cas = new THREE.ShaderPass(CAS_SHADER); BLOOM.comp.addPass(BLOOM.cas); postTexel(); } catch (e) { window.__noCas = true; } } if (BLOOM.cas) BLOOM.cas.enabled = casWanted(); BLOOM.comp.render(); return; } }
+  if (casWanted()){ if (!POST) postBuild(); if (POST){ POST.comp.render(); return; } }
   renderer.setRenderTarget(null); renderer.render(scene, camera);
 }
 let frameAmmo = -1;
