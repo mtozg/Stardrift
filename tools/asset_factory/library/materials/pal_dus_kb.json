@@ -1,0 +1,41 @@
+{
+ "kind": "dielectric",
+ "metallic": 0.0,
+ "base": [
+  0.1701,
+  0.1308,
+  0.1432
+ ],
+ "rough": [
+  0.76,
+  0.92
+ ],
+ "tone_var": [
+  0.9,
+  1.08
+ ],
+ "cloud_scale": 2.0,
+ "scratch": 0.7,
+ "wear": 2.4,
+ "wear_color": [
+  0.62,
+  0.6,
+  0.58
+ ],
+ "wear_radius": 0.022,
+ "dirt": 0.7,
+ "dirt_distance": 0.2,
+ "bump": 0.03,
+ "chips": 1.4,
+ "chip_scale": 16.0,
+ "chip_color": [
+  0.0598,
+  0.046,
+  0.0504
+ ],
+ "grime": 1.0,
+ "streaks": 1.0,
+ "panels": 0.7,
+ "panel_scale": 3.0,
+ "_note": "Kurt ayd\u0131nlatma: pal_dus_b +%28 taban, g\u00fc\u00e7l\u00fc kenar a\u015f\u0131nmas\u0131"
+}
