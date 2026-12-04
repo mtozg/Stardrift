@@ -8,7 +8,7 @@ from core import geo
 from families.ship.yuk_ext import orient_outward
 from families.ship.yuk_fused import box_bm, cyl_bm, boolean, union_all, diff_all
 
-MATS = ['pal_dus_a', 'pal_dus_b', 'pal_dus_acc', 'gunmetal', 'steel_dark', 'hay_dark', 'emit_pal_dus', 'emit_redhot', 'yuk_soot', 'pir_rust', 'pir_titan']
+MATS = ['pal_dus_a', 'pal_dus_b', 'pal_dus_acc', 'gunmetal', 'steel_dark', 'hay_dark', 'emit_pal_dus', 'emit_redhot', 'yuk_soot', 'pir_rust', 'pir_titan', 'pir_dgray', 'pir_white']
 SLOT = {m: i for i, m in enumerate(MATS)}
 M = {'hull': 'pal_dus_a', 'plate': 'pal_dus_b', 'crim': 'pal_dus_acc', 'gun': 'gunmetal', 'steel': 'steel_dark', 'hang': 'hay_dark', 'win': 'emit_pal_dus', 'hot': 'emit_redhot'}
 S = 120.0 / 28.4          # konsept birimi → metre
@@ -141,7 +141,7 @@ def build(spec, mats):
         if gz < -10.8 and abs(gy) < 2.2:
             f.material_index = SLOT['yuk_soot']                                # motor çevresi is/kurum
         elif gy < -0.55 and abs(gx) < 4.0:
-            f.material_index = SLOT['pal_dus_b']                              # köprü altı: kirli ama aydınlık (r009: alt lambalar eklendi)
+            f.material_index = SLOT['pir_white'] if int((gz + 20) / 0.9) % 5 == 0 else SLOT['pir_dgray']     # köprü altı: açık gri ayırt edilebilir (r010)
         elif gy < -0.55:
             f.material_index = SLOT['yuk_soot'] if int((gz + 20) / 1.3) % 3 == 0 else SLOT['pal_dus_b']      # alt yüz: yağ/kir birikimi şeritleri
         elif abs(gx) > 7.2 and abs(gy) < 1.2:
@@ -182,10 +182,10 @@ def build(spec, mats):
                 if rng.random() < 0.2:
                     continue
                 y = surf_up(zc, xo) + 0.005
-                h_ = rng.uniform(0.04, 0.09)
+                h_ = rng.uniform(0.07, 0.13)
                 bmp = box_bm((sx * 5.2 + xo, y, zc), (rng.uniform(0.7, 0.9), h_, rng.uniform(1.5, 1.9)))
                 bmesh.ops.rotate(bmp, cent=(sx * 5.2 + xo, y, zc), matrix=__import__('mathutils').Matrix.Rotation(rng.uniform(-0.03, 0.03), 3, 'Z'), verts=bmp.verts)
-                small('skin', bmp, rng.choice(('plate', 'plate', 'hull', 'steel')))
+                small('skin', bmp, rng.choice(('plate', 'pir_dgray', 'hull', 'steel', 'pir_dgray')))
         for zc in [-7.5 + k * 2.4 for k in range(7)]:                       # yan kaplamalar (dış yüz)
             wd = hsec(zc)[0]
             small('sskin', box_bm((sx * (5.2 + wd * 0.99), -0.1, zc), (rng.uniform(0.05, 0.1), rng.uniform(0.9, 1.3), rng.uniform(1.4, 1.8))), rng.choice(('plate', 'hull')))

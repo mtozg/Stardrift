@@ -17,7 +17,9 @@
   "emit_redhot",
   "yuk_soot",
   "pir_rust",
-  "pir_titan"
+  "pir_titan",
+  "pir_dgray",
+  "pir_white"
  ],
  "texture_mode": "unique",
  "texture_size": 1024,

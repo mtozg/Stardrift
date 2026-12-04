@@ -9,6 +9,8 @@ bpy.ops.import_scene.gltf(filepath=src)
 ms = [o for o in bpy.data.objects if o.type == 'MESH']
 lo, hi = geo.bounds(ms); c = (lo + hi) / 2; r = (hi - lo).length / 2
 R.rig_lookdev(r)
+ld = bpy.data.lights.new('alt_dolgu', 'AREA'); ld.energy = 1.6e5 if False else 9000 * r * r / 100; ld.size = r * 1.6; ld.color = (0.75, 0.85, 1.0)
+lo_ = bpy.data.objects.new('alt_dolgu', ld); bpy.context.scene.collection.objects.link(lo_); lo_.location = c + Vector((0, 0.3, -r * 2.2)); lo_.rotation_euler = (3.14159, 0, 0)
 for nm, d in (('ust', (0, 0, 1)), ('yan', (1, 0, 0)), ('on', (0, 1, 0))):
     cam = R.camera('o_' + nm, tuple(c + Vector(d) * r * 5), tuple(c), ortho_scale=r * 2.1)
     R.render(f'{out}/{nm}.png', cam, (1600, 1000), 24, view='Standard', transparent=True, bounces=2)
