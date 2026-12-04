@@ -8,9 +8,9 @@ from core import geo
 from families.ship.yuk_ext import orient_outward
 from families.ship.yuk_fused import box_bm, cyl_bm, boolean, union_all, diff_all
 
-MATS = ['pal_dus_la', 'pal_dus_lb', 'pal_dus_acc', 'gunmetal', 'steel_dark', 'hay_dark', 'emit_pal_dus', 'emit_redhot', 'pal_dus_ld', 'pir_rust', 'pir_titan', 'pir_dgray', 'pir_white']
+MATS = ['pal_dus_ha', 'pal_dus_hb', 'pal_dus_acc', 'gunmetal', 'steel_dark', 'hay_dark', 'emit_pal_dus', 'emit_redhot', 'pal_dus_ld', 'pir_rust', 'pir_titan', 'pir_dgray', 'pir_white']
 SLOT = {m: i for i, m in enumerate(MATS)}
-M = {'hull': 'pal_dus_la', 'plate': 'pal_dus_lb', 'crim': 'pal_dus_acc', 'gun': 'gunmetal', 'steel': 'steel_dark', 'hang': 'hay_dark', 'win': 'emit_pal_dus', 'hot': 'emit_redhot'}
+M = {'hull': 'pal_dus_ha', 'plate': 'pal_dus_hb', 'crim': 'pal_dus_acc', 'gun': 'gunmetal', 'steel': 'steel_dark', 'hang': 'hay_dark', 'win': 'emit_pal_dus', 'hot': 'emit_redhot'}
 S = 120.0 / 28.4          # konsept birimi → metre
 
 
@@ -135,25 +135,21 @@ def build(spec, mats):
     for f in bm.faces:
         cb = f.calc_center_median()
         gx, gy, gz = cb.x / S, cb.z / S, -cb.y / S
-        if MATS[f.material_index] != 'pal_dus_la':
+        if MATS[f.material_index] != 'pal_dus_ha':
             continue
         hh = (int((gx + 20) / 0.45) * 73856093 ^ int((gz + 20) / 0.55) * 19349663 ^ int((gy + 5) / 0.4) * 83492791) % 23
         if gz < -10.8 and abs(gy) < 2.2:
             f.material_index = SLOT['pal_dus_ld']                                # motor çevresi is/kurum
         elif gy < -0.55 and abs(gx) < 4.0:
-            f.material_index = SLOT['pir_white'] if int((gz + 20) / 0.9) % 5 == 0 else SLOT['pir_dgray']     # köprü altı: açık gri ayırt edilebilir (r010)
+            f.material_index = SLOT['pal_dus_hb']     # köprü altı: açık gri ayırt edilebilir (r010)
         elif gy < -0.55:
-            f.material_index = SLOT['pal_dus_ld'] if int((gz + 20) / 1.3) % 3 == 0 else SLOT['pal_dus_lb']      # alt yüz: yağ/kir birikimi şeritleri
+            f.material_index = SLOT['pal_dus_hb']      # alt yüz: yağ/kir birikimi şeritleri
         elif abs(gx) > 7.2 and abs(gy) < 1.2:
-            f.material_index = SLOT['pal_dus_lb']
+            f.material_index = SLOT['pal_dus_hb']
         elif gz > 9.0 and abs(gx) < 5.0:
-            f.material_index = SLOT['pal_dus_lb']
-        elif hh == 0:
-            f.material_index = SLOT['pir_titan']                              # boya kırığı (çıplak çelik)
+            f.material_index = SLOT['pal_dus_hb']
         elif hh in (1, 2):
-            f.material_index = SLOT['pal_dus_lb']
-        elif hh == 3 and gy < 0.4:
-            f.material_index = SLOT['pir_rust']                               # oksidasyon lekesi (alt-orta gövde)
+            f.material_index = SLOT['pal_dus_hb']                             # r012: yalnız hafif ton farkı (boya kırığı/pas yok)
     bm.to_mesh(core.data); bm.free()
     bm = bmesh.new(); bm.from_mesh(core.data)
     bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(P.get('dissolve_deg', 3.0)), verts=bm.verts, edges=bm.edges, use_dissolve_boundaries=False)
@@ -177,19 +173,7 @@ def build(spec, mats):
         h = o.copy(); h.data = o.data.copy(); geo.collection('Asset').objects.link(h); h['sd_role'] = 'hi'; out_hi.append(h)
         return o
     # r008: kaplama panelleri (hafif kabarık, farklı yükseklik/hafif eğik) — büyük sade yüzeyi kırar
-    for sx in (-1, 1):
-        for zc in [-8.3 + k * 2.25 for k in range(8)]:
-            for xo in (-0.95, 0.0, 0.95):
-                if rng.random() < 0.2:
-                    continue
-                y = surf_up(zc, xo) + 0.005
-                h_ = rng.uniform(0.07, 0.13)
-                bmp = box_bm((sx * 5.2 + xo, y, zc), (rng.uniform(0.7, 0.9), h_, rng.uniform(1.5, 1.9)))
-                bmesh.ops.rotate(bmp, cent=(sx * 5.2 + xo, y, zc), matrix=__import__('mathutils').Matrix.Rotation(rng.uniform(-0.03, 0.03), 3, 'Z'), verts=bmp.verts)
-                small('skin', bmp, rng.choice(('plate', 'pir_dgray', 'hull', 'steel', 'pir_dgray')))
-        for zc in [-7.5 + k * 2.4 for k in range(7)]:                       # yan kaplamalar (dış yüz)
-            wd = hsec(zc)[0]
-            small('sskin', box_bm((sx * (5.2 + wd * 0.99), -0.1, zc), (rng.uniform(0.05, 0.1), rng.uniform(0.9, 1.3), rng.uniform(1.4, 1.8))), rng.choice(('plate', 'hull')))
+    # r012: kaplama panelleri/yan kaplamalar kaldırıldı (tek parça gövde; plaka çizgileri malzemenin panel dokusundan)
     for zc in (-6.4, -4.0, -1.6):                                         # r009: köprü altı yüzey ışıkları (sıcak, emissive) — alt yüz okunur olsun
         for xo in (-1.9, 0.0, 1.9):
             small('ulamp', box_bm((xo, -0.74, zc), (1.1, 0.06, 0.6)), 'win')

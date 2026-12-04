@@ -1,0 +1,36 @@
+{
+ "kind": "dielectric",
+ "metallic": 0.0,
+ "base": [
+  0.55,
+  0.52,
+  0.52
+ ],
+ "rough": [
+  0.3,
+  0.58
+ ],
+ "brush": 0.1,
+ "scratch": 0.4,
+ "wear": 1.2,
+ "wear_color": [
+  0.72,
+  0.7,
+  0.7
+ ],
+ "dirt": 0.35,
+ "bump": 0.035,
+ "_note": "Lider r012: sahin_hull referansli acik govde",
+ "chips": 0.9,
+ "chip_scale": 16.0,
+ "grime": 0.45,
+ "streaks": 0.35,
+ "wear_radius": 0.018,
+ "tone_var": [
+  0.78,
+  1.12
+ ],
+ "_r012": "ayr\u0131nt\u0131 ve malzeme ge\u00e7i\u015fi (Kap\u0131 2 karar\u0131 2026-11-16): k\u0131r\u0131k, lekelenme, ak\u0131nt\u0131, belirgin a\u015f\u0131nma",
+ "panels": 0.4,
+ "panel_scale": 3.4
+}
