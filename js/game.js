@@ -256,14 +256,22 @@ function sphereTex(w, h, fn){
   }
   x.putImageData(id, 0, 0); return new THREE.CanvasTexture(c);
 }
-function atmosphere(radius, color, pos){
-  const m = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), new THREE.ShaderMaterial({
-    uniforms: { c: { value: new THREE.Color(color) } },
-    vertexShader: 'varying vec3 vN; varying vec3 vP; void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.0); vP = mv.xyz; gl_Position = projectionMatrix * mv; }',
-    fragmentShader: 'uniform vec3 c; varying vec3 vN; varying vec3 vP; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(-vP))), 3.0); gl_FragColor = vec4(c * f * 1.6, f); }',
+/* 1.69.26 (görünüm-2): atmosfer kabuğu yeniden yazıldı. Eski: kenar ışığı (Fresnel) kabuğun dış kenarında en parlak olup birden kesiliyor, gece yüzünde de aynı parlıyordu (sert yapay halka).
+   Yeni: bakış ışınının gezegen merkezine en yakın uzaklığı (b) ile hesap: en parlak yer gezegen kenarı, dışa doğru yumuşakça sıfıra iner; disk üzerinde yalnız kenarda ince pus;
+   güneş görmeyen tarafta söner (sunDir); genel parlaklık düşük. radius = dış kabuk yarıçapı, inner = gezegen yarıçapı. */
+function atmosphere(radius, color, pos, inner){
+  const R = inner || radius / 1.06;
+  const m = new THREE.Mesh(new THREE.SphereGeometry(radius, 64, 40), new THREE.ShaderMaterial({
+    uniforms: { c: { value: new THREE.Color(color) }, R: { value: R }, Ra: { value: radius }, sun: { value: sunDir.clone() }, k: { value: 1.5 } },
+    vertexShader: 'varying vec3 vW; varying vec3 vC; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vC = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: 'uniform vec3 c; uniform float R; uniform float Ra; uniform vec3 sun; uniform float k; varying vec3 vW; varying vec3 vC;' +
+      'void main(){ vec3 cen = vC; vec3 d = normalize(vW - cameraPosition); vec3 oc = cen - cameraPosition; float t = max(dot(oc, d), 0.0); vec3 cp = cameraPosition + d * t - cen; float b = length(cp);' +
+      ' float g; if (b > R){ float h = clamp((b - R) / (Ra - R), 0.0, 1.0); g = (1.0 - h) * (1.0 - h) * (1.0 - h); } else { float x = b / R; g = 0.45 * pow(x, 10.0); }' +
+      ' vec3 n = cp / max(b, 1e-3); float l = smoothstep(-0.35, 0.45, dot(n, sun));' +
+      ' gl_FragColor = vec4(c * (g * l * k), 1.0); }',
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
   }));
-  m.position.copy(pos); scene.add(m); return m;
+  m.position.copy(pos); m.userData.atmo = true; scene.add(m); return m;
 }
 
 let planetMesh, cloudMesh, moonMesh, giantMesh, ringMesh, moonAng = 1.2;
@@ -281,7 +289,7 @@ let planetMesh, cloudMesh, moonMesh, giantMesh, ringMesh, moonAng = 1.2;
     map: sphereTex(512, 256, (x, y, z) => [255, 255, 255, clamp((fbm(x * 3.2, y * 3.2 + 7, z * 3.2, 5) - 0.5) * 3.4, 0, 0.92) * 255]),
     transparent: true, roughness: 1, depthWrite: false }));
   cloudMesh.position.copy(PLANET.pos); scene.add(cloudMesh);
-  atmosphere(PLANET.r * 1.07, 0x6fb8ff, PLANET.pos);
+  atmosphere(PLANET.r * 1.06, 0x6fb8ff, PLANET.pos, PLANET.r);
 
   moonMesh = new THREE.Mesh(new THREE.SphereGeometry(MOON.r, 40, 30), new THREE.MeshStandardMaterial({
     map: sphereTex(256, 128, (x, y, z) => { let v = 0.5 + 0.5 * fbm(x * 3, y * 3, z * 3, 5); if (fbm(x * 1.4 + 9, y * 1.4, z * 1.4, 3) < 0.45) v *= 0.62; return [v * 195, v * 190, v * 182]; }),
@@ -294,7 +302,7 @@ let planetMesh, cloudMesh, moonMesh, giantMesh, ringMesh, moonAng = 1.2;
       return [mix(222, 150, b) + 18 * a, mix(184, 98, b), mix(140, 62, b) + 20 * a];
     }), roughness: 1 }));
   giantMesh.position.copy(GIANT.pos); scene.add(giantMesh);
-  atmosphere(GIANT.r * 1.05, 0xffc58a, GIANT.pos);
+  atmosphere(GIANT.r * 1.045, 0xffc58a, GIANT.pos, GIANT.r);
   // halkalar
   const rc = document.createElement('canvas'); rc.width = 512; rc.height = 8; const rx = rc.getContext('2d');
   for (let i = 0; i < 512; i++){
@@ -2665,14 +2673,16 @@ function drawHud(){
 }
 
 // ---------- Çizimler: yüklenince yerlerine takılır (yüklenemezse koddan üretilenler kalır) ----------
+const PSUF = TOUCHX ? '_std' : '_hd';   /* gezegen dokusu boyu: telefon _std (1024x512), masaüstü _hd (2048x1024); kabartma (normal) dokusu her ikisinde 1024 ve altı */
 const ART = {
   /* 1.69.19: yeni gökyüzü panoraması (AF, onaylı): telefon/tablet 2048x1024 (~11 MB GPU), masaüstü 4096x2048. Yüklenemezse eski env_sky.webp denenir. */
   sky: TOUCHX ? 'assets/img/sky_mobil.webp' : 'assets/img/sky_desktop.webp',
   skyEski: 'assets/img/env_sky.webp',
   veyra: 'assets/img/env_veyra.webp',
   cloud: 'assets/img/env_cloud.webp',
-  giant: 'assets/img/env_giant.webp',
-  moon: 'assets/img/env_moon.webp',
+  /* 1.69.26: AF gezegen dokuları v2 (Mehmet onayı): telefon/tablet 1024x512, masaüstü 2048x1024 */
+  giant: 'assets/img/env_giant' + PSUF + '.webp',
+  moon: 'assets/img/env_moon' + PSUF + '.webp',
   rock: null,
   ring: 'assets/img/env_ring.png'
 };
@@ -2749,8 +2759,9 @@ function buildStars(img){
 }
 loadArt(ART.veyra, t => { window.__veyraT = t; ARTIMG.veyra = t.image; planetMesh.material.map = t; planetMesh.material.needsUpdate = true; });
 loadArt(ART.cloud, t => { cloudMesh.material.map = null; cloudMesh.material.alphaMap = t; cloudMesh.material.color.setRGB(1, 1, 1); cloudMesh.material.needsUpdate = true; });
-loadArt(ART.giant, t => { ARTIMG.giant = t.image; giantMesh.material.map = t; giantMesh.material.needsUpdate = true; });
+loadArt(ART.giant, t => { ARTIMG.giant = t.image; giantMesh.material.map = t; giantMesh.material.color.setScalar(0.74); giantMesh.material.needsUpdate = true;   /* 1.69.26: açık krem doku güneşte beyaza patlamasın */ });
 loadArt(ART.moon, t => { ARTIMG.moon = t.image; moonMesh.material.map = t; moonMesh.material.needsUpdate = true; });
+loadArt('assets/img/env_moon_n.webp', t => { moonMesh.material.normalMap = t; moonMesh.material.needsUpdate = true; });   /* Lira kabartma (AF) */
 loadArt(ART.ring, t => { ringMesh.material.map = t; ringMesh.material.opacity = 0.92; ringMesh.material.needsUpdate = true; });
 
 // ---------- Yeni çizimler (2. parti) ----------
@@ -2828,8 +2839,9 @@ loadArt(A3.harabe, t => {
 [[PLANET2, 'mars', 'pmap_mars', 0xff9a64], [PLANET3, 'buzay', 'pmap_buzay', 0xaad2ff]].forEach(([P, key, mk, glow]) => {
   const m = new THREE.Mesh(new THREE.SphereGeometry(P.r, 64, 48), new THREE.MeshStandardMaterial({ color: 0x8a8a8a, roughness: 0.95, metalness: 0 }));
   m.position.copy(P.pos); m.rotation.z = key === 'mars' ? 0.42 : -0.2; m.userData.noTint = true; scene.add(m);
-  atmosphere(P.r * 1.05, glow, P.pos);
-  loadArt('assets/img/' + mk + '.webp', t => { t.anisotropy = 4; m.material.map = t; m.material.color.setScalar(key === 'mars' ? 0.88 : 0.7); m.material.needsUpdate = true; });
+  atmosphere(P.r * 1.05, glow, P.pos, P.r);
+  loadArt('assets/img/' + mk + '_n.webp', t => { m.material.normalMap = t; m.material.needsUpdate = true; });   /* 1.69.26: AF kabartma dokusu */
+  loadArt('assets/img/' + mk + PSUF + '.webp', t => { t.anisotropy = 4; m.material.map = t; m.material.color.setScalar(key === 'mars' ? 0.88 : 0.52); m.material.needsUpdate = true; });
   loadArt(A3[key], t => { ARTIMG[key] = t.image; });
   const sp = key === 'mars' ? 0.008 : 0.012; EXTRA.push(dt => { m.rotation.y += dt * sp; });
 });
@@ -2854,14 +2866,34 @@ img3('comet', im => {
     BELTS.forEach(b => { for (let i = 0; i < 2; i++){
       const k = i === 0 ? (b.ty === 'demir' ? 1 : b.ty === 'buz' ? 5 : b.ty === 'kristal' ? 2 : b.rich ? 4 : 0) : (Math.random() < 0.5 ? 0 : 3), mat = new THREE.SpriteMaterial({ map: tex[k].t, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: 0, rotation: rand(-0.4, 0.4) });
       const sp = new THREE.Sprite(mat), w = b.r * rand(1.5, 2.3); sp.scale.set(w, w * tex[k].r, 1);
-      sp.position.copy(b.c).add(V(rand(-1, 1), rand(-0.3, 0.3), rand(-1, 1)).multiplyScalar(b.r * 0.55)); scene.add(sp); fogs.push({ sp, base: (b.rich ? 0.85 : 0.65) * (tex[k].f || 1) });
+      sp.position.copy(b.c).add(V(rand(-1, 1), rand(-0.3, 0.3), rand(-1, 1)).multiplyScalar(b.r * 0.55)); scene.add(sp);
+      const base = (b.rich ? 0.85 : 0.65) * (tex[k].f || 1); fogs.push({ sp, base, w, lay: 0, rs: 0 });
+      /* 1.69.26 hacimli sis (AF önerisi): aynı bulutun 2 ek katmanı, derinlikte ±%15 kaydırılmış, ters yönde yavaş döner; gemi hareket edince katmanlar birbirine göre kayar (hacim hissi) */
+      for (const [lay, sg] of [[1, 1], [2, -1]]){
+        const m2 = mat.clone(); m2.rotation = mat.rotation + sg * rand(0.5, 1.1); const s2 = new THREE.Sprite(m2), w2 = w * rand(0.82, 0.95); s2.scale.set(w2, w2 * tex[k].r, 1);
+        s2.position.copy(sp.position).add(V(rand(-1, 1), rand(-0.4, 0.4), rand(-1, 1)).normalize().multiplyScalar(w * 0.15 * sg)); s2.visible = false; scene.add(s2);
+        fogs.push({ sp: s2, base, w: w2, lay, rs: sg * rand(0.006, 0.012) });
+      }
     } });
   };
   /* 1.69.19: yeni sis görselleri (AF): 0 mavi-gri, 1 kehribar, 2 gül-mor, 3 zümrüt, 4 kızıl, 5 buz camı. Kuşak cevherine göre renk: demir kehribar, buz buz camı, kristal gül-mor; zengin kuşak kızıl; diğerleri mavi-gri/zümrüt. Yüklenemeyen yeni görselin yerine eski a3_fog kullanılır. */
   const FOGK = [0.75, 1, 0.83, 0.9, 0.9, 0.7];   /* yeni sislerin parlak çekirdeği eskilerden güçlü (en parlak %1: 0,45–0,67 / eski 0,47): parlaklık eski düzeye eşitlenir, gezegen önünde beyaz pus olmaz */
   for (let i = 0; i < 6; i++){ const al = (t, eski) => { tex[i] = { t, r: 1, f: eski ? 1 : FOGK[i] }; if (tex.filter(Boolean).length === 6) mkFog(); };
     const im = new Image(); im.onload = () => { const t = new THREE.Texture(im); t.needsUpdate = true; al(t); }; im.onerror = () => loadArt(A3['fog' + (i % 3)], t => al(t, true), true); im.src = 'assets/img/fog_' + i + '.webp'; }
-  EXTRA.push(dt => { for (const f of fogs){ const d = f.sp.position.distanceTo(rig.position); f.sp.material.opacity = f.base * clamp((d - 70) / 260, 0, 1); } });
+  /* katman sayısı grafik profiline bağlı (yeni ayar yok): Düşük 1 (eskisi gibi), Orta 2, Yüksek 3; Özel: parlama açıksa 3, toz açıksa 2.
+     Kat ağırlığı toplam parlaklık eskiye yakın kalsın diye bölünür. Ekranda boyu %63'ü (alanı ~%40) aşan katman söner (yakın kamera), ekranda büyük görünen (boyu %15'ten büyük) en çok 6 katman çizilir (en yakınlar); uzaktaki küçük sisler sınırsız (ucuz). */
+  const LW = [[1], [0.65, 0.5], [0.55, 0.4, 0.35]], vis = [], cf = V(0, 0, 0), tv = V(0, 0, 0);
+  EXTRA.push(dt => {
+    const L = GR.bloom ? 3 : GR.toz ? 2 : 1, wt = LW[L - 1], th = Math.tan(camera.fov * Math.PI / 360); vis.length = 0; camera.getWorldDirection(cf);
+    for (const f of fogs){
+      if (f.lay >= L){ if (f.sp.visible) f.sp.visible = false; continue; }
+      f.sp.material.rotation += f.rs * dt;
+      const d = f.sp.position.distanceTo(rig.position), lin = f.w / (2 * Math.max(d, 1) * th);
+      const op = f.base * wt[f.lay] * clamp((d - 70) / 260, 0, 1) * clamp((0.9 - lin) / 0.27, 0, 1);
+      f.sp.material.opacity = op; f.sp.visible = op > 0.004; if (f.sp.visible && lin > 0.15 && tv.copy(f.sp.position).sub(rig.position).dot(cf) > -f.w * 0.5){ f.d = d; vis.push(f); }
+    }
+    if (vis.length > 6){ vis.sort((a, b) => a.d - b.d); for (let i = 6; i < vis.length; i++) vis[i].sp.visible = false; }
+  });
 }
 
 // yakın yıldız alanı: gemi hareket edince yıldızlar gerçekten yanından kayar
@@ -4865,13 +4897,14 @@ EXTRA.push(dt => { if (comm.open) vel.multiplyScalar(Math.exp(-2.2 * dt)); });
 const A4 = {"p0": "assets/img/a4_p0.webp", "p1": "assets/img/a4_p1.webp", "p2": "assets/img/a4_p2.webp", "p3": "assets/img/a4_p3.webp", "b_comm": "assets/img/a4_b_comm.webp", "b_snd": "assets/img/a4_b_snd.webp", "b_set": "assets/img/a4_b_set.webp", "b_msg": "assets/img/a4_b_msg.webp", "i_trade": "assets/img/a4_i_trade.webp", "i_mk": "assets/img/a4_i_mk.webp", "i_hg": "assets/img/a4_i_hg.webp", "i_wp": "assets/img/a4_i_wp.webp", "i_up": "assets/img/a4_i_up.webp", "i_more": "assets/img/a4_i_more.webp", "i_ct": "assets/img/a4_i_ct.webp"};
 
 // ---- ana gezegen: sistem başına bir düz harita, dönen kürede (disk çizimi harita simgesi ve sıçrama ekranı için)
-const PL_DISC = [], PL_MAP = [], PL_GLOWMAP = [], PL_GLOW = [[110, 170, 255], [255, 140, 90], [170, 220, 255], [90, 230, 180]];
+const PL_NMAP = [], PL_DISC = [], PL_MAP = [], PL_GLOWMAP = [], PL_GLOW = [[110, 170, 255], [255, 140, 90], [170, 220, 255], [90, 230, 180]];
 const PL_CLOUD = [[1, 1, 1, 0.92], [0.55, 0.45, 0.4, 0.0], [0.9, 0.95, 1, 0.35], [0.75, 0.95, 0.8, 0.45]];
 let plAtmo = null;
 planetMesh.userData.noTint = true; cloudMesh.userData.noTint = true;
 function plApply(){
   const k = curSys, mp = PL_MAP[k], m = planetMesh.material;
   if (mp && m.map !== mp){ m.map = mp; m.needsUpdate = true; }
+  const nm = PL_NMAP[k] || null; if (m.normalMap !== nm){ m.normalMap = nm; m.needsUpdate = true; }
   const gm = PL_GLOWMAP[k] || null;
   if (m.emissiveMap !== gm){ m.emissiveMap = gm; m.emissive.setHex(gm ? 0xffffff : 0x000000); m.emissiveIntensity = gm ? 1.6 : 0; m.needsUpdate = true; }
   m.color.setScalar([0.9, 0.95, 0.72, 0.95][k] || 0.9);
@@ -4883,7 +4916,8 @@ function plApply(){
 }
 ['p0', 'p1', 'p2', 'p3'].forEach((k, i) => {
   loadArt(A4[k], t => { t.encoding = THREE.sRGBEncoding; PL_DISC[i] = t; if (i === curSys) plApply(); });
-  loadArt('assets/img/pmap_' + i + '.webp', t => { t.anisotropy = 4; PL_MAP[i] = t; if (i === curSys) plApply(); });
+  loadArt('assets/img/pmap_' + i + (i === 0 ? PSUF : '') + '.webp', t => { t.anisotropy = 4; PL_MAP[i] = t; if (i === curSys) plApply(); });   /* 1.69.26: Veyra (sistem 0) AF v2 dokusu */
+  if (i === 0) loadArt('assets/img/pmap_0_n.webp', t => { PL_NMAP[0] = t; if (curSys === 0) plApply(); });
   if (i === 1 || i === 3) loadArt('assets/img/pmap_' + i + '_glow.webp', t => { PL_GLOWMAP[i] = t; if (i === curSys) plApply(); });
 });
 { const _aw = applyWorld; applyWorld = function(k){ _aw(k); plApply(); }; }
@@ -8337,7 +8371,7 @@ function bloomBuild(){
     if (renderer.capabilities.isWebGL2 && THREE.WebGLMultisampleRenderTarget){ rt = new THREE.WebGLMultisampleRenderTarget(sz.x, sz.y, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat }); rt.samples = 4; if (!GR.msaa) rt = undefined; }
     const comp = new THREE.EffectComposer(renderer, rt); comp.setPixelRatio(DPR); comp.setSize(W, H);
     comp.addPass(new THREE.RenderPass(scene, camera));
-    const bp = new THREE.UnrealBloomPass(new THREE.Vector2(W, H), 0.5, 0.35, 0.9); comp.addPass(bp);
+    const bp = new THREE.UnrealBloomPass(new THREE.Vector2(W, H), 0.5, 0.35, 0.98);   /* 1.69.26: eşik 0,9 → 0,98: güneşli gezegen yüzleri (Orrin, Buzay) yapay parlama halesi yapmasın; lazer/alev yine parlar */ comp.addPass(bp);
     BLOOM = { comp, bp };
   } catch (e) { console.warn('bloom', e); window.__noBloom = true; BLOOM = null; }
 }
