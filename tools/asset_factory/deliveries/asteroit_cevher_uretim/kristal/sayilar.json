@@ -1,0 +1,24 @@
+{
+ "AST_kristal_1": {
+  "LOD0": 1500,
+  "LOD1": 400
+ },
+ "AST_kristal_2": {
+  "LOD0": 1500,
+  "LOD1": 400
+ },
+ "AST_kristal_3": {
+  "LOD0": 1500,
+  "LOD1": 400
+ },
+ "ORE_kristal_1": {
+  "LOD0": 260
+ },
+ "ORE_kristal_2": {
+  "LOD0": 260
+ },
+ "ORE_kristal_3": {
+  "LOD0": 260
+ },
+ "glb_bytes": 697460
+}
