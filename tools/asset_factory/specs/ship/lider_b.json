@@ -37,7 +37,7 @@
    "orm": 1024,
    "normal": 2048
   },
-  "ao_distance": 0.3,
+  "ao_distance": 0.08,
   "ao_into_base": 0.1,
   "normalize_length": true,
   "cull": "exterior",

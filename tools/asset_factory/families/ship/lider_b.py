@@ -123,14 +123,14 @@ def build(spec, mats):
     core.name = 'core'; core['sd_role'] = 'body'
     out_body, out_hi = [core], [hi]
 
-    def small(name, bm, mat):
+    def small(name, bm, mat, hi_copy=True):
         o = _obj(name, bm, mat, mats)
         geo.set_smooth_by_angle(o, 35)
         out_body.append(o)
+        if not hi_copy:
+            return o
         h = o.copy(); h.data = o.data.copy(); geo.collection('Asset').objects.link(h); h['sd_role'] = 'hi'; out_hi.append(h)
         return o
-    for sx in (-1, 1):                                                   # üst zırh plakası: ayrı parça (Boolean artefaktı önlenir)
-        small('plate', box_bm((sx * 5.2, 1.85, -3.0), (2.6, 0.5, 8.0)), 'plate')
     # kanopi + köprü cam şeridi
     small('canopy', loft_bm([(1.0, 0.9, 0.5, 0.05, 2.4, 0, 2.4), (3.0, 1.0, 0.55, 0.05, 2.4, 0, 2.4), (4.4, 0.4, 0.25, 0.05, 2.4, 0, 2.3)], 20), 'steel')
     small('bridgewin', box_bm((0, 1.12, -2.2), (3.0, 0.12, 0.25)), 'win')
@@ -142,6 +142,53 @@ def build(spec, mats):
         small('claw2', rot_y(box_bm((sx * 1.1, 0.0, 14.8), (0.4, 0.8, 1.5)), -sx * 0.45, (sx * 1.1, 0.0, 14.8)), 'crim')
         small('radp', box_bm((sx * 7.58, 0.0, -2.0), (0.04, 3.2, 5.2)), 'crim')
         small('baymark', box_bm((sx * 7.2, 1.2, 4.0), (0.12, 0.25, 6.0)), 'crim')
+    # ---------------- r006: ölçek ipuçları + işlevsel mühendislik (insan ölçeği: 1 birim ≈ 4,2 m)
+    for sx in (-1, 1):
+        for so in (-1, 1):                                                # gövde yan pencere sıraları (dış yüz dolu, iç yüz tek sıra)
+            rows = (0.55, 0.12) if so == sx else (0.35,)
+            for yy in rows:
+                for k in range(18):
+                    z = -8.4 + k * 0.5
+                    if k % 6 == 5:
+                        continue                                          # bölme boşlukları (kaburga)
+                    small('win', box_bm((sx * 5.2 + so * 1.80, yy, z), (0.05, 0.09, 0.16)), 'win')
+        for z in (-7.0, -1.0, 4.5):                                       # bakım kapakları (çerçeve + tutamak) gövde yanında
+            small('hatchf', box_bm((sx * 5.2 + sx * 1.84, -0.35, z), (0.06, 0.55, 0.45)), 'steel')
+            small('hatchh', box_bm((sx * 5.2 + sx * 1.89, -0.35, z + 0.12), (0.04, 0.04, 0.16)), 'gun')
+        for z in (-6.0, -3.0, -0.2):                                      # gövde sırtı kapakları
+            small('phatch', box_bm((sx * 5.2, 1.70, z), (0.9, 0.06, 0.7)), 'steel', hi_copy=False)
+            small('phandle', box_bm((sx * 5.2, 1.76, z), (0.3, 0.06, 0.06)), 'gun', hi_copy=False)
+        for so in (-1, 1):                                                # korkuluk: direkler + üst bar
+            x = sx * 5.2 + so * 1.12
+            for k in range(11):
+                small('post', cyl_bm((x, 1.50, -6.9 + k * 0.76), (x, 1.95, -6.9 + k * 0.76), 0.03, None, 6), 'gun', hi_copy=False)
+            small('rail', cyl_bm((x, 1.95, -6.9), (x, 1.95, 0.7), 0.02, None, 6), 'gun', hi_copy=False)
+        for k in range(6):                                                # radyatör kaburgaları + soğutucu hatlar
+            small('rrib', box_bm((sx * 7.62, -1.5 + k * 0.6, -2.0), (0.10, 0.07, 5.8)), 'gun')
+        for z0 in (-3.2, -0.8):
+            small('cool', cyl_bm((sx * 7.35, 1.0, z0), (sx * 7.35, 1.0, z0 - 2.4), 0.07, None, 8), 'steel')
+        small('fuel', cyl_bm((sx * 4.2, 1.72, -8.0), (sx * 4.2, 1.72, 6.5), 0.06, None, 8), 'steel')      # yakıt hattı (gövde sırtı)
+        for z in (-6.0, -2.0, 2.0, 5.5):
+            small('clamp', cyl_bm((sx * 4.2, 1.72, z), (sx * 4.2, 1.72, z + 0.12), 0.095, None, 8), 'gun')
+        for k in range(6):                                                # ana nozul kaburgaları
+            a = k * math.pi / 3
+            small('nrib', box_bm((sx * 5.2 + math.cos(a) * 1.28, math.sin(a) * 1.28, -12.4), (0.12, 0.12, 0.8)), 'gun')
+        small('hyd', cyl_bm((sx * 2.2, 0.0, 3.0), (sx * 2.2, 0.0, 8.5), 0.12, None, 10), 'gun')            # kıskaç hidroliği
+        small('piston', cyl_bm((sx * 2.2, 0.0, 8.5), (sx * 2.0, 0.0, 11.5), 0.07, None, 8), 'steel')
+        small('navl', box_bm((sx * 5.2, 0.0, 12.3), (0.1, 0.1, 0.1)), 'hot')                                # seyir ışığı (gövde ucu)
+        small('navr', box_bm((sx * 7.7, 1.9, -2.0), (0.1, 0.1, 0.1)), 'hot')
+        small('pdbase', cyl_bm((sx * 2.0, 1.1, -6.6), (sx * 2.0, 1.32, -6.6), 0.36, None, 14), 'steel')      # savunma taret (köprü üstü)
+        small('pdbarrel', cyl_bm((sx * 2.0, 1.45, -6.6), (sx * 2.0, 1.45, -5.2), 0.06, None, 8), 'gun')
+        small('pdbarrel2', cyl_bm((sx * 2.0 + 0.14, 1.45, -6.6), (sx * 2.0 + 0.14, 1.45, -5.2), 0.06, None, 8), 'gun')
+    for k in range(6):                                                    # köprü üstü havalandırma panjuru
+        small('louv', box_bm((0, 1.14, -5.8 + k * 0.28), (1.4, 0.05, 0.1)), 'gun', hi_copy=False)
+    small('bhatch', box_bm((0, 1.12, -3.4), (0.9, 0.05, 0.8)), 'steel', hi_copy=False)
+    small('dish', cyl_bm((0.9, 1.1, -6.2), (0.9, 1.5, -6.2), 0.35, 0.05, 14), 'steel')                  # iletişim çanağı
+    for x in (-0.9, 0.0):
+        small('ant', cyl_bm((x, 1.1, -7.0), (x, 2.2, -7.0), 0.03, 0.015, 6), 'steel')
+    for k in range(7):                                                    # komuta kapsülü kapı + merdiven basamakları
+        small('rung', box_bm((1.62, 0.55 + k * 0.17, 0.2), (0.04, 0.05, 0.5)), 'steel')
+    small('pdoor', box_bm((1.74, 1.2, 1.3), (0.06, 0.8, 0.6)), 'hang')
     # ana ve dış motor nozulları
     noz = []
     for sx in (-1, 1):
