@@ -72,7 +72,7 @@
   // ---------- NPC ----------
   var npcs = [];
   // game.js dressNpcs sonunda çağırır: GLB hazırsa kabuk modelin yerine geçer; yoksa hiçbir şey olmaz
-  var NPC_AD = { brute: 'npc_kurt', reaver: 'npc_yagmaci' };   /* 1.69.7: Kurt ve Yağmacı modelleri Türkçe adla da bulunur (Asset Factory adı) */
+  var NPC_AD = { brute: 'npc_kurt', reaver: 'npc_yagmaci', raider: 'npc_akbaba', corvette: 'npc_korvet', courier: 'npc_kurye', cargo: 'npc_kargo', tanker: 'npc_tanker', mining: 'npc_madenci' };   /* NPC modelleri Türkçe adla da bulunur (Asset Factory adı); 1.69.7 Kurt/Yağmacı, 1.69.12 diğer altı tür. Model yoksa eski görünüm */
   G.npc = function(n, def){
     var key = 'npc_' + n.type;
     G.ready.then(function(){ if (!G.index[key] && NPC_AD[n.type] && G.index[NPC_AD[n.type]]) key = NPC_AD[n.type]; if (!G.index[key]) return; return G.load(key); }).then(function(p){
