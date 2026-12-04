@@ -26,7 +26,7 @@ ckl.style.left = ckl.style.top = -CKM + 'px'; ckl.style.width = ckl.style.height
 const scb = document.createElement('canvas'); scb.id = 'scb'; scb.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none';   /* canlı ekranlar kokpit resminin ARKASINDA çizilir; resimdeki ekran camı oyuk, çerçeve ekranın kenarını örter */
 hud.after(scb); scb.after(ckc); ckc.after(ckl); ckl.after(hud2);
 const ckx = ckc.getContext('2d'), hctx2 = hud2.getContext('2d');
-/* 1.69.20: Ayarlar > Grafik profilleri (Mehmet). Düşük/Orta/Yüksek/Özel. Varsayılan Yüksek = 1.69.19'daki davranışın aynısı (telefon dahil: parlama yine yalnız Görüntü kalitesi Yüksek'te çalışır).
+/* 1.69.20: Ayarlar > Grafik profilleri (Mehmet). Düşük/Orta/Yüksek/Özel. Varsayılan: telefon/tablet Orta, masaüstü Yüksek (parlama yalnız Görüntü kalitesi Yüksek'te çalışır).
    Saklama: localStorage sd_grafik (JSON). Okunamazsa ya da bozuksa varsayılan. */
 const GR_PROF = {
   dusuk: { fps: 30, px: 1.25, cas: false, msaa: false, bloom: false, toz: false, iz: false },
@@ -34,9 +34,11 @@ const GR_PROF = {
   yuksek: { fps: 0, px: 2.0, cas: true, msaa: true, bloom: true, toz: true, iz: true }
 };
 const GR = (() => {
-  const d = Object.assign({ p: 'yuksek' }, GR_PROF.yuksek);
+  /* varsayılan (Mehmet kararı): telefon ve tablet Orta, masaüstü Yüksek; ilk açılıştan sonra kullanıcının seçimi kalıcı */
+  let dok = false; try { dok = matchMedia('(pointer: coarse)').matches || /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); } catch (e) {}
+  const dp = dok ? 'orta' : 'yuksek', d = Object.assign({ p: dp }, GR_PROF[dp]);
   try { const o = JSON.parse(localStorage.getItem('sd_grafik') || 'null');
-    if (!o || typeof o !== 'object') return localStorage.getItem('sd_bloom') === '0' ? Object.assign(d, { p: 'ozel', bloom: false }) : d;   /* eski 'Parlama efekti: Kapalı' seçimi korunur */
+    if (!o || typeof o !== 'object') return localStorage.getItem('sd_bloom') === '0' && d.bloom ? Object.assign(d, { p: 'ozel', bloom: false }) : d;   /* eski 'Parlama efekti: Kapalı' seçimi korunur */
     if (GR_PROF[o.p]) return Object.assign({ p: o.p }, GR_PROF[o.p]);
     if (o.p !== 'ozel') return d;
     const r = Object.assign({}, d, { p: 'ozel' });
@@ -7164,7 +7166,7 @@ window.__xpal = {
   ];
   const grInfo = (k, t) => '<div class="line grl"><span>' + t + ' <button class="inf" data-inf="' + k + '" aria-label="Açıklama">i</button></span>';
   function grLines(){
-    let h = grInfo('p', 'Grafik profili') + '<button class="act" data-gr="p">' + GR_AD[GR.p] + '</button></div><div class="infx" data-infx="p" hidden>Düşük pili korur ve telefonu daha az ısıtır; Yüksek en güzel görüntüyü verir. Aşağıdan tek bir ayarı değiştirirsen profil Özel olur.</div>';
+    let h = grInfo('p', 'Grafik profili') + '<button class="act" data-gr="p">' + GR_AD[GR.p] + '</button></div><div class="infx" data-infx="p" hidden>Düşük pili korur ve telefonu daha az ısıtır; Yüksek en güzel görüntüyü verir. Özel seçince ayarları tek tek değiştirebilirsin; bir ayarı değiştirmek de profili Özel yapar. Telefon ve tablette başlangıç Orta, bilgisayarda Yüksek.</div>';
     for (const [k, t, , f, d] of GR_SET) h += grInfo(k, t) + '<button class="act" data-gr="' + k + '">' + f(GR[k]) + '</button></div><div class="infx" data-infx="' + k + '" hidden>' + d + '</div>';
     return h;
   }
@@ -7176,8 +7178,8 @@ window.__xpal = {
   }
   function grClick(k){
     const old = Object.assign({}, GR);
-    if (k === 'p'){ const o = ['dusuk', 'orta', 'yuksek'], n = o[(o.indexOf(GR.p) + 1) % 3]; Object.assign(GR, GR_PROF[n], { p: n }); }
-    else { const S = GR_SET.find(x => x[0] === k), i = S[2].indexOf(GR[k]); GR[k] = S[2][(i + 1) % S[2].length]; GR.p = Object.keys(GR_PROF).find(n => Object.keys(GR_PROF[n]).every(q => GR_PROF[n][q] === GR[q])) || 'ozel'; }
+    if (k === 'p'){ const o = ['dusuk', 'orta', 'yuksek', 'ozel'], n = o[(o.indexOf(GR.p) + 1) % 4]; if (n === 'ozel') GR.p = 'ozel'; else Object.assign(GR, GR_PROF[n], { p: n }); }   /* Özel: o anki değerlerle açılır; bir profil seçilince değerler o profile döner */
+    else { const S = GR_SET.find(x => x[0] === k), i = S[2].indexOf(GR[k]); GR[k] = S[2][(i + 1) % S[2].length]; GR.p = 'ozel'; }
     grSave(); grApply(old);
     const box = P.querySelector('.grBox'); if (box) box.innerHTML = grLines();
   }
