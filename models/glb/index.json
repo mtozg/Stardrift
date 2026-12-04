@@ -117,5 +117,8 @@
  },
  "npc_madenci": {
   "url": "models/glb/npc_madenci.glb"
+ },
+ "npc_leader": {
+  "url": "models/glb/npc_leader.glb"
  }
 }
