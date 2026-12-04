@@ -1304,7 +1304,10 @@ window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; }
 
 // ---------- Arayüz ----------
 let toastT = 0;
+/* 1.69.16: istasyondayken ya da bir menü/pencere açıkken uçuş uyarıları gösterilmez (hızlan, yakınlık, kaya/gezegen, lazer, hedef, kargo dolu, yaklaşma) */
+const FLIGHT_TOAST = /^(Yakında kaya ya da gezegen|Yaklaşma sınırı|Lazer aşırı ısındı|Kargo dolu|Hedef menzil dışında|Nişanda hedef yok|Güdümlü roket için önce|Düz roket kalmadı|Roket kalmadı)/;
 function toast(msg, ms){
+  if ((docked || window.__menuOn || window.__hjOn) && FLIGHT_TOAST.test(String(msg))) return;
   const t = $('toast'); t.textContent = msg; t.classList.add('on'); $('hint').style.visibility = 'hidden';
   clearTimeout(toastT); toastT = setTimeout(() => { t.classList.remove('on'); $('hint').style.visibility = ''; }, ms || 2400);
 }
