@@ -99,5 +99,23 @@
  },
  "ship_kasif": {
   "url": "models/glb/ship_kasif.glb"
+ },
+ "npc_akbaba": {
+  "url": "models/glb/npc_akbaba.glb"
+ },
+ "npc_korvet": {
+  "url": "models/glb/npc_korvet.glb"
+ },
+ "npc_kurye": {
+  "url": "models/glb/npc_kurye.glb"
+ },
+ "npc_kargo": {
+  "url": "models/glb/npc_kargo.glb"
+ },
+ "npc_tanker": {
+  "url": "models/glb/npc_tanker.glb"
+ },
+ "npc_madenci": {
+  "url": "models/glb/npc_madenci.glb"
  }
 }
