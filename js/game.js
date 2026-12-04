@@ -29,9 +29,9 @@ const ckx = ckc.getContext('2d'), hctx2 = hud2.getContext('2d');
 /* 1.69.20: Ayarlar > Grafik profilleri (Mehmet). Düşük/Orta/Yüksek/Özel. Varsayılan: telefon/tablet Orta, masaüstü Yüksek (parlama yalnız Görüntü kalitesi Yüksek'te çalışır).
    Saklama: localStorage sd_grafik (JSON). Okunamazsa ya da bozuksa varsayılan. */
 const GR_PROF = {
-  dusuk: { fps: 30, px: 1.25, cas: false, msaa: false, bloom: false, toz: false, iz: false },
-  orta: { fps: 60, px: 1.6, cas: true, msaa: false, bloom: false, toz: true, iz: true },
-  yuksek: { fps: 0, px: 2.0, cas: true, msaa: true, bloom: true, toz: true, iz: true }
+  dusuk: { fps: 30, px: 1.25, hud: 1.25, cas: false, msaa: false, bloom: false, toz: false, iz: false },
+  orta: { fps: 60, px: 1.6, hud: 2, cas: true, msaa: false, bloom: false, toz: true, iz: true },
+  yuksek: { fps: 0, px: 2.0, hud: 2.5, cas: true, msaa: true, bloom: true, toz: true, iz: true }
 };
 const GR = (() => {
   /* varsayılan (Mehmet kararı): telefon ve tablet Orta, masaüstü Yüksek; ilk açılıştan sonra kullanıcının seçimi kalıcı */
@@ -42,7 +42,7 @@ const GR = (() => {
     if (GR_PROF[o.p]) return Object.assign({ p: o.p }, GR_PROF[o.p]);
     if (o.p !== 'ozel') return d;
     const r = Object.assign({}, d, { p: 'ozel' });
-    if ([0, 60, 30].includes(o.fps)) r.fps = o.fps; if ([1.25, 1.6, 2].includes(o.px)) r.px = o.px;
+    if ([0, 60, 30].includes(o.fps)) r.fps = o.fps; if ([1.25, 1.6, 2].includes(o.px)) r.px = o.px; if ([1.25, 2, 2.5].includes(o.hud)) r.hud = o.hud;
     for (const k of ['cas', 'msaa', 'bloom', 'toz', 'iz']) if (typeof o[k] === 'boolean') r[k] = o[k];
     return r; } catch (e) { return d; }
 })();
@@ -59,7 +59,7 @@ let LAND = false, Hv = 0, OY = 0, OX = 0, VIEW = { l: 0, r: 0, t: 0, b: 0 }, WIN
 const IMG = { img: null, ok: false, iw: 1600, ih: 672 };
 let SX = 0, SY = 0, SK = 1, IMGMODE = false, SCR = [], paused = false, forcePlay = false;
 const IM = { s: 1, dx: 0, dy: 0 };
-let ckDirty = true, ckSway = '', scrTick = 0;
+let ckDirty = true, ckSway = '', scrTick = 0, scbKeyS = '';
 function applyCam(extra){
   camera.fov = (baseFov + extra) * (window.__cz || 1) * (window.__cz2 || 1);
   camera.setViewOffset(W, H, W / 2 - OX, H / 2 - OY, W, H);   // bakış merkezini ön camın ortasına kaydırır
@@ -101,11 +101,11 @@ function resize(){
   }
   DPR = DPR * SK;
   if (window.__drs) DPR = window.__drs.apply(DPR, SK);   /* 1.69.14: dinamik çözünürlük (kare süresine göre yumuşak aralık) */
-  HDPR = Math.min(window.devicePixelRatio || 1, 2.5) * SK;   /* 1.69.11: göstergeler, yazılar ve kokpit katmanları (2B tuvaller) cihazın gerçek piksel oranında (en çok 2,5x) çizilir: yazılar keskin; 3B sahne DPR ile aynı kalır (kare hızı korunur) */
+  HDPR = Math.min(window.devicePixelRatio || 1, 2.5, GR.hud) * SK;   /* 1.69.20: Grafik > 2B gösterge çözünürlüğü (Düşük 1,25 / Orta 2,0 / Yüksek 2,5) */   /* 1.69.11: göstergeler, yazılar ve kokpit katmanları (2B tuvaller) cihazın gerçek piksel oranında (en çok 2,5x) çizilir: yazılar keskin; 3B sahne DPR ile aynı kalır (kare hızı korunur) */
   st.style.transformOrigin = '0 0'; st.style.transform = 'scale(' + SK + ')';
   st.style.left = SX + 'px'; st.style.top = SY + 'px'; st.style.width = W + 'px'; st.style.height = H + 'px';
   renderer.setPixelRatio(DPR); renderer.setSize(W, H, false); if (window.__bloomResize) window.__bloomResize();
-  hud.width = W * HDPR; hud.height = H * HDPR; hud2.width = W * HDPR; hud2.height = H * HDPR; scb.width = W * HDPR; scb.height = H * HDPR; ckc.width = Math.round((W + 2 * CKM) * HDPR); ckc.height = Math.round((H + 2 * CKM) * HDPR); ckl.width = Math.round((W + 2 * CKM) * CKLS); ckl.height = Math.round((H + 2 * CKM) * CKLS); ckDirty = true;
+  hud.width = W * HDPR; hud.height = H * HDPR; hud2.width = W * HDPR; hud2.height = H * HDPR; scb.width = W * HDPR; scb.height = H * HDPR; window.__scbFull = true; ckc.width = Math.round((W + 2 * CKM) * HDPR); ckc.height = Math.round((H + 2 * CKM) * HDPR); ckl.width = Math.round((W + 2 * CKM) * CKLS); ckl.height = Math.round((H + 2 * CKM) * CKLS); ckDirty = true;
   LAND = W >= 700 && W / H >= 1.25;
   DH = Math.round(LAND ? clamp(H * 0.27, 100, 230) : clamp(H * 0.2, 92, 150)); PW = 30; VT = 30;
   layoutCockpit();
@@ -2298,13 +2298,22 @@ function drawCockpitImg(c){
   // ekranlar: içerik önce küçük bir tuvale çizilir, sonra eğik ekran yüzeyine oturtulur
   const ui = scrTick++ % Math.max(1, SCR.length);   // her karede tek ekranın içeriği yenilenir (sırayla, ~20 Hz); hepsi her karede yerine oturtulur
   if (window.__ck3on || window.__ck3wait){ if (window.__ck3on) SCR.forEach((sc, i) => { if (i === ui || !sc.drawn) scrPaint(sc); }); c.restore(); return; }   /* 3B kokpit: ekranlar 3B panelde, resim ve lambalar çizilmez */
-  const sbx = scb.getContext('2d'); sbx.setTransform(HDPR, 0, 0, HDPR, 0, 0); sbx.clearRect(0, 0, W, H); sbx.save(); sbx.translate(sway.x, sway.y);
+  /* 1.69.20: ekran katmanı (scb) önbellekli: sallanma artık kokpit resmi gibi CSS kaydırmasıyla; katman yalnız içeriği yenilenen ekranın bölgesinde silinip yeniden çizilir (önceden her karede 3 ekranın hepsi tüm tuvalle birlikte). Yerleşim, boyut ya da çözünürlük değişince tamamı yeniden çizilir. Görünüm aynı. */
+  const sbx = scb.getContext('2d'); sbx.setTransform(HDPR, 0, 0, HDPR, 0, 0);
+  { const sw = ckSway; if (scb.style.transform !== sw) scb.style.transform = sw; }
+  const scbKey = scb.width + 'x' + scb.height + ':' + HDPR + ':' + SCR.map(sc => sc.q.join(',')).join('|'), scbAll = scbKey !== scbKeyS || window.__scbFull;
+  if (scbAll){ scbKeyS = scbKey; window.__scbFull = false; sbx.clearRect(0, 0, W, H); }
+  sbx.save();
   SCR.forEach((sc, i) => {
-    if (i === ui || !sc.drawn){ sc.drawn = true; const g = sc.g; g.setTransform(sc.ps, 0, 0, sc.ps, 0, 0); g.clearRect(0, 0, sc.lw, sc.lh);
+    const yeni = i === ui || !sc.drawn;
+    if (yeni){ sc.drawn = true; const g = sc.g; g.setTransform(sc.ps, 0, 0, sc.ps, 0, 0); g.clearRect(0, 0, sc.lw, sc.lh);
       if (window.__oldScr){ const I = scrBase(g, sc.lw, sc.lh, sc.kind === 'bars' ? 'Sistem' : sc.kind === 'map' ? 'Radar' : 'Gövde'); (sc.kind === 'bars' ? barsScreen : sc.kind === 'map' ? radarScreen : hullScreen)(g, I); }
       else { const I = scr2Base(g, sc.lw, sc.lh, sc.kind === 'bars' ? 'Sistem' : sc.kind === 'map' ? 'Radar' : 'Gövde', sc.kind === 'map' ? SYS[curSys].ad.toLocaleUpperCase('tr-TR') : sc.kind === 'bars' ? (thrustNow > 0.1 ? 'İTİŞ' : braking ? 'FREN' : '') : (hp.hit > 0 ? 'HASAR' : ''));
         (sc.kind === 'bars' ? sys2Screen : sc.kind === 'map' ? radar2Screen : hull2Screen)(g, I); scr2Glass(g, sc.lw, sc.lh); } }
-    drawQuad(sbx, sc); scrGlow(c, sc); scrRefl(c, sc);
+    if (scbAll) drawQuad(sbx, sc);
+    else if (yeni){ const cx = (sc.q[0][0] + sc.q[1][0] + sc.q[2][0] + sc.q[3][0]) / 4, cy = (sc.q[0][1] + sc.q[1][1] + sc.q[2][1] + sc.q[3][1]) / 4;   /* yalnız bu ekranın dörtgeni (3 px dışa genişletilmiş) silinir ve yeniden çizilir */
+      sbx.save(); sbx.beginPath(); sc.q.forEach((pt, j) => { const dx = pt[0] - cx, dy = pt[1] - cy, L = Math.hypot(dx, dy) || 1, x = pt[0] + dx / L * 3, y = pt[1] + dy / L * 3; j ? sbx.lineTo(x, y) : sbx.moveTo(x, y); }); sbx.closePath(); sbx.clip(); sbx.clearRect(0, 0, W, H); drawQuad(sbx, sc); sbx.restore(); }
+    scrGlow(c, sc); scrRefl(c, sc);
   });
   sbx.restore();
   // panel lambaları: tehlikede kırmızı kristaller hızlı yanıp söner, hızlanırken mavi halka yanar
@@ -6372,11 +6381,12 @@ setTimeout(() => {
     tt += dt;
     for (let _q47 = 0; _q47 < npcs.length; _q47++){ const n = npcs[_q47];
       if (!n.g) continue;
-      if (n.flameG) n.flameG.visible = GR.iz;   /* Grafik > NPC motor izleri */
+      let izS = 0;   /* 1.69.20: uzak NPC motor izi yumuşak solar: Düşük/Orta 1500 m'den, Yüksek 2500 m'den başlar, 400 m'de tamamen söner (ani kaybolma yok); sönünce çizilmez */
+      if (n.flameG){ const e0 = GR.p === 'yuksek' ? 2500 : 1500; izS = GR.iz ? clamp((e0 + 400 - n.pos.distanceTo(rig.position)) / 400, 0, 1) : 0; n.flameG.visible = izS > 0.01; }
       if (!n.flameG || !n.flameG.userData.neo){ if (engineTex && n.visual) addFlames(n); if (!n.flameG || !n.flameG.userData.neo) continue; }
       if (n.flameG.userData.T){ const d = NPC_DEF[n.type], sp = n.vel ? n.vel.length() : 0; n.flameG.userData.T.set(0.18 + 0.82 * Math.min(1, sp / ((d && d.spd[1]) || 60))); continue; }
       const G = n.flameG, ph = G.userData.ph, f = 0.8 + 0.2 * Math.sin(tt * 21 + ph) * Math.sin(tt * 8.3 + ph * 2);
-      for (const [s, o] of G.userData.s) s.material.opacity = o * f;
+      for (const [s, o] of G.userData.s) s.material.opacity = o * f * izS;
     }
   });
 }
@@ -7158,11 +7168,12 @@ window.__xpal = {
   const GR_SET = [
     ['fps', 'Kare hızı sınırı', [0, 60, 30], v => v ? v + ' fps' : 'Sınırsız', 'Sahnenin saniyede en çok kaç kez çizileceği. 30 pili en çok korur ve telefonu az ısıtır; Sınırsız ekranın kendi hızına (60–120) çıkar.'],
     ['px', 'Piksel oranı üst sınırı', [1.25, 1.6, 2], v => String(v === 2 ? '2,0' : v).replace('.', ','), 'Görüntünün en fazla ne kadar ince çizileceği. 2,0 en keskin, 1,25 en hafif. Oyun kasarsa çözünürlük bu sınırın altında kendiliğinden ayarlanır.'],
+    ['hud', '2B gösterge çözünürlüğü', [1.25, 2, 2.5], v => String(v === 2 ? '2,0' : v).replace('.', ','), 'Göstergeler, yazılar ve kokpit ekranlarının ne kadar ince çizileceği. 2,5 en keskin yazı; 1,25 en hafif. 3B sahneyi etkilemez.'],
     ['cas', 'Keskinleştirme', [true, false], v => v ? 'Açık' : 'Kapalı', 'Kenarları ve yıldızları belirginleştiren ek bir çizim adımı. Kapalıyken görüntü biraz daha yumuşak ama daha hafif.'],
     ['msaa', 'Kenar yumuşatma', [true, false], v => v ? 'Açık' : 'Kapalı', 'Gemi ve istasyon kenarlarındaki tırtıklı (merdiven) görünümü giderir. Tam etkisi oyun yeniden açılınca görülür.'],
     ['bloom', 'Parlama efekti', [true, false], v => v ? 'Açık' : 'Kapalı', 'Motor, lazer, patlama ve kapılar etrafa ışık saçar. Yalnızca Görüntü kalitesi Yüksek iken çalışır.'],
     ['toz', 'Toz parçacıkları', [true, false], v => v ? 'Açık' : 'Kapalı', 'Geminin çevresinde süzülen toz zerreleri ve hız çizgileri.'],
-    ['iz', 'NPC motor izleri', [true, false], v => v ? 'Açık' : 'Kapalı', 'Diğer gemilerin arkasındaki motor alevleri.']
+    ['iz', 'NPC motor izleri', [true, false], v => v ? 'Açık' : 'Kapalı', 'Diğer gemilerin arkasındaki motor alevleri. Uzaktaki gemilerde yumuşakça söner (Yüksek profilde 2500 m, diğerlerinde 1500 m).']
   ];
   const grInfo = (k, t) => '<div class="line grl"><span>' + t + ' <button class="inf" data-inf="' + k + '" aria-label="Açıklama">i</button></span>';
   function grLines(){
@@ -7172,7 +7183,7 @@ window.__xpal = {
   }
   function grSave(){ try { localStorage.setItem('sd_grafik', JSON.stringify(GR)); } catch (e) {} }
   function grApply(old){
-    if (old.px !== GR.px) resize();
+    if (old.px !== GR.px || old.hud !== GR.hud) resize();
     if (old.msaa !== GR.msaa || old.cas !== GR.cas || old.bloom !== GR.bloom){ try { for (const X of [POST, BLOOM]) if (X && X.comp){ X.comp.renderTarget1.dispose(); X.comp.renderTarget2.dispose(); } } catch (e) {} POST = null; BLOOM = null; }
     if (old.msaa !== GR.msaa) toast('Kenar yumuşatmanın tam etkisi oyunu yeniden açınca görülür.', 3200);
   }
