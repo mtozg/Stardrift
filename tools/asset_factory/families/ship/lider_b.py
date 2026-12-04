@@ -46,6 +46,24 @@ def _obj(name, bm, mat, mats, role='body'):
     return ob
 
 
+HSEC = [(-12, 1.0, 1.0, 1.0, 3.0), (-9, 1.9, 1.6, 1.4, 3.4), (2, 1.9, 1.7, 1.5, 3.4), (8, 1.4, 1.2, 1.0, 3.0), (12.5, 0.3, 0.25, 0.25, 2.4)]
+
+
+def hsec(z):
+    for a, b in zip(HSEC, HSEC[1:]):
+        if a[0] <= z <= b[0]:
+            t = (z - a[0]) / (b[0] - a[0])
+            return [a[i] + (b[i] - a[i]) * t for i in range(1, 5)]
+    return list(HSEC[0][1:]) if z < HSEC[0][0] else list(HSEC[-1][1:])
+
+
+def surf_up(z, xo):
+    """gövde kesitinin (merkeze göre) xo yatay konumundaki üst yüzey y'si"""
+    w, hu, hd, p = hsec(z)
+    r = min(abs(xo) / w, 0.999)
+    return hu * (1 - r ** p) ** (1.0 / p)
+
+
 def rot_y(bm, ang, c):
     bmesh.ops.rotate(bm, cent=c, matrix=__import__('mathutils').Matrix.Rotation(ang, 3, 'Y'), verts=bm.verts)
     return bm
@@ -80,6 +98,14 @@ def build(spec, mats):
     cuts = []
     for sx in (-1, 1):
         cuts.append(_obj('bay', box_bm((sx * 7.0, 0.1, 4.0), (0.35, 1.0, 3.5)), 'hang', mats))
+    import random
+    rng = random.Random(61)
+    for sx in (-1, 1):                                                   # kenar çentikleri (gövde üst-dış kenarı, köprü kenarı): geometrik hasar
+        for _ in range(16):
+            z = rng.uniform(-8.5, 8.0); xo = rng.choice((-1, 1)) * hsec(z)[0] * rng.uniform(0.72, 0.8)
+            cuts.append(_obj('notch', box_bm((sx * 5.2 + xo, surf_up(z, xo) - 0.03, z), (rng.uniform(0.18, 0.4), 0.16, rng.uniform(0.22, 0.5))), 'hang', mats))
+    for _ in range(8):
+        cuts.append(_obj('bnotch', box_bm((rng.choice((-1, 1)) * 2.3, rng.uniform(0.8, 1.1), rng.uniform(-7.0, -1.2)), (0.22, 0.2, rng.uniform(0.3, 0.6))), 'hang', mats))
     diff_all(hull, cuts)
     core = hull
     # hi-poly
@@ -114,6 +140,8 @@ def build(spec, mats):
         hh = (int((gx + 20) / 0.45) * 73856093 ^ int((gz + 20) / 0.55) * 19349663 ^ int((gy + 5) / 0.4) * 83492791) % 23
         if gz < -10.8 and abs(gy) < 2.2:
             f.material_index = SLOT['yuk_soot']                                # motor çevresi is/kurum
+        elif gy < -0.55 and abs(gx) < 4.0:
+            f.material_index = SLOT['pal_dus_b']                              # köprü altı: kirli ama aydınlık (siyah değil)
         elif gy < -0.55:
             f.material_index = SLOT['yuk_soot'] if int((gz + 20) / 1.3) % 3 == 0 else SLOT['pal_dus_b']      # alt yüz: yağ/kir birikimi şeritleri
         elif abs(gx) > 7.2 and abs(gy) < 1.2:
@@ -147,6 +175,20 @@ def build(spec, mats):
             return o
         h = o.copy(); h.data = o.data.copy(); geo.collection('Asset').objects.link(h); h['sd_role'] = 'hi'; out_hi.append(h)
         return o
+    # r008: kaplama panelleri (hafif kabarık, farklı yükseklik/hafif eğik) — büyük sade yüzeyi kırar
+    for sx in (-1, 1):
+        for zc in [-8.3 + k * 2.25 for k in range(8)]:
+            for xo in (-0.95, 0.0, 0.95):
+                if rng.random() < 0.2:
+                    continue
+                y = surf_up(zc, xo) + 0.005
+                h_ = rng.uniform(0.04, 0.09)
+                bmp = box_bm((sx * 5.2 + xo, y, zc), (rng.uniform(0.7, 0.9), h_, rng.uniform(1.5, 1.9)))
+                bmesh.ops.rotate(bmp, cent=(sx * 5.2 + xo, y, zc), matrix=__import__('mathutils').Matrix.Rotation(rng.uniform(-0.03, 0.03), 3, 'Z'), verts=bmp.verts)
+                small('skin', bmp, rng.choice(('plate', 'plate', 'hull', 'steel')), hi_copy=False)
+        for zc in [-7.5 + k * 2.4 for k in range(7)]:                       # yan kaplamalar (dış yüz)
+            wd = hsec(zc)[0]
+            small('sskin', box_bm((sx * (5.2 + wd * 0.99), -0.1, zc), (rng.uniform(0.05, 0.1), rng.uniform(0.9, 1.3), rng.uniform(1.4, 1.8))), rng.choice(('plate', 'hull')), hi_copy=False)
     # kanopi + köprü cam şeridi
     small('canopy', loft_bm([(1.0, 0.9, 0.5, 0.05, 2.4, 0, 2.4), (3.0, 1.0, 0.55, 0.05, 2.4, 0, 2.4), (4.4, 0.4, 0.25, 0.05, 2.4, 0, 2.3)], 20), 'steel')
     small('bridgewin', box_bm((0, 1.12, -2.2), (3.0, 0.12, 0.25)), 'win')
@@ -199,6 +241,8 @@ def build(spec, mats):
         small('pdbarrel2', cyl_bm((sx * 2.0 + 0.14, 1.45, -6.6), (sx * 2.0 + 0.14, 1.45, -5.2), 0.06, None, 8), 'gun')
     for k in range(6):                                                    # köprü üstü havalandırma panjuru
         small('louv', box_bm((0, 1.14, -5.8 + k * 0.28), (1.4, 0.05, 0.1)), 'gun', hi_copy=False)
+    for k in range(4):
+        small('ulamp', box_bm((-1.5 + k * 1.0, -0.74, -4.0 + (k % 2) * 1.8 - 0.9), (0.5, 0.05, 0.22)), 'win')
     small('bhatch', box_bm((0, 1.12, -3.4), (0.9, 0.05, 0.8)), 'steel', hi_copy=False)
     small('dish', cyl_bm((0.9, 1.1, -6.2), (0.9, 1.5, -6.2), 0.35, 0.05, 14), 'steel')                  # iletişim çanağı
     for x in (-0.9, 0.0):
