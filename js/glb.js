@@ -105,7 +105,7 @@
     rockProto[type] = null;
     G.ready.then(function(){ var k = 'ast_' + type; if (!G.index[k]) return; return G.load(k); }).then(function(p){
       if (!p) return; var vars = [];
-      p.root.traverse(function(o){ if (o.isMesh && new RegExp('^AST_' + type + '_\\d+$').test(o.name)) vars.push(o); });
+      p.root.traverse(function(o){ if (o.isMesh && new RegExp('^AST_' + type + '_\\d+(_LOD0)?$').test(o.name)) vars.push(o); });   /* 1.69.22: AF v2 adlandırması AST_<tür>_<n>_LOD0 da kabul (LOD1 şimdilik kullanılmaz) */
       if (!vars.length) return;
       var out = vars.map(function(o){ o.geometry.computeBoundingSphere(); var bs = o.geometry.boundingSphere; return { geo: o.geometry, mat: o.material, rad: Math.max(0.001, bs.radius), name: o.name }; });
       rockProto[type] = out;
@@ -127,10 +127,10 @@
   function pickOf(type){
     return G.load('ast_' + type).then(function(p){
       if (pickProto[type]) return pickProto[type];
-      var n = byName(p.root, 'PICK_' + type); if (!n) return null;
+      var n = byName(p.root, 'PICK_' + type) || byName(p.root, 'ORE_' + type + '_1'); if (!n) return null;   /* 1.69.22: AF v2'de cevher parçası ORE_<tür>_1 */
       var c = n.clone(true); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.scale.set(1, 1, 1);
-      /* 1.69.21: cevher parçası krom gibi parlıyordu: kaya malzemesindeki pürüzlülük haritası düşük değerli (parlak) ve uzay yansıması 1,2. Parça için ayrı malzeme (büyük kaya aynı kalır): metalik 0, pürüzlülük 0,9 (harita yok), yansıma 0,3; ayırt edici renk sönmesin diye renk dokusu hafif (0,3) kendi ışığıyla parlar. Renk halesi korunur: yalnız mat kaya etkisi. */
-      c.traverse(function(o){ if (!o.isMesh || !o.material) return; var m = o.material.clone(); m.metalness = 0; m.metalnessMap = null; m.roughness = 0.9; m.roughnessMap = null; m.envMapIntensity = 0.3; m.flatShading = false; if (m.map){ m.emissiveMap = m.map; m.emissive.setRGB(1, 1, 1); m.emissiveIntensity = 0.3; } m.needsUpdate = true; o.material = m; });
+      /* 1.69.21-22: cevher parçası krom gibi parlıyordu (kaya malzemesindeki parlak pürüzlülük haritası + 1,2 uzay yansıması). Parçaya ayrı malzeme (büyük kaya değişmez): metalik 0, pürüzlülük 0,8 (harita yok), yansıma 0,3; renk 1,2 kat ve renk dokusu 0,35 kendi ışığıyla (kontrast ve ayırt edici renk); sis etkisi kapalı (uzakta küçük parça bulanıklaşmasın). */
+      c.traverse(function(o){ if (!o.isMesh || !o.material) return; var m = o.material.clone(); m.metalness = 0; m.metalnessMap = null; m.roughness = 0.8; m.roughnessMap = null; m.envMapIntensity = 0.3; m.flatShading = false; m.fog = false; m.color.multiplyScalar(1.2); if (m.map){ m.emissiveMap = m.map; m.emissive.setRGB(1, 1, 1); m.emissiveIntensity = 0.35; } m.needsUpdate = true; o.material = m; });
       var bb = new T.Box3().setFromObject(c), sz = bb.getSize(new T.Vector3()), mx = Math.max(sz.x, sz.y, sz.z, 1e-4), ctr = bb.getCenter(new T.Vector3());
       var w = new T.Group(); c.position.sub(ctr); w.add(c); w.userData.unit = 1 / mx; return (pickProto[type] = w);
     });
@@ -140,7 +140,7 @@
     if (G.kapali || !G.index['ast_' + type]) return;
     pickOf(type).then(function(w){ if (!w || !parent) return; var r = w.clone(true), ps = parent.scale, u = size * w.userData.unit; r.scale.set(u / ps.x, u / ps.y, u / ps.z); r.userData.glb = true;   // parent ölçeği iptal edilir: dünya boyutu = size
        r.traverse(function(o){ o.userData.shared = true; }); parent.add(r); hideVis(parent);
-       parent.children.forEach(function(c){ if (c.isSprite && c !== r && c.material && !c.userData.glbDim){ c.userData.glbDim = 1; c.material.opacity = Math.min(c.material.opacity, 0.35); c.scale.multiplyScalar(0.8); } });   /* 1.69.9: renk halesi model üstünde bulanıklık yapıyordu; model varken hale sönük ve küçük */
+       parent.children.forEach(function(c){ if (c.isSprite && c !== r && c.material && !c.userData.glbDim){ c.userData.glbDim = 1; c.material.opacity = Math.min(c.material.opacity, 0.12); c.scale.multiplyScalar(0.7); } });   /* 1.69.22: cevher halesi 0,35'ten 0,12'ye (Mehmet: hale parçayı bulanıklaştırıyordu). 1.69.9: renk halesi model üstünde bulanıklık yapıyordu; model varken hale sönük ve küçük */
      }).catch(function(){});
   };
   var debrisN = ['debris0', 'debris1', 'debris2', 'debris3'];
