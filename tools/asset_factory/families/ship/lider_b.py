@@ -8,9 +8,9 @@ from core import geo
 from families.ship.yuk_ext import orient_outward
 from families.ship.yuk_fused import box_bm, cyl_bm, boolean, union_all, diff_all
 
-MATS = ['pal_dus_a', 'pal_dus_b', 'pal_dus_acc', 'gunmetal', 'steel_dark', 'hay_dark', 'emit_pal_dus', 'emit_redhot', 'yuk_soot', 'pir_rust', 'pir_titan', 'pir_dgray', 'pir_white']
+MATS = ['pal_dus_la', 'pal_dus_lb', 'pal_dus_acc', 'gunmetal', 'steel_dark', 'hay_dark', 'emit_pal_dus', 'emit_redhot', 'pal_dus_ld', 'pir_rust', 'pir_titan', 'pir_dgray', 'pir_white']
 SLOT = {m: i for i, m in enumerate(MATS)}
-M = {'hull': 'pal_dus_a', 'plate': 'pal_dus_b', 'crim': 'pal_dus_acc', 'gun': 'gunmetal', 'steel': 'steel_dark', 'hang': 'hay_dark', 'win': 'emit_pal_dus', 'hot': 'emit_redhot'}
+M = {'hull': 'pal_dus_la', 'plate': 'pal_dus_lb', 'crim': 'pal_dus_acc', 'gun': 'gunmetal', 'steel': 'steel_dark', 'hang': 'hay_dark', 'win': 'emit_pal_dus', 'hot': 'emit_redhot'}
 S = 120.0 / 28.4          # konsept birimi → metre
 
 
@@ -135,29 +135,30 @@ def build(spec, mats):
     for f in bm.faces:
         cb = f.calc_center_median()
         gx, gy, gz = cb.x / S, cb.z / S, -cb.y / S
-        if MATS[f.material_index] != 'pal_dus_a':
+        if MATS[f.material_index] != 'pal_dus_la':
             continue
         hh = (int((gx + 20) / 0.45) * 73856093 ^ int((gz + 20) / 0.55) * 19349663 ^ int((gy + 5) / 0.4) * 83492791) % 23
         if gz < -10.8 and abs(gy) < 2.2:
-            f.material_index = SLOT['yuk_soot']                                # motor çevresi is/kurum
+            f.material_index = SLOT['pal_dus_ld']                                # motor çevresi is/kurum
         elif gy < -0.55 and abs(gx) < 4.0:
             f.material_index = SLOT['pir_white'] if int((gz + 20) / 0.9) % 5 == 0 else SLOT['pir_dgray']     # köprü altı: açık gri ayırt edilebilir (r010)
         elif gy < -0.55:
-            f.material_index = SLOT['yuk_soot'] if int((gz + 20) / 1.3) % 3 == 0 else SLOT['pal_dus_b']      # alt yüz: yağ/kir birikimi şeritleri
+            f.material_index = SLOT['pal_dus_ld'] if int((gz + 20) / 1.3) % 3 == 0 else SLOT['pal_dus_lb']      # alt yüz: yağ/kir birikimi şeritleri
         elif abs(gx) > 7.2 and abs(gy) < 1.2:
-            f.material_index = SLOT['pal_dus_b']
+            f.material_index = SLOT['pal_dus_lb']
         elif gz > 9.0 and abs(gx) < 5.0:
-            f.material_index = SLOT['pal_dus_b']
+            f.material_index = SLOT['pal_dus_lb']
         elif hh == 0:
             f.material_index = SLOT['pir_titan']                              # boya kırığı (çıplak çelik)
         elif hh in (1, 2):
-            f.material_index = SLOT['pal_dus_b']
+            f.material_index = SLOT['pal_dus_lb']
         elif hh == 3 and gy < 0.4:
             f.material_index = SLOT['pir_rust']                               # oksidasyon lekesi (alt-orta gövde)
     bm.to_mesh(core.data); bm.free()
     bm = bmesh.new(); bm.from_mesh(core.data)
     bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(P.get('dissolve_deg', 3.0)), verts=bm.verts, edges=bm.edges, use_dissolve_boundaries=False)
     bmesh.ops.triangulate(bm, faces=bm.faces)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)     # r011: boolean sonrası ters sarımlı üçgenler (köprü güvertesi/iç duvar siyah görünüyordu)
     bm.to_mesh(core.data); bm.free()
     if P.get('bevel_m', 0) > 0:
         mb = core.modifiers.new('bev', 'BEVEL'); mb.width = P['bevel_m']; mb.segments = 2; mb.limit_method = 'ANGLE'; mb.angle_limit = math.radians(20)

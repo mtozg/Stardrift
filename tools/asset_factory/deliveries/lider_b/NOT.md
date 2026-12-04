@@ -36,3 +36,7 @@ Kalan: köprü altının albedo'su hâlâ koyu (lookdev'de alttan ışık yok; o
 ## r010 — dürüst durum
 Köprü altı artık açık gri (pir_dgray, her 5. şeritte pir_white) — albedo'da ayırt edilir; lookdev'e alttan soğuk dolgu ışığı eklendi (render_views.py; yalnız önizleme, GLB'ye ışık girmez). Levhalar daha kabarık (0.07–0.13) ve bir kısmı açık gri malzemeli; bake'de net okunuyor. Kareler: once_sonra_r009_r010.png (üç-çeyrek), once_sonra_alt_r009_r010.png (alttan; üst r009 alt r010). GLB: ship_lider_b_std.glb (r010, STD ≈12,3 MB GPU).
 Kalan: köprü ile gövde arasındaki iç yan duvar üstten bakışta hâlâ siyah (ışık almıyor, albedo koyu); sol dış levha koyu gri düz. Önerilen puan ≈32/36 (r009: 30).
+
+## r011 (Mehmet: oyunda siyah kare gibi görünüyor)
+Kök neden: Boolean sonrası bazı büyük üçgenlerin sarımı ters (köprü güvertesinin yarısı ve iç yan duvar arka yüz → siyah). Düzeltme: recalc_face_normals (lider_b.py). İkinci neden: gövde tabanı çok koyu (lineer ~0.1). Yeni malzemeler: pal_dus_la/lb/ld (açık gri-bordo, ~0.34/0.46/0.22); is/kurum şeritleri de açıldı. Kırmızı vurgular korunur.
+Önce-sonra: once_sonra_r010_r011_ucceyrek.png, once_sonra_r010_r011_ust.png. Görseller Blender lookdev simülasyonu; oyun içi kare yok. models/glb'ye YAZILMADI.
