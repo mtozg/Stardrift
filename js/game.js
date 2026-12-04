@@ -2634,7 +2634,9 @@ function drawHud(){
 
 // ---------- Çizimler: yüklenince yerlerine takılır (yüklenemezse koddan üretilenler kalır) ----------
 const ART = {
-  sky: 'assets/img/env_sky.webp',
+  /* 1.69.19: yeni gökyüzü panoraması (AF, onaylı): telefon/tablet 2048x1024 (~11 MB GPU), masaüstü 4096x2048. Yüklenemezse eski env_sky.webp denenir. */
+  sky: TOUCHX ? 'assets/img/sky_mobil.webp' : 'assets/img/sky_desktop.webp',
+  skyEski: 'assets/img/env_sky.webp',
   veyra: 'assets/img/env_veyra.webp',
   cloud: 'assets/img/env_cloud.webp',
   giant: 'assets/img/env_giant.webp',
@@ -2678,7 +2680,7 @@ loadArt(FXART.beam, t => {
 loadArt(FXART.impact, t => { impactTex = t; impact.material.map = t; impact.material.needsUpdate = true; });
 loadArt(FXART.muzzle, t => { muzzle.forEach(m => { m.material.map = t; m.material.needsUpdate = true; }); });
 loadArt(FXART.boom, t => { boomTex = t; });
-loadArt(ART.sky, t => {
+function skyKur(t){
   if (window.__lowMem && t.image && t.image.width > 2048){ try { const c2 = document.createElement('canvas'); c2.width = 2048; c2.height = Math.round(2048 * t.image.height / t.image.width); c2.getContext('2d').drawImage(t.image, 0, 0, c2.width, c2.height); const t2 = new THREE.CanvasTexture(c2); t2.encoding = t.encoding; t = t2; } catch (e) {} }   /* düşük bellek: gökyüzü 4096 -> 2048 (yaklaşık 35 MB az doku) */
   window.__skyT = t;
   const geo = new THREE.SphereGeometry(35000, 64, 40); geo.scale(-1, 1, 1);
@@ -2686,7 +2688,8 @@ loadArt(ART.sky, t => {
   const dome = new THREE.Mesh(geo, mat); dome.renderOrder = -10; dome.frustumCulled = false; sky.add(dome);
   skyFallback.forEach(sp => { sky.remove(sp); });
   buildStars(t.image);
-});
+}
+{ const im = new Image(); im.onload = () => { const t = new THREE.Texture(im); t.needsUpdate = true; skyKur(t); }; im.onerror = () => loadArt(ART.skyEski, skyKur, true); im.src = ART.sky; }
 // keskin yıldız katmanları: yoğunluk panoramanın parlaklığına göre (samanyolu bandında daha sık)
 const starLayers = [];
 const starDot = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), g = x.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,0.75)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
@@ -2815,14 +2818,17 @@ img3('comet', im => {
 {
   const fogs = [], tex = [];
   const mkFog = () => {
-    if (tex.length < 3) return;
+    if (tex.filter(Boolean).length < 6 || fogs.length) return;
     BELTS.forEach(b => { for (let i = 0; i < 2; i++){
-      const k = (Math.random() * 3) | 0, mat = new THREE.SpriteMaterial({ map: tex[k].t, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: 0, rotation: rand(-0.4, 0.4) });
+      const k = i === 0 ? (b.ty === 'demir' ? 1 : b.ty === 'buz' ? 5 : b.ty === 'kristal' ? 2 : b.rich ? 4 : 0) : (Math.random() < 0.5 ? 0 : 3), mat = new THREE.SpriteMaterial({ map: tex[k].t, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: 0, rotation: rand(-0.4, 0.4) });
       const sp = new THREE.Sprite(mat), w = b.r * rand(1.5, 2.3); sp.scale.set(w, w * tex[k].r, 1);
-      sp.position.copy(b.c).add(V(rand(-1, 1), rand(-0.3, 0.3), rand(-1, 1)).multiplyScalar(b.r * 0.55)); scene.add(sp); fogs.push({ sp, base: b.rich ? 0.85 : 0.65 });
+      sp.position.copy(b.c).add(V(rand(-1, 1), rand(-0.3, 0.3), rand(-1, 1)).multiplyScalar(b.r * 0.55)); scene.add(sp); fogs.push({ sp, base: (b.rich ? 0.85 : 0.65) * (tex[k].f || 1) });
     } });
   };
-  [0, 1, 2].forEach(i => { const key = 'fog' + i; loadArt(A3[key], t => { tex[i] = { t, r: {"ankora_top": 0.9921, "ankora_side": 0.4556, "demirhan_top": 1.0013, "demirhan_side": 0.5422, "kristal_top": 0.9224, "kristal_side": 0.43, "korsanA_top": 0.9513, "korsanA_side": 0.3387, "korsanB_top": 1.03, "korsanB_side": 0.3962, "korsanC_top": 0.5387, "korsanC_side": 0.435, "harabe": 1.0781, "mars": 0.9953, "buzay": 0.9969, "fog0": 1.0, "fog1": 1.0, "fog2": 1.0}[key] }; if (tex.filter(Boolean).length === 3) mkFog(); }); });
+  /* 1.69.19: yeni sis görselleri (AF): 0 mavi-gri, 1 kehribar, 2 gül-mor, 3 zümrüt, 4 kızıl, 5 buz camı. Kuşak cevherine göre renk: demir kehribar, buz buz camı, kristal gül-mor; zengin kuşak kızıl; diğerleri mavi-gri/zümrüt. Yüklenemeyen yeni görselin yerine eski a3_fog kullanılır. */
+  const FOGK = [0.75, 1, 0.83, 0.9, 0.9, 0.7];   /* yeni sislerin parlak çekirdeği eskilerden güçlü (en parlak %1: 0,45–0,67 / eski 0,47): parlaklık eski düzeye eşitlenir, gezegen önünde beyaz pus olmaz */
+  for (let i = 0; i < 6; i++){ const al = (t, eski) => { tex[i] = { t, r: 1, f: eski ? 1 : FOGK[i] }; if (tex.filter(Boolean).length === 6) mkFog(); };
+    const im = new Image(); im.onload = () => { const t = new THREE.Texture(im); t.needsUpdate = true; al(t); }; im.onerror = () => loadArt(A3['fog' + (i % 3)], t => al(t, true), true); im.src = 'assets/img/fog_' + i + '.webp'; }
   EXTRA.push(dt => { for (const f of fogs){ const d = f.sp.position.distanceTo(rig.position); f.sp.material.opacity = f.base * clamp((d - 70) / 260, 0, 1); } });
 }
 
