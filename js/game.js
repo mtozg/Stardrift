@@ -2899,38 +2899,48 @@ img3('comet', im => {
   });
 }
 
-/* 1.69.28 PROTOTİP (Mehmet: "hafif duman gibi bir şey"): asteroit kuşaklarının içinde ince toz/duman. Her kuşakta ~110 büyük, yumuşak, çok saydam nokta;
-   kameraya 25–90 m'de yavaşça belirir (yakında ekranı kaplamaz), 700–1400 m'de söner; güneşe bakınca hafif aydınlanır (ileri saçılma). Normal karışım (parlatmaz).
-   Renk kuşak türüne göre: demir kahve, buz mavi-gri, kristal kızıl-gri, diğer gri. Yalnız 'toz' açıkken (Orta/Yüksek). Kuşak sistem değişince yer değiştirdiği için her karede merkezi izler. */
+/* 1.69.28 PROTOTİP (Mehmet düzeltmesi: duman kuşaklarda DEĞİL, gezegen ve kapılarda): yumuşak, çok saydam büyük noktalardan ince toz/duman.
+   Gezegen (Veyra, Orrin, Marzan, Buzay, Lira): yüzeyin hemen üstünde ince kabukta atmosfer tozu; yalnız güneşli tarafta görünür (gece yüzünde söner), gezegene yaklaşınca belirir.
+   Kapılar (Ankora, Demirhan Üssü, Buzul Durağı, Kristal Kapısı): istasyon çevresinde hafif duman, güneşe bakınca biraz aydınlanır.
+   Hepsi: kameraya çok yakınken söner (ekranı kaplamaz), uzaklaştıkça söner; normal karışım (parlatmaz). Yalnız 'toz' açıkken (Orta/Yüksek). Test: window.__dumanKapali = true ile kapanır. */
 {
   const dc = document.createElement('canvas'); dc.width = dc.height = 64; const dx = dc.getContext('2d'), gr = dx.createRadialGradient(32, 32, 0, 32, 32, 32);
   gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.3, 'rgba(255,255,255,0.7)'); gr.addColorStop(0.65, 'rgba(255,255,255,0.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); dx.fillStyle = gr; dx.fillRect(0, 0, 64, 64);
-  const dtex = new THREE.CanvasTexture(dc), DCOL = { demir: [0.55, 0.42, 0.32], buz: [0.5, 0.58, 0.66], kristal: [0.6, 0.42, 0.45] }, clouds = [];
-  BELTS.forEach(b => {
-    const N = b.rich ? 130 : 110, pos = new Float32Array(N * 3), sz = new Float32Array(N), al = new Float32Array(N);
+  const dtex = new THREE.CanvasTexture(dc), clouds = [];
+  /* o: { pos: () => Vector3, R: yayılma, N, sz: [min,max] (m), col, op, yakın: [başla, tam], uzak: [başla, bitiş], kabuk: [iç, dış] (gezegen) ya da null, gece: güneşsiz tarafta sönsün mü } */
+  const mk = (ad, o) => {
+    const N = o.N, pos = new Float32Array(N * 3), sz = new Float32Array(N), al = new Float32Array(N);
     for (let i = 0; i < N; i++){
-      const u = Math.pow(Math.random(), 0.7), th = rand(0, TAU), ph = rand(-1, 1);
-      pos[i * 3] = Math.cos(th) * Math.sqrt(1 - ph * ph) * b.r * 1.15 * u; pos[i * 3 + 1] = ph * b.r * 0.35 * u; pos[i * 3 + 2] = Math.sin(th) * Math.sqrt(1 - ph * ph) * b.r * 1.15 * u;
-      sz[i] = rand(35, 90); al[i] = rand(0.5, 1);
+      const v = V(rand(-1, 1), rand(-1, 1), rand(-1, 1)); if (v.lengthSq() < 1e-4) v.set(0, 1, 0); v.normalize();
+      const rr = o.kabuk ? o.R * (o.kabuk[0] + (o.kabuk[1] - o.kabuk[0]) * Math.pow(Math.random(), 2)) : o.R * Math.pow(Math.random(), 0.6);
+      if (!o.kabuk) v.y *= 0.55;
+      pos[i * 3] = v.x * rr; pos[i * 3 + 1] = v.y * rr; pos[i * 3 + 2] = v.z * rr; sz[i] = rand(o.sz[0], o.sz[1]); al[i] = rand(0.5, 1);
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('sz', new THREE.BufferAttribute(sz, 1)); g.setAttribute('al', new THREE.BufferAttribute(al, 1));
-    const c = DCOL[b.ty] || [0.5, 0.5, 0.52];
     const m = new THREE.ShaderMaterial({
-      uniforms: { map: { value: dtex }, col: { value: new THREE.Color(c[0], c[1], c[2]) }, op: { value: b.rich ? 0.34 : 0.28 }, px: { value: 400 }, sun: { value: sunDir.clone() } },
-      vertexShader: 'attribute float sz; attribute float al; uniform float px; uniform vec3 sun; varying float vA; varying float vL;' +
+      uniforms: { map: { value: dtex }, col: { value: new THREE.Color(o.col[0], o.col[1], o.col[2]) }, op: { value: o.op }, px: { value: 400 }, sun: { value: sunDir.clone() },
+        yk: { value: new THREE.Vector2(o.yakin[0], o.yakin[1]) }, uz: { value: new THREE.Vector2(o.uzak[0], o.uzak[1]) }, gece: { value: o.gece ? 1 : 0 } },
+      vertexShader: 'attribute float sz; attribute float al; uniform float px; uniform vec3 sun; uniform vec2 yk; uniform vec2 uz; uniform float gece; varying float vA; varying float vL;' +
         'void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vec4 mv = viewMatrix * w; float d = -mv.z;' +
-        ' vA = al * smoothstep(25.0, 90.0, d) * (1.0 - smoothstep(700.0, 1400.0, d)); vL = 0.65 + 0.7 * pow(max(dot(normalize(w.xyz - cameraPosition), sun), 0.0), 4.0);' +
+        ' float day = mix(1.0, smoothstep(-0.15, 0.45, dot(normalize(position), sun)), gece);' +
+        ' vA = al * day * smoothstep(yk.x, yk.y, d) * (1.0 - smoothstep(uz.x, uz.y, d)); vL = 0.7 + 0.6 * pow(max(dot(normalize(w.xyz - cameraPosition), sun), 0.0), 4.0);' +
         ' gl_PointSize = min(sz * px / max(d, 1.0), 260.0); gl_Position = projectionMatrix * mv; }',
       fragmentShader: 'uniform sampler2D map; uniform vec3 col; uniform float op; varying float vA; varying float vL;' +
         'void main(){ float a = texture2D(map, gl_PointCoord).a * vA * op; if (a < 0.002) discard; gl_FragColor = vec4(col * vL, a); }',
       transparent: true, depthWrite: false, fog: false
     });
-    const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.renderOrder = 2; pts.position.copy(b.c); scene.add(pts); clouds.push({ pts, b });
+    const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.renderOrder = 2; scene.add(pts); clouds.push({ ad, pts, o });
+  };
+  /* gezegenler: kabuk 1,01–1,12 R; nokta boyu R'ye oranlı; uzak sönüş R*9 → R*14 */
+  [[PLANET, [0.62, 0.74, 0.9]], [GIANT, [0.85, 0.74, 0.6]], [PLANET2, [0.8, 0.52, 0.36]], [PLANET3, [0.72, 0.82, 0.92]], [MOON, [0.62, 0.62, 0.62]]].forEach(([P, c]) => {
+    mk(P.ad, { pos: () => P.pos, R: P.r, N: P.r > 1500 ? 2400 : 1700, sz: [P.r * 0.035, P.r * 0.08], col: c, op: 0.32, yakin: [P.r * 0.05, P.r * 0.2], uzak: [P.r * 9, P.r * 14], kabuk: [1.005, 1.09], gece: true });
   });
+  /* kapılar (istasyonlar) */
+  STATIONS.forEach(st => mk(st.ad, { pos: () => st.pos, R: st.r * 2.6, N: 240, sz: [40, 95], col: [0.58, 0.6, 0.64], op: 0.15, yakin: [25, 90], uzak: [1500, 2600], kabuk: null, gece: false }));
   window.__duman = clouds;
   EXTRA.push(() => {
     const on = GR.toz && !window.__dumanKapali, px = glc.height / (2 * Math.tan(camera.fov * Math.PI / 360));
-    for (const k of clouds){ const vis = on && k.b.c.distanceTo(rig.position) < k.b.r * 1.2 + 1400; k.pts.visible = vis; if (vis){ k.pts.position.copy(k.b.c); k.pts.material.uniforms.px.value = px; } }
+    for (const k of clouds){ const c = k.o.pos(); if (!c){ k.pts.visible = false; continue; } const vis = on && c.distanceTo(rig.position) < k.o.uzak[1] + k.o.R * 1.2; k.pts.visible = vis; if (vis){ k.pts.position.copy(c); k.pts.material.uniforms.px.value = px; } }
   });
 }
 
