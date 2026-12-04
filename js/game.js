@@ -2899,6 +2899,41 @@ img3('comet', im => {
   });
 }
 
+/* 1.69.28 PROTOTİP (Mehmet: "hafif duman gibi bir şey"): asteroit kuşaklarının içinde ince toz/duman. Her kuşakta ~110 büyük, yumuşak, çok saydam nokta;
+   kameraya 25–90 m'de yavaşça belirir (yakında ekranı kaplamaz), 700–1400 m'de söner; güneşe bakınca hafif aydınlanır (ileri saçılma). Normal karışım (parlatmaz).
+   Renk kuşak türüne göre: demir kahve, buz mavi-gri, kristal kızıl-gri, diğer gri. Yalnız 'toz' açıkken (Orta/Yüksek). Kuşak sistem değişince yer değiştirdiği için her karede merkezi izler. */
+{
+  const dc = document.createElement('canvas'); dc.width = dc.height = 64; const dx = dc.getContext('2d'), gr = dx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.3, 'rgba(255,255,255,0.7)'); gr.addColorStop(0.65, 'rgba(255,255,255,0.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); dx.fillStyle = gr; dx.fillRect(0, 0, 64, 64);
+  const dtex = new THREE.CanvasTexture(dc), DCOL = { demir: [0.55, 0.42, 0.32], buz: [0.5, 0.58, 0.66], kristal: [0.6, 0.42, 0.45] }, clouds = [];
+  BELTS.forEach(b => {
+    const N = b.rich ? 130 : 110, pos = new Float32Array(N * 3), sz = new Float32Array(N), al = new Float32Array(N);
+    for (let i = 0; i < N; i++){
+      const u = Math.pow(Math.random(), 0.7), th = rand(0, TAU), ph = rand(-1, 1);
+      pos[i * 3] = Math.cos(th) * Math.sqrt(1 - ph * ph) * b.r * 1.15 * u; pos[i * 3 + 1] = ph * b.r * 0.35 * u; pos[i * 3 + 2] = Math.sin(th) * Math.sqrt(1 - ph * ph) * b.r * 1.15 * u;
+      sz[i] = rand(35, 90); al[i] = rand(0.5, 1);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('sz', new THREE.BufferAttribute(sz, 1)); g.setAttribute('al', new THREE.BufferAttribute(al, 1));
+    const c = DCOL[b.ty] || [0.5, 0.5, 0.52];
+    const m = new THREE.ShaderMaterial({
+      uniforms: { map: { value: dtex }, col: { value: new THREE.Color(c[0], c[1], c[2]) }, op: { value: b.rich ? 0.34 : 0.28 }, px: { value: 400 }, sun: { value: sunDir.clone() } },
+      vertexShader: 'attribute float sz; attribute float al; uniform float px; uniform vec3 sun; varying float vA; varying float vL;' +
+        'void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vec4 mv = viewMatrix * w; float d = -mv.z;' +
+        ' vA = al * smoothstep(25.0, 90.0, d) * (1.0 - smoothstep(700.0, 1400.0, d)); vL = 0.65 + 0.7 * pow(max(dot(normalize(w.xyz - cameraPosition), sun), 0.0), 4.0);' +
+        ' gl_PointSize = min(sz * px / max(d, 1.0), 260.0); gl_Position = projectionMatrix * mv; }',
+      fragmentShader: 'uniform sampler2D map; uniform vec3 col; uniform float op; varying float vA; varying float vL;' +
+        'void main(){ float a = texture2D(map, gl_PointCoord).a * vA * op; if (a < 0.002) discard; gl_FragColor = vec4(col * vL, a); }',
+      transparent: true, depthWrite: false, fog: false
+    });
+    const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.renderOrder = 2; pts.position.copy(b.c); scene.add(pts); clouds.push({ pts, b });
+  });
+  window.__duman = clouds;
+  EXTRA.push(() => {
+    const on = GR.toz && !window.__dumanKapali, px = glc.height / (2 * Math.tan(camera.fov * Math.PI / 360));
+    for (const k of clouds){ const vis = on && k.b.c.distanceTo(rig.position) < k.b.r * 1.2 + 1400; k.pts.visible = vis; if (vis){ k.pts.position.copy(k.b.c); k.pts.material.uniforms.px.value = px; } }
+  });
+}
+
 // yakın yıldız alanı: gemi hareket edince yıldızlar gerçekten yanından kayar
 {
   const N = 1700, S = 2800, base = new Float32Array(N * 3), pos = new Float32Array(N * 3), col = new Float32Array(N * 3), cc = new THREE.Color();
