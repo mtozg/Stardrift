@@ -1584,7 +1584,8 @@ function update(dt){
   // lazer görünümü: titreme, kayan doku
   beamMat.opacity = firing ? 0.45 + 0.25 * Math.random() : 0.55; coreMat.opacity = firing ? 0.8 + 0.2 * Math.random() : 0.9;
   if (beamMat.map) beamMat.map.offset.x -= dt * 0.9;
-  for (const L of starLayers) L.m.size = L.base / SK;
+  { const dp = renderer.getPixelRatio(), need = 2.4 / Math.max(0.5, dp);   /* 1.69.13: 2,4 cihaz pikselinden küçük yıldız noktası hareket ederken titrer (piksel sınırında yanıp söner); küçük yıldızlar en az 2,4 px çizilir, parlaklığı alan oranında sönükleştirilir (toplam ışık aynı) */
+    for (const L of starLayers){ const sz = L.base / SK; if (sz < need){ L.m.size = need; L.m.opacity = (sz / need) * (sz / need) * 1.15; } else { L.m.size = sz; L.m.opacity = 1; } } }
   muzzle.forEach(m => { m.visible = firing && !docked; if (m.visible){ m.scale.setScalar(rand(4.5, 7.5)); m.material.rotation = rand(0, TAU); } });
   updateBolts(dt);
   for (let i = fx.length - 1; i >= 0; i--){
