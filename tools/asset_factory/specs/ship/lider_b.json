@@ -14,7 +14,10 @@
   "steel_dark",
   "hay_dark",
   "emit_pal_dus",
-  "emit_redhot"
+  "emit_redhot",
+  "yuk_soot",
+  "pir_rust",
+  "pir_titan"
  ],
  "texture_mode": "unique",
  "texture_size": 1024,
@@ -59,15 +62,15 @@
    "rivet_h": 0.01,
    "rivet_p": 0.25,
    "k_edge": 5.0,
-   "k_cav": 5.0,
-   "cav_dark": 0.2,
-   "edge_light": 0.7,
-   "edge_metal": 0.0,
+   "k_cav": 6.0,
+   "cav_dark": 0.4,
+   "edge_light": 1.1,
+   "edge_metal": 0.6,
    "cage": 0.15,
    "ray": 0.4
   },
-  "ao_lift": 0.75,
-  "metal_max": 0.04,
-  "rough_min": 0.72
+  "ao_lift": 0.85,
+  "metal_max": 0.3,
+  "rough_min": 0.55
  }
 }

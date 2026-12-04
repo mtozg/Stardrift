@@ -8,7 +8,7 @@ from core import geo
 from families.ship.yuk_ext import orient_outward
 from families.ship.yuk_fused import box_bm, cyl_bm, boolean, union_all, diff_all
 
-MATS = ['pal_dus_a', 'pal_dus_b', 'pal_dus_acc', 'gunmetal', 'steel_dark', 'hay_dark', 'emit_pal_dus', 'emit_redhot']
+MATS = ['pal_dus_a', 'pal_dus_b', 'pal_dus_acc', 'gunmetal', 'steel_dark', 'hay_dark', 'emit_pal_dus', 'emit_redhot', 'yuk_soot', 'pir_rust', 'pir_titan']
 SLOT = {m: i for i, m in enumerate(MATS)}
 M = {'hull': 'pal_dus_a', 'plate': 'pal_dus_b', 'crim': 'pal_dus_acc', 'gun': 'gunmetal', 'steel': 'steel_dark', 'hang': 'hay_dark', 'win': 'emit_pal_dus', 'hot': 'emit_redhot'}
 S = 120.0 / 28.4          # konsept birimi → metre
@@ -85,6 +85,11 @@ def build(spec, mats):
     # hi-poly
     hi = core.copy(); hi.data = core.data.copy(); geo.collection('Asset').objects.link(hi); hi.name = 'hi_core'; hi['sd_role'] = 'hi'
     grv = []
+    for sx in (-1, 1):
+        for so in (-1, 1):
+            for z in range(-9, 4, 2):
+                grv.append(_obj('gs', box_bm((sx * 5.2 + so * 1.9, 0.0, z + 0.4), (0.3, 2.4, GW)), 'hang', mats))
+            grv.append(_obj('gh', box_bm((sx * 5.2 + so * 1.9, 0.38, -1.0), (0.3, GW, 20.0)), 'hang', mats))
     for z in (-6.5, -4.0, -1.8):
         grv.append(_obj('gb', box_bm((0.0, 1.1 - D + 0.2, z), (6.0, 0.4, GW)), 'hang', mats))
     diff_all(hi, grv)
@@ -106,10 +111,21 @@ def build(spec, mats):
         gx, gy, gz = cb.x / S, cb.z / S, -cb.y / S
         if MATS[f.material_index] != 'pal_dus_a':
             continue
-        if gy < -0.9 or (abs(gx) > 7.2 and abs(gy) < 1.2):
+        hh = (int((gx + 20) / 0.45) * 73856093 ^ int((gz + 20) / 0.55) * 19349663 ^ int((gy + 5) / 0.4) * 83492791) % 23
+        if gz < -10.8 and abs(gy) < 2.2:
+            f.material_index = SLOT['yuk_soot']                                # motor çevresi is/kurum
+        elif gy < -0.55:
+            f.material_index = SLOT['yuk_soot'] if int((gz + 20) / 1.3) % 3 == 0 else SLOT['pal_dus_b']      # alt yüz: yağ/kir birikimi şeritleri
+        elif abs(gx) > 7.2 and abs(gy) < 1.2:
             f.material_index = SLOT['pal_dus_b']
         elif gz > 9.0 and abs(gx) < 5.0:
             f.material_index = SLOT['pal_dus_b']
+        elif hh == 0:
+            f.material_index = SLOT['pir_titan']                              # boya kırığı (çıplak çelik)
+        elif hh in (1, 2):
+            f.material_index = SLOT['pal_dus_b']
+        elif hh == 3 and gy < 0.4:
+            f.material_index = SLOT['pir_rust']                               # oksidasyon lekesi (alt-orta gövde)
     bm.to_mesh(core.data); bm.free()
     bm = bmesh.new(); bm.from_mesh(core.data)
     bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(P.get('dissolve_deg', 3.0)), verts=bm.verts, edges=bm.edges, use_dissolve_boundaries=False)
@@ -140,18 +156,19 @@ def build(spec, mats):
             small('ring', cyl_bm((sx * 1.7, 0.0, 4.0 + k * 1.9), (sx * 1.78, 0.0, 4.25 + k * 1.9), 0.5, None, 16), 'gun')
         small('claw', rot_y(box_bm((sx * 1.6, 0.0, 13.6), (0.5, 0.9, 1.8)), sx * 0.3, (sx * 1.6, 0.0, 13.6)), 'crim')
         small('claw2', rot_y(box_bm((sx * 1.1, 0.0, 14.8), (0.4, 0.8, 1.5)), -sx * 0.45, (sx * 1.1, 0.0, 14.8)), 'crim')
-        small('radp', box_bm((sx * 7.58, 0.0, -2.0), (0.04, 3.2, 5.2)), 'crim')
+        small('radp', box_bm((sx * 7.58, 0.0, -2.0), (0.04, 3.2, 5.2)), 'steel')
+        small('radstripe', box_bm((sx * 7.6, 1.4, -2.0), (0.05, 0.22, 5.2)), 'crim')
+        small('radstripe2', box_bm((sx * 7.6, -1.4, -2.0), (0.05, 0.22, 5.2)), 'crim')
         small('baymark', box_bm((sx * 7.2, 1.2, 4.0), (0.12, 0.25, 6.0)), 'crim')
     # ---------------- r006: ölçek ipuçları + işlevsel mühendislik (insan ölçeği: 1 birim ≈ 4,2 m)
     for sx in (-1, 1):
-        for so in (-1, 1):                                                # gövde yan pencere sıraları (dış yüz dolu, iç yüz tek sıra)
-            rows = (0.55, 0.12) if so == sx else (0.35,)
-            for yy in rows:
-                for k in range(18):
-                    z = -8.4 + k * 0.5
-                    if k % 6 == 5:
-                        continue                                          # bölme boşlukları (kaburga)
-                    small('win', box_bm((sx * 5.2 + so * 1.80, yy, z), (0.05, 0.09, 0.16)), 'win')
+        zs = [-8.4 + k * 1.1 for k in range(3)] + [2.6 + k * 1.15 for k in range(7)]     # radyatörün önü/arkası (radyatör dış yüzü kapatıyor)
+        for z in zs:
+            wd = 1.9 if z < 2 else (1.9 + (1.4 - 1.9) * (z - 2) / 6.0 if z < 8 else 1.4 + (0.3 - 1.4) * (z - 8) / 4.5)
+            for yy in ((0.55, 0.05) if z < 8 else (0.3,)):
+                xo = sx * (5.2 + wd * 0.955)
+                small('wfr', box_bm((xo, yy, z), (0.07, 0.34, 0.66)), 'hang')
+                small('win', box_bm((xo + sx * 0.03, yy, z), (0.06, 0.22, 0.50)), 'win')
         for z in (-7.0, -1.0, 4.5):                                       # bakım kapakları (çerçeve + tutamak) gövde yanında
             small('hatchf', box_bm((sx * 5.2 + sx * 1.84, -0.35, z), (0.06, 0.55, 0.45)), 'steel')
             small('hatchh', box_bm((sx * 5.2 + sx * 1.89, -0.35, z + 0.12), (0.04, 0.04, 0.16)), 'gun')
