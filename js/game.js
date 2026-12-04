@@ -5375,7 +5375,7 @@ const A7 = {"b_darbe": "assets/img/a7_b_darbe.webp", "b_darbe_ar": 0.125, "b_cif
 }
 
 // ---- Paket 5: HUD ikonları, ilerleme çubuğu, uyarı afişi, harita simgeleri, açılış ekranı
-const A8 = {"i_coin": "assets/img/a8_i_coin.webp", "i_crate": "assets/img/a8_i_crate.webp", "i_hull": "assets/img/a8_i_hull.webp", "i_rk": "assets/img/a8_i_rk.webp", "i_rkg": "assets/img/a8_i_rkg.webp", "i_st": "assets/img/a8_i_st.webp", "i_pl": "assets/img/a8_i_pl.webp", "i_gate": "assets/img/a8_i_gate.webp", "i_ruin": "assets/img/a8_i_ruin.webp", "i_me": "assets/img/a8_i_me.webp", "i_foe": "assets/img/a8_i_foe.webp", "i_logo": "assets/img/a8_i_logo.webp", "x_btn": "assets/img/a8_x_btn.webp", "bk_btn": "assets/img/a8_bk_btn.webp", "hz_r": "assets/img/a8_hz_r.webp", "hz_r_s": [1021, 128], "hz_o": "assets/img/a8_hz_o.webp", "hz_o_s": [1052, 128], "bar_fr": "assets/img/a8_bar_fr.webp", "bar_fr_s": [345, 64], "bar_fl": "assets/img/a8_bar_fl.webp", "bar_fl_s": [257, 64], "title": "assets/img/a8_title.webp"};
+const A8 = {"i_coin": "assets/img/a8_i_coin.webp", "i_crate": "assets/img/a8_i_crate.webp", "i_hull": "assets/img/a8_i_hull.webp", "i_rk": "assets/img/a8_i_rk.webp", "i_rkg": "assets/img/a8_i_rkg.webp", "i_st": "assets/img/a8_i_st.webp", "i_pl": "assets/img/a8_i_pl.webp", "i_gate": "assets/img/a8_i_gate.webp", "i_ruin": "assets/img/a8_i_ruin.webp", "i_me": "assets/img/a8_i_me.webp", "i_foe": "assets/img/a8_i_foe.webp", "x_btn": "assets/img/a8_x_btn.webp", "bk_btn": "assets/img/a8_bk_btn.webp", "hz_r": "assets/img/a8_hz_r.webp", "hz_r_s": [1021, 128], "hz_o": "assets/img/a8_hz_o.webp", "hz_o_s": [1052, 128], "bar_fr": "assets/img/a8_bar_fr.webp", "bar_fr_s": [345, 64], "bar_fl": "assets/img/a8_bar_fl.webp", "bar_fl_s": [257, 64], "title": "assets/img/a8_title.webp"};
 {
   const du = k => A8[k], U = k => 'url(' + du(k) + ')';
   const MI = window.__MI = {}; for (const k of ['i_st', 'i_gate', 'i_ruin', 'i_me']){ const im = new Image(); im.src = du(k); MI[k] = im; }
@@ -5412,7 +5412,7 @@ const A8 = {"i_coin": "assets/img/a8_i_coin.webp", "i_crate": "assets/img/a8_i_c
   // açılış ekranı
   if (location.hash !== '#nt'){
     const t = document.createElement('div'); t.id = 'title';
-    t.innerHTML = '<img alt="" src="' + du('i_logo') + '"><h1 class="wl"><img class="wlogo" alt="SOLARIFT" src="assets/img/logo_solarift.webp"></h1><p>YILDIZLAR ARASINDA YALNIZ BİR PİLOT</p><button class="act" id="titleGo" style="padding:10px 38px !important;font:700 19px var(--font) !important;letter-spacing:.3em;color:#2b1300 !important;border-image-source:url(' + A7.k_or + ') !important">BAŞLA</button>';
+    t.innerHTML = '<h1 class="wl"><img class="wlogo" alt="SOLARIFT" src="assets/img/logo_solarift.webp"></h1><p>YILDIZLAR ARASINDA YALNIZ BİR PİLOT</p><button class="act" id="titleGo" style="padding:10px 38px !important;font:700 19px var(--font) !important;letter-spacing:.3em;color:#2b1300 !important;border-image-source:url(' + A7.k_or + ') !important">BAŞLA</button>';
     document.body.appendChild(t); try { resize(); } catch (e) {}   /* başlık açılıştaki ilk resize'dan sonra eklenir: 'yan çevir' uyarısı dik ekranda hemen gelmesin */
     $('titleGo').addEventListener('click', () => { t.classList.add('off'); try { resize(); } catch (e) {} try { blip(520, 0.12); setTimeout(() => blip(780, 0.12), 110); } catch (e) {} setTimeout(() => t.remove(), 700); });
   }
@@ -5513,7 +5513,7 @@ const A8 = {"i_coin": "assets/img/a8_i_coin.webp", "i_crate": "assets/img/a8_i_c
   };
 }
 
-{ const im = new Image(); im.src = A8.i_logo; window.__logoImg = im; }
+
 // ---- v77→v78: açılır menü, roket başlıkları, kilit kısıtı, istasyon dekorları
 // istasyonlara kilit atılmaz (kenetlenmek için yaklaşıp F); kayalar ve gemiler kilitlenebilir
 { const _sl = setLock; setLock = function(a){ if (a && a.kind === 'station'){ toast('İstasyona kilit atılmaz. Yaklaşıp kenetlen.'); return; } _sl(a); }; }
@@ -8624,7 +8624,7 @@ toast('Kokpitesin. Sarı işaret üssü gösteriyor. Kuşakta kaz, geri dön. Ç
   html body #ctTrack,html body #ctTrack *{text-shadow:none !important}
   html body #ctTrack > div{background:rgba(6,11,20,.62) !important;border:0 !important;border-image:none !important;border-left:2px solid rgba(255,196,119,.7) !important;border-radius:0 3px 3px 0 !important}
   /* açılış ekranı */
-  html body #title h1{background:none !important;-webkit-text-fill-color:#e9f1f7 !important;color:#e9f1f7 !important;font-weight:300 !important;letter-spacing:.5em !important}#title h1.wl{letter-spacing:0 !important;padding:0 !important;margin:8px 0 10px !important;line-height:0;filter:none}#title img.wlogo{width:min(64vw,92vh,560px);height:auto;animation:none;filter:drop-shadow(0 2px 10px rgba(0,0,0,.65))}
+  html body #title h1{background:none !important;-webkit-text-fill-color:#e9f1f7 !important;color:#e9f1f7 !important;font-weight:300 !important;letter-spacing:.5em !important}#title h1.wl{letter-spacing:0 !important;padding:0 !important;margin:8px auto 10px !important;line-height:0;filter:none;width:100%;display:flex;justify-content:center;align-self:stretch;text-align:center}#title img.wlogo{display:block;margin:0 auto;width:min(64vw,92vh,560px);height:auto;animation:none;filter:drop-shadow(0 2px 10px rgba(0,0,0,.65))}
   html body #title p{color:var(--v2d) !important;font-size:11px !important}
   html body #title img{filter:drop-shadow(0 0 14px rgba(160,210,255,.25)) !important}
   html body #titleGo{background:transparent !important;border:1px solid rgba(233,241,247,.75) !important;color:var(--v2t) !important;font:700 15px/1 var(--font) !important;letter-spacing:.4em !important;padding:13px 52px !important;border-radius:999px !important;text-shadow:none !important}
