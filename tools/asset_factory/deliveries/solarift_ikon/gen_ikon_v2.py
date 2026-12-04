@@ -28,19 +28,19 @@ def noise(s,seed):
     return np.array(Image.fromarray(r).resize((N,N),Image.BICUBIC))
 nz=noise(60,1)*.5+noise(22,2)*.3+noise(7,3)*.2
 lights=np.clip((nz-0.6)*7,0,1)*gl*0.9
-planet=planet+gl[...,None]*np.array([120,85,35],np.float32)*(0.12+0.45*nz[...,None])+lights[...,None]*np.array([255,190,90],np.float32)*0.22
+planet=planet+gl[...,None]*np.array([90,65,28],np.float32)*(0.1+0.35*nz[...,None])+lights[...,None]*np.array([255,190,90],np.float32)*0.12
 img=bg*(1-inside[...,None])+planet*inside[...,None]
 # atmosfer çizgisi: mavi-beyaz ince ark + gökyüzüne yumuşak halo
 rim=np.exp(-(((d-R)/(3.2*K))**2))
 halo=np.exp(-np.clip((d-R)/(26*K),0,9))*(d>R)*0.5
 along=np.exp(-((xx-gx)/(330*K))**2)
 img+=rim[...,None]*np.array([150,190,255],np.float32)*(0.55+0.45*along[...,None])
-img+=halo[...,None]*np.array([40,80,170],np.float32)*(0.4+0.6*along[...,None])
+img+=halo[...,None]*np.array([35,70,150],np.float32)*(0.3+0.5*along[...,None])
 # ufuktaki altın parlama
-sun=np.exp(-(np.hypot((xx-gx)*0.5,(yy-gy)*1.6)/(95*K))**1.4)
-img+=sun[...,None]*np.array([255,196,100],np.float32)*1.0
+sun=np.exp(-(np.hypot((xx-gx)*0.45,(yy-gy)*1.8)/(80*K))**1.4)
+img+=sun[...,None]*np.array([255,190,95],np.float32)*0.5
 core=np.exp(-(np.hypot((xx-gx)*0.25,(yy-gy)*1.8)/(40*K))**1.5)
-img+=core[...,None]*np.array([255,240,200],np.float32)*0.8
+img+=core[...,None]*np.array([255,230,170],np.float32)*0.35
 # --- chevron A (logodaki A: dar, keskin, tepe sivri)
 def mask(poly):
     m=Image.new('L',(N,N),0); ImageDraw.Draw(m).polygon(poly,fill=255); return m
@@ -71,7 +71,21 @@ img=img*(1-smm[...,None])+gold*smm[...,None]
 # vinyet
 vg=1-0.35*np.clip((np.hypot(xx-N/2,yy-N/2)/(N*0.72))**2.2,0,1)
 img*=vg[...,None]
-full=Image.fromarray(np.clip(img,0,255).astype(np.uint8))
+base=Image.fromarray(np.clip(img,0,255).astype(np.uint8))
+# squircle (iOS tarzı): opak koyu zemin üstünde, kenarda ince çizgi
+M=0.045; inner=int(N*(1-2*M))
+yy2,xx2=np.mgrid[0:inner,0:inner].astype(np.float32); u=(xx2/(inner-1))*2-1; w=(yy2/(inner-1))*2-1
+sq=1-(np.abs(u)**5+np.abs(w)**5)          # superellipse n=5
+mk=np.clip(sq/0.012,0,1)
+rim_line=np.exp(-((sq-0.02)/0.02)**2)
+tile=np.array(base.resize((inner,inner),Image.LANCZOS),np.float32)
+gradl=np.stack([60+60*(w+1)/2*0+ (1-(w+1)/2)*40, 90+ (1-(w+1)/2)*50-(w+1)/2*10, 150+ (1-(w+1)/2)*50-(w+1)/2*110],-1)*0
+rc=np.array([95,135,210],np.float32)*(1-(w+1)/2)[...,None]+np.array([170,130,60],np.float32)*((w+1)/2)[...,None]
+tile=tile*(1-rim_line[...,None])+rc*rim_line[...,None]
+canvas=np.zeros((N,N,3),np.float32); canvas[:]=(4,7,16)
+o=int(N*M); m3=mk[...,None]
+canvas[o:o+inner,o:o+inner]=canvas[o:o+inner,o:o+inner]*(1-m3)+tile*m3
+full=Image.fromarray(np.clip(canvas,0,255).astype(np.uint8))
 full.save('kaynak_2048.png')
 for s in (512,192,180):
     full.resize((s,s),Image.LANCZOS).save(f'icon_{s}.png')
