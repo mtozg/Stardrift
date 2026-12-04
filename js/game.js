@@ -538,6 +538,12 @@ for (let i = 0; i < ND; i++){ dPos[i * 3] = rand(-R, R); dPos[i * 3 + 1] = rand(
 const dGeo = new THREE.BufferGeometry(); dGeo.setAttribute('position', new THREE.BufferAttribute(dLine, 3));
 const dust = new THREE.LineSegments(dGeo, new THREE.LineBasicMaterial({ color: 0xaec2ff, transparent: true, opacity: 0.55, depthWrite: false }));
 dust.frustumCulled = false; scene.add(dust);
+/* 1.69.17: 'evrende' hissi: geminin çevresinde yavaşça süzülen soluk toz zerreleri (yakın parallax). Yön değiştirince ve yavaş uçarken de derinlik verir; 420 nokta, tek çizim */
+const NM = 420, MR = 160, mPos = new Float32Array(NM * 3), mCol = new Float32Array(NM * 3);
+for (let i = 0; i < NM; i++){ mPos[i * 3] = rand(-MR, MR); mPos[i * 3 + 1] = rand(-MR, MR); mPos[i * 3 + 2] = rand(-MR, MR); const b = rand(0.25, 0.6); mCol[i * 3] = b * 0.85; mCol[i * 3 + 1] = b * 0.92; mCol[i * 3 + 2] = b; }
+const mGeo = new THREE.BufferGeometry(); mGeo.setAttribute('position', new THREE.BufferAttribute(mPos, 3)); mGeo.setAttribute('color', new THREE.BufferAttribute(mCol, 3));
+const motes = new THREE.Points(mGeo, new THREE.PointsMaterial({ size: 0.7, map: dotTex, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+motes.frustumCulled = false; scene.add(motes);
 
 // Lazer huzmeleri (iki top, ekranın alt köşelerinden)
 // ---- Lazer: iki huzme geminin yanlarından çıkar, kameraya dönük ince şerit + beyaz çekirdek ----
@@ -1210,6 +1216,10 @@ $('snd').textContent = 'Ayarlar'; $('snd').setAttribute('aria-label', 'Ayarlar')
 
 // ---------- Girdi ----------
 const keys = {};
+const MOUSE = { x: 0, y: 0, in: false };   /* 1.69.17: fareyle yönlendirme için imleç konumu */
+window.__fareYon = (() => { try { return !matchMedia('(pointer: coarse)').matches && localStorage.getItem('sd_fare') === '1'; } catch (e) { return false; } })();
+window.addEventListener('mousemove', e => { MOUSE.x = e.clientX; MOUSE.y = e.clientY; MOUSE.in = true; });
+document.addEventListener('mouseleave', () => { MOUSE.in = false; }); window.addEventListener('blur', () => { MOUSE.in = false; });
 const stick = { on: false, id: null, ox: 0, oy: 0, dx: 0, dy: 0 };
 const zone = $('zone'), sBase = $('stickBase'), sKnob = $('stickKnob'), STICK_R = 56;
 zone.addEventListener('pointerdown', e => {
@@ -1415,6 +1425,11 @@ function update(dt){
     else {
       yawIn = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
       pitchIn = (keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0);
+      /* 1.69.17: fareyle yönlendirme (Ayarlar > Kontroller, bilgisayar): imleç ekran ortasından uzaklaştıkça gemi o yöne döner; ortada %7'lik ölü bölge; klavye basılıysa klavye önceliklidir */
+      if (window.__fareYon && MOUSE.in && !window.__menuOn && !yawIn && !pitchIn){
+        const mx = (MOUSE.x - innerWidth / 2) / (innerWidth / 2), my = (MOUSE.y - innerHeight * 0.42) / (innerHeight / 2), dz = 0.07, f = v => Math.abs(v) < dz ? 0 : Math.sign(v) * Math.min(1, (Math.abs(v) - dz) / 0.6);
+        yawIn = f(mx) * (window.__sens || 1); pitchIn = -f(my) * (window.__sens || 1);
+      }
     }
     rollIn = (keys.KeyQ ? 1 : 0) - (keys.KeyE ? 1 : 0);
     // kilitli hedef: gemi hedefe döner, menzile kadar yaklaşır, sonra durur
@@ -1613,6 +1628,7 @@ function update(dt){
   }
   pGeo.attributes.position.needsUpdate = true; pGeo.attributes.color.needsUpdate = true;
 
+  { const cp = rig.position; for (let i = 0; i < NM; i++) for (let a = 0; a < 3; a++){ const c = a === 0 ? cp.x : a === 1 ? cp.y : cp.z; let d = mPos[i * 3 + a] - c; if (d > MR || d < -MR){ d = ((d + MR) % (2 * MR) + 2 * MR) % (2 * MR) - MR; mPos[i * 3 + a] = c + d; } } mGeo.attributes.position.needsUpdate = true; motes.visible = !docked; }
   // uzay tozu: hızı gösteren çizgiler
   const cam = rig.position, dir = speed > 1 ? tmp2.copy(vel).normalize() : tmp2.copy(fwd), len = clamp(speed * 0.07, 0.3, 70);
   for (let i = 0; i < ND; i++){
@@ -6308,6 +6324,20 @@ setTimeout(() => {
     G.userData.s = [[halo, 0.3], [core, 0.9], [t1, 0.18], [t2, 0.09]]; G.add(halo, core, t1, t2);
     G.position.z = -L * 0.57; n.g.add(G); n.flameG = G; if (n.eng) n.eng.visible = false;
   };
+  /* 1.69.17: 3B NPC modelleri için motor alevi: her ANCH_ENG çapasında çekirdek + hale + iki iz parçası; boyut gemiye göre, uzaktan okunur (hale en az ~2,5 birim) */
+  window.__npcGlbFlames = function(n, anchors){
+    const def = NPC_DEF[n.type]; if (!def || !n.g) return; const L = def.L, k = 1 / Math.sqrt(Math.max(1, anchors.length));
+    if (n.flameG) n.g.remove(n.flameG);
+    const G = new THREE.Group(); G.userData.neo = true; G.userData.glb = true; G.userData.ph = Math.random() * 6; G.userData.s = [];
+    for (const a of anchors){
+      const halo = mkS(gw, 0.32), core = mkS(gt, 0.95), t1 = mkS(gw, 0.2), t2 = mkS(gt, 0.1);
+      halo.scale.setScalar(Math.max(2.5, L * 0.3 * k)); core.scale.setScalar(Math.max(1, L * 0.12 * k)); t1.scale.setScalar(Math.max(1.6, L * 0.2 * k)); t2.scale.setScalar(Math.max(1.2, L * 0.14 * k));
+      for (const s of [halo, core, t1, t2]) s.position.copy(a);
+      t1.position.z -= L * 0.18 * k; t2.position.z -= L * 0.36 * k;
+      G.add(halo, core, t1, t2); G.userData.s.push([halo, 0.32], [core, 0.95], [t1, 0.2], [t2, 0.1]);
+    }
+    n.g.add(G); n.flameG = G; if (n.eng) n.eng.visible = false;
+  };
   let tt = 0;
   EXTRA.push(dt => {
     tt += dt;
@@ -7101,6 +7131,7 @@ window.__xpal = {
       + line('Ana müzik', 'Başlangıç ekranı ve ana tema', '<button class="act" data-ana="1">' + (ANA[save.anaTema] || ANA.sakin) + '</button>')
       + line('Uzayda çalan müzik', 'Evrene göre ya da hep ana müzik', '<button class="act" data-uz="1">' + (save.uzayAna ? 'Hep ana müzik' : 'Evrene göre') + '</button>')
       + '<div id="ctlSet"></div>'
+      + (window.matchMedia && matchMedia('(pointer: coarse)').matches ? '' : '<div class="sect">Kontroller</div>' + line('Fareyle yönlendir', 'Gemi imlecin olduğu yöne döner; imleç ortadayken düz gider. Klavye her zaman çalışır', '<button class="act" data-set="fare">' + (window.__fareYon ? 'Açık' : 'Kapalı') + '</button>'))
       + '<div class="sect">Grafik</div>'
       + line('Parlama efekti', 'Motor, lazer, patlama ve kapılar ışık saçar (yalnızca Yüksek kalitede)', '<button class="act" data-set="bloom">' + (window.__bloomPref ? 'Açık' : 'Kapalı') + '</button>')
       + line('Görüntü kalitesi', 'Yüksek en keskini; oyun kasarsa Dengeli ya da Performans seç', '<button class="act" data-set="q">' + ['Performans', 'Dengeli', 'Yüksek'][window.__qLevel] + '</button>')
@@ -7156,6 +7187,7 @@ window.__xpal = {
     const b = e.target.closest('button[data-set]'); if (!b) return; const a = b.dataset.set;
     if (a === 'close') close();
     else if (a === 'mute'){ soundOn = !soundOn; save.mute = !soundOn; persist(); b.textContent = soundOn ? 'Açık' : 'Kapalı'; $('snd').classList.toggle('off', !soundOn); }
+    else if (a === 'fare'){ window.__fareYon = !window.__fareYon; try { localStorage.setItem('sd_fare', window.__fareYon ? '1' : '0'); } catch (e) {} b.textContent = window.__fareYon ? 'Açık' : 'Kapalı'; }
     else if (a === 'bloom'){ window.__bloomPref = !window.__bloomPref; try { localStorage.setItem('sd_bloom', window.__bloomPref ? '1' : '0'); } catch (e) {} b.textContent = window.__bloomPref ? 'Açık' : 'Kapalı'; }
     else if (a === 'ck'){ window.__ckSet((window.__ckLevel + 1) % 3); b.textContent = ['Klasik', 'Dengeli', 'Geniş cam'][window.__ckLevel]; }
     else if (a === 'q'){ window.__qSet((window.__qLevel + 2) % 3, true); b.textContent = ['Performans', 'Dengeli', 'Yüksek'][window.__qLevel]; }
@@ -9357,6 +9389,8 @@ toast('Kokpitesin. Sarı işaret üssü gösteriyor. Kuşakta kaz, geri dön. Ç
   ], TNEED = { 1: 0, 2: 3, 3: 7 };
   if (!save.sk || typeof save.sk !== 'object'){ save.sk = {}; save.sp = levelOf(save.xp || 0) - 1; persist(); }
   if (typeof save.sp !== 'number') save.sp = 0;
+  /* 1.69.17: test kaydında XP açılışta doğrudan 18620'ye (seviye 26) çekildiği için seviye atlama anı hiç yaşanmıyor ve puan verilmiyordu (gerçek oyuncuda XP adım adım arttığından sorun yok). Yalnız test kaydında: harcanan + eldeki puan, seviye - 1'den azsa eksik tamamlanır */
+  if (TESTM){ const L0 = levelOf(save.xp || 0), spent = Object.values(save.sk).reduce((a, b) => a + (b || 0), 0); if (save.sp + spent < L0 - 1){ save.sp = L0 - 1 - spent; persist(); } }
   // ağaçta artık olmayan yetenekler (zırh vb.): puan iade
   for (const k of Object.keys(save.sk)) if (!SKL.some(q => q.id === k)){ save.sp += save.sk[k]; delete save.sk[k]; }
   // gemi geliştirmeleri kaldırıldı: harcanan kredi ve parçalar iade edilir

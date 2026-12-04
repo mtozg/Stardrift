@@ -81,8 +81,8 @@
       r.scale.setScalar(L * p.s); n.g.children.forEach(function(c){ if (!c.isSprite && !c.userData.glb && c !== n.flameG) fb.push(c); });   /* motor alevi modelle birlikte görünür kalır */
       r.userData.glb = true; n.g.add(r);
       var a = p.anch.eng[0]; if (a && n.eng) n.eng.position.set(a.x * L, a.y * L, a.z * L);
-      /* 1.69.7: kabuğun motor alevi modelin motor çapalarına taşınır; fazla çapa varsa alev kopyalanır (Kurt: 3 motor) */
-      if (n.flameG && p.anch.eng.length){ var f0 = n.flameG; p.anch.eng.forEach(function(e, i){ var f = f0; if (i > 0){ f = new T.Group(); f0.children.forEach(function(m){ var q = new T.Mesh(m.geometry, m.material); q.scale.copy(m.scale); q.rotation.copy(m.rotation); q.position.copy(m.position); q.frustumCulled = false; f.add(q); }); }   /* clone() userData'yı JSON ile kopyalar, alevde döngü vardı */ f.position.set(e.x * L, e.y * L, e.z * L); if (i > 0){ f.userData.glb = true; n.g.add(f); } }); }
+      /* 1.69.17: NPC motor alevi modelin motor çapalarına (ANCH_ENG) kurulur; eski kabuğun alevi kabukla birlikte gizlendiği için 3B NPC'lerde iz yoktu */
+      if (p.anch.eng.length && window.__npcGlbFlames) window.__npcGlbFlames(n, p.anch.eng.map(function(e){ return e.clone().multiplyScalar(L); }));
       a = p.anch.nav[0]; if (a && n.nav) n.nav.position.set(a.x * L, a.y * L, a.z * L);
       n._glb = { r: r, lod0: null, lod1: null, fb: fb, mode: -1, L: L, p: p };
       // klonda LOD gruplarını bul (ad ile)
