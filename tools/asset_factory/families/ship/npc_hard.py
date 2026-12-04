@@ -337,7 +337,7 @@ def build_kurt(spec, mats):
                 h = (int((gx + 4.0) / 0.55) * 73856093 ^ int((gz + 6.0) / 0.5) * 19349663 ^ int((gy + 2.0) / 0.4) * 83492791) % 16
                 if h in (0, 1, 2):
                     f.material_index = SLOT['pir_gray'] if cur == 'pir_gray2' else SLOT['pir_gray2']
-                elif h in (3, 5, 6):
+                elif h in (3, 5, 6) or (P.get('acc_more') and h in (7, 8, 9)):          # acc_more: vurgu payı %10 → %15-20
                     f.material_index = SLOT['pir_orange']
                 elif h == 4:
                     f.material_index = SLOT['pir_titan']
@@ -412,7 +412,12 @@ def build_kurt(spec, mats):
     for sx in (-1, 1):
         small('lstrip', box_bm((sx * (hw(0.8)[0] - 0.01), 0.35, 0.3), (0.035, 0.03, 3.4)), 'emit_blue')
         small('lstrip2', box_bm((sx * 2.6, -0.1, -1.0), (0.035, 0.03, 3.0)), 'emit_blue')
-    repaint(out_body + out_hi, mats, pal_map(spec) or {'pir_gray': 'pir_dgray', 'pir_orange': 'pir_yellow'})
+    pm = pal_map(spec) or {'pir_gray': 'pir_dgray', 'pir_orange': 'pir_yellow'}
+    if P.get('acc_more'):       # Kurt aydınlatma: gövde tonu hafif açık + aşınmış çelik kenar parlaması (gölge tarafı siyaha düşmesin); vurgu #C8323F aynı
+        for k_, v_ in list(pm.items()):
+            if v_ == 'pal_dus_a': pm[k_] = 'pal_dus_ka'
+            elif v_ == 'pal_dus_b': pm[k_] = 'pal_dus_kb'
+    repaint(out_body + out_hi, mats, pm)
     socks = []
     for i, (x, y, r) in enumerate(ENG, 1):
         socks.append({'name': 'ANCH_ENG_%d' % i, 'loc': tuple(geo.g2b(Vector((x, y, -4.43)))), 'dir': (0.0, 1.0, 0.0), 'extras': {'kind': 'engine'}})

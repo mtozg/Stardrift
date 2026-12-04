@@ -4,7 +4,7 @@
  "class": "player_ship",
  "seed": 9501,
  "profile": "PRODUCTION",
- "concept": "Kurt (brute) — ağır zırhlı kama, 3 kafes motor kulesi",
+ "concept": "Kurt (brute) \u2014 a\u011f\u0131r z\u0131rhl\u0131 kama, 3 kafes motor kulesi",
  "length_m": 44,
  "materials": [
   "pir_gray",
@@ -32,7 +32,9 @@
   "emit_pal_dus",
   "emit_pal_dost",
   "emit_pal_tic",
-  "emit_pal_tint"
+  "emit_pal_tint",
+  "pal_dus_ka",
+  "pal_dus_kb"
  ],
  "texture_mode": "unique",
  "texture_size": 1024,
@@ -46,7 +48,8 @@
   "scale_m": 44,
   "split_len": 0.4,
   "bevel_m": 0.02,
-  "palette": "dus"
+  "palette": "dus",
+  "acc_more": true
  },
  "prepare": {
   "tex": {

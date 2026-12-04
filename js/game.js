@@ -79,6 +79,7 @@ function resize(){
     SX = Math.round((vw - W * SK) / 2); SY = Math.round((vh - H * SK) / 2);
   }
   DPR = DPR * SK;
+  if (window.__drs) DPR = window.__drs.apply(DPR, SK);   /* 1.69.14: dinamik çözünürlük (kare süresine göre yumuşak aralık) */
   HDPR = Math.min(window.devicePixelRatio || 1, 2.5) * SK;   /* 1.69.11: göstergeler, yazılar ve kokpit katmanları (2B tuvaller) cihazın gerçek piksel oranında (en çok 2,5x) çizilir: yazılar keskin; 3B sahne DPR ile aynı kalır (kare hızı korunur) */
   st.style.transformOrigin = '0 0'; st.style.transform = 'scale(' + SK + ')';
   st.style.left = SX + 'px'; st.style.top = SY + 'px'; st.style.width = W + 'px'; st.style.height = H + 'px';
@@ -537,6 +538,12 @@ for (let i = 0; i < ND; i++){ dPos[i * 3] = rand(-R, R); dPos[i * 3 + 1] = rand(
 const dGeo = new THREE.BufferGeometry(); dGeo.setAttribute('position', new THREE.BufferAttribute(dLine, 3));
 const dust = new THREE.LineSegments(dGeo, new THREE.LineBasicMaterial({ color: 0xaec2ff, transparent: true, opacity: 0.55, depthWrite: false }));
 dust.frustumCulled = false; scene.add(dust);
+/* 1.69.17: 'evrende' hissi: geminin çevresinde yavaşça süzülen soluk toz zerreleri (yakın parallax). Yön değiştirince ve yavaş uçarken de derinlik verir; 420 nokta, tek çizim */
+const NM = 420, MR = 160, mPos = new Float32Array(NM * 3), mCol = new Float32Array(NM * 3);
+for (let i = 0; i < NM; i++){ mPos[i * 3] = rand(-MR, MR); mPos[i * 3 + 1] = rand(-MR, MR); mPos[i * 3 + 2] = rand(-MR, MR); const b = rand(0.25, 0.6); mCol[i * 3] = b * 0.85; mCol[i * 3 + 1] = b * 0.92; mCol[i * 3 + 2] = b; }
+const mGeo = new THREE.BufferGeometry(); mGeo.setAttribute('position', new THREE.BufferAttribute(mPos, 3)); mGeo.setAttribute('color', new THREE.BufferAttribute(mCol, 3));
+const motes = new THREE.Points(mGeo, new THREE.PointsMaterial({ size: 0.7, map: dotTex, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+motes.frustumCulled = false; scene.add(motes);
 
 // Lazer huzmeleri (iki top, ekranın alt köşelerinden)
 // ---- Lazer: iki huzme geminin yanlarından çıkar, kameraya dönük ince şerit + beyaz çekirdek ----
@@ -1209,6 +1216,10 @@ $('snd').textContent = 'Ayarlar'; $('snd').setAttribute('aria-label', 'Ayarlar')
 
 // ---------- Girdi ----------
 const keys = {};
+const MOUSE = { x: 0, y: 0, in: false };   /* 1.69.17: fareyle yönlendirme için imleç konumu */
+window.__fareYon = (() => { try { return !matchMedia('(pointer: coarse)').matches && localStorage.getItem('sd_fare') === '1'; } catch (e) { return false; } })();
+window.addEventListener('mousemove', e => { MOUSE.x = e.clientX; MOUSE.y = e.clientY; MOUSE.in = true; });
+document.addEventListener('mouseleave', () => { MOUSE.in = false; }); window.addEventListener('blur', () => { MOUSE.in = false; });
 const stick = { on: false, id: null, ox: 0, oy: 0, dx: 0, dy: 0 };
 const zone = $('zone'), sBase = $('stickBase'), sKnob = $('stickKnob'), STICK_R = 56;
 zone.addEventListener('pointerdown', e => {
@@ -1303,7 +1314,10 @@ window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; }
 
 // ---------- Arayüz ----------
 let toastT = 0;
+/* 1.69.16: istasyondayken ya da bir menü/pencere açıkken uçuş uyarıları gösterilmez (hızlan, yakınlık, kaya/gezegen, lazer, hedef, kargo dolu, yaklaşma) */
+const FLIGHT_TOAST = /^(Yakında kaya ya da gezegen|Yaklaşma sınırı|Lazer aşırı ısındı|Kargo dolu|Hedef menzil dışında|Nişanda hedef yok|Güdümlü roket için önce|Düz roket kalmadı|Roket kalmadı)/;
 function toast(msg, ms){
+  if ((docked || window.__menuOn || window.__hjOn) && FLIGHT_TOAST.test(String(msg))) return;
   const t = $('toast'); t.textContent = msg; t.classList.add('on'); $('hint').style.visibility = 'hidden';
   clearTimeout(toastT); toastT = setTimeout(() => { t.classList.remove('on'); $('hint').style.visibility = ''; }, ms || 2400);
 }
@@ -1411,6 +1425,11 @@ function update(dt){
     else {
       yawIn = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
       pitchIn = (keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0);
+      /* 1.69.17: fareyle yönlendirme (Ayarlar > Kontroller, bilgisayar): imleç ekran ortasından uzaklaştıkça gemi o yöne döner; ortada %7'lik ölü bölge; klavye basılıysa klavye önceliklidir */
+      if (window.__fareYon && MOUSE.in && !window.__menuOn && !yawIn && !pitchIn){
+        const mx = (MOUSE.x - innerWidth / 2) / (innerWidth / 2), my = (MOUSE.y - innerHeight * 0.42) / (innerHeight / 2), dz = 0.07, f = v => Math.abs(v) < dz ? 0 : Math.sign(v) * Math.min(1, (Math.abs(v) - dz) / 0.6);
+        yawIn = f(mx) * (window.__sens || 1); pitchIn = -f(my) * (window.__sens || 1);
+      }
     }
     rollIn = (keys.KeyQ ? 1 : 0) - (keys.KeyE ? 1 : 0);
     // kilitli hedef: gemi hedefe döner, menzile kadar yaklaşır, sonra durur
@@ -1610,6 +1629,7 @@ function update(dt){
   }
   pGeo.attributes.position.needsUpdate = true; pGeo.attributes.color.needsUpdate = true;
 
+  { const cp = rig.position; for (let i = 0; i < NM; i++) for (let a = 0; a < 3; a++){ const c = a === 0 ? cp.x : a === 1 ? cp.y : cp.z; let d = mPos[i * 3 + a] - c; if (d > MR || d < -MR){ d = ((d + MR) % (2 * MR) + 2 * MR) % (2 * MR) - MR; mPos[i * 3 + a] = c + d; } } mGeo.attributes.position.needsUpdate = true; motes.visible = !docked; }
   // uzay tozu: hızı gösteren çizgiler
   const cam = rig.position, dir = speed > 1 ? tmp2.copy(vel).normalize() : tmp2.copy(fwd), len = clamp(speed * 0.07, 0.3, 70);
   for (let i = 0; i < ND; i++){
@@ -6305,6 +6325,20 @@ setTimeout(() => {
     G.userData.s = [[halo, 0.3], [core, 0.9], [t1, 0.18], [t2, 0.09]]; G.add(halo, core, t1, t2);
     G.position.z = -L * 0.57; n.g.add(G); n.flameG = G; if (n.eng) n.eng.visible = false;
   };
+  /* 1.69.17: 3B NPC modelleri için motor alevi: her ANCH_ENG çapasında çekirdek + hale + iki iz parçası; boyut gemiye göre, uzaktan okunur (hale en az ~2,5 birim) */
+  window.__npcGlbFlames = function(n, anchors){
+    const def = NPC_DEF[n.type]; if (!def || !n.g) return; const L = def.L, k = 1 / Math.sqrt(Math.max(1, anchors.length));
+    if (n.flameG) n.g.remove(n.flameG);
+    const G = new THREE.Group(); G.userData.neo = true; G.userData.glb = true; G.userData.ph = Math.random() * 6; G.userData.s = [];
+    for (const a of anchors){
+      const halo = mkS(gw, 0.32), core = mkS(gt, 0.95), t1 = mkS(gw, 0.2), t2 = mkS(gt, 0.1);
+      halo.scale.setScalar(Math.max(2.5, L * 0.3 * k)); core.scale.setScalar(Math.max(1, L * 0.12 * k)); t1.scale.setScalar(Math.max(1.6, L * 0.2 * k)); t2.scale.setScalar(Math.max(1.2, L * 0.14 * k));
+      for (const s of [halo, core, t1, t2]) s.position.copy(a);
+      t1.position.z -= L * 0.18 * k; t2.position.z -= L * 0.36 * k;
+      G.add(halo, core, t1, t2); G.userData.s.push([halo, 0.32], [core, 0.95], [t1, 0.2], [t2, 0.1]);
+    }
+    n.g.add(G); n.flameG = G; if (n.eng) n.eng.visible = false;
+  };
   let tt = 0;
   EXTRA.push(dt => {
     tt += dt;
@@ -7098,6 +7132,7 @@ window.__xpal = {
       + line('Ana müzik', 'Başlangıç ekranı ve ana tema', '<button class="act" data-ana="1">' + (ANA[save.anaTema] || ANA.sakin) + '</button>')
       + line('Uzayda çalan müzik', 'Evrene göre ya da hep ana müzik', '<button class="act" data-uz="1">' + (save.uzayAna ? 'Hep ana müzik' : 'Evrene göre') + '</button>')
       + '<div id="ctlSet"></div>'
+      + (window.matchMedia && matchMedia('(pointer: coarse)').matches ? '' : '<div class="sect">Kontroller</div>' + line('Fareyle yönlendir', 'Gemi imlecin olduğu yöne döner; imleç ortadayken düz gider. Klavye her zaman çalışır', '<button class="act" data-set="fare">' + (window.__fareYon ? 'Açık' : 'Kapalı') + '</button>'))
       + '<div class="sect">Grafik</div>'
       + line('Parlama efekti', 'Motor, lazer, patlama ve kapılar ışık saçar (yalnızca Yüksek kalitede)', '<button class="act" data-set="bloom">' + (window.__bloomPref ? 'Açık' : 'Kapalı') + '</button>')
       + line('Görüntü kalitesi', 'Yüksek en keskini; oyun kasarsa Dengeli ya da Performans seç', '<button class="act" data-set="q">' + ['Performans', 'Dengeli', 'Yüksek'][window.__qLevel] + '</button>')
@@ -7153,6 +7188,7 @@ window.__xpal = {
     const b = e.target.closest('button[data-set]'); if (!b) return; const a = b.dataset.set;
     if (a === 'close') close();
     else if (a === 'mute'){ soundOn = !soundOn; save.mute = !soundOn; persist(); b.textContent = soundOn ? 'Açık' : 'Kapalı'; $('snd').classList.toggle('off', !soundOn); }
+    else if (a === 'fare'){ window.__fareYon = !window.__fareYon; try { localStorage.setItem('sd_fare', window.__fareYon ? '1' : '0'); } catch (e) {} b.textContent = window.__fareYon ? 'Açık' : 'Kapalı'; }
     else if (a === 'bloom'){ window.__bloomPref = !window.__bloomPref; try { localStorage.setItem('sd_bloom', window.__bloomPref ? '1' : '0'); } catch (e) {} b.textContent = window.__bloomPref ? 'Açık' : 'Kapalı'; }
     else if (a === 'ck'){ window.__ckSet((window.__ckLevel + 1) % 3); b.textContent = ['Klasik', 'Dengeli', 'Geniş cam'][window.__ckLevel]; }
     else if (a === 'q'){ window.__qSet((window.__qLevel + 2) % 3, true); b.textContent = ['Performans', 'Dengeli', 'Yüksek'][window.__qLevel]; }
@@ -7704,6 +7740,28 @@ const rankOf = xp => { let r = 0; for (let i = 0; i < RANKS.length; i++) if (xp 
     box.insertAdjacentHTML('beforeend', '<div class="sect">İstatistikler</div>' + I.satir.map(r => '<div class="line"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>').join('')); } catch (e) { console.warn(e); } };
 }
 
+// 1.69.15: oyunun hedef kare hızı 30 fps (Mehmet). Kalite koruyucusu 30 altında 3 ölçümde (6 sn) kaliteyi düşürür; dinamik çözünürlük 27 altında 2 ölçümde (2 sn) -0,15, 42 ve üstünde 3 ölçümde (3 sn) +0,1 (27–42 arası değişmez: titreşim yok)
+const FPS_HEDEF = 30; window.__fpsHedef = FPS_HEDEF;
+// ---- 1.69.14: dinamik çözünürlük. Kare süresine göre 3B sahnenin piksel oranı yumuşak aralıkta ayarlanır (telefon 1,25–2,0; tablet/bilgisayar 1,5–2,0; cihaz oranını aşmaz). Histerezis: 50 fps altı iki ölçümde 0,15 düşer, 57 fps üstü üç ölçümde 0,1 artar. 38 fps altını kalite koruyucusu yönetir (ilk o düşürür). Kapatma: ?drs=0
+window.__drs = (() => {
+  let off = false; try { if (/[?&]drs=1/.test(location.search)) localStorage.removeItem('sd_drs'); if (/[?&]drs=0/.test(location.search)) localStorage.setItem('sd_drs', '0'); off = localStorage.getItem('sd_drs') === '0'; } catch (e) {}
+  const phone = TOUCHX && !IPADX, lo0 = phone ? 1.25 : 1.5, hi0 = 2.0;
+  const D = { on: !off, f: null, lo: lo0, hi: hi0, cur: 0,
+    apply(dpr, sk){ if (!D.on) { D.cur = dpr; return dpr; } const dev = (window.devicePixelRatio || 1) * sk, hi = Math.min(hi0 * sk, dev), lo = Math.min(lo0 * sk, hi);
+      const base = Math.min(dpr, hi); if (D.f === null || D.q !== window.__qLevel){ D.f = base; D.q = window.__qLevel; }   /* kalite değişince (el ile ya da kalite koruyucusu) o kalitenin tavanından yeniden başlar */ D.lo = lo; D.hi = hi; D.f = Math.max(lo, Math.min(hi, D.f)); if (base < lo) D.f = base; D.cur = D.f; return D.f; } };
+  let acc = 0, n = 0, hiN = 0, loN = 0, last = performance.now();
+  const tick = now => { const dt = now - last; last = now; acc += dt; n++;
+    if (acc > 1000){ const fps = n * 1000 / acc; acc = 0; n = 0;
+      const busy = docked || paused || window.__menuOn || window.__hjOn || document.hidden;
+      if (D.on && !busy && D.f !== null){
+        if (fps < FPS_HEDEF - 3){ hiN = 0; if (++loN >= 2 && D.f > D.lo + 1e-3){ loN = 0; D.f = Math.max(D.lo, D.f - 0.15); resize(); } }
+        else if (fps >= FPS_HEDEF + 12){ loN = 0; if (++hiN >= 3 && D.f < D.hi - 1e-3){ hiN = 0; D.f = Math.min(D.hi, D.f + 0.1); resize(); } }
+        else { loN = 0; hiN = 0; }
+      } }
+    requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+  return D;
+})();
 // ---- görüntü kalitesi: değiştirme ve kasarsa otomatik düşürme
 window.__qSet = (lv, manual) => { window.__qLevel = lv; try { localStorage.setItem('sd_q', String(lv)); if (manual) localStorage.setItem('sd_qm', '1'); } catch (e) {} resize(); };
 {
@@ -7714,7 +7772,7 @@ window.__qSet = (lv, manual) => { window.__qLevel = lv; try { localStorage.setIt
       const fps = frames * 1000 / acc; acc = 0; frames = 0;
       let manual = false; try { manual = localStorage.getItem('sd_qm') === '1'; } catch (e) {}
       const busy = docked || paused || window.__menuOn || window.__hjOn || document.hidden;
-      if (!busy && !manual && window.__qLevel > 0 && fps < 38 && (window.devicePixelRatio || 1) > QCAP[window.__qLevel - 1]){ if (++low >= 3){ low = 0; window.__qSet(window.__qLevel - 1, false); toast('Oyun akıcı kalsın diye görüntü kalitesi düşürüldü (Ayarlar > Görüntü kalitesi).', 3600); } }
+      if (!busy && !manual && window.__qLevel > 0 && fps < FPS_HEDEF && (window.devicePixelRatio || 1) > QCAP[window.__qLevel - 1]){ if (++low >= 3){ low = 0; window.__qSet(window.__qLevel - 1, false); toast('Oyun akıcı kalsın diye görüntü kalitesi düşürüldü (Ayarlar > Görüntü kalitesi).', 3600); } }
       else low = 0;
     }
     requestAnimationFrame(tick);
@@ -8209,8 +8267,36 @@ function bloomBuild(){
   } catch (e) { console.warn('bloom', e); window.__noBloom = true; BLOOM = null; }
 }
 window.__bloomResize = () => { if (BLOOM){ BLOOM.comp.setPixelRatio(DPR); BLOOM.comp.setSize(W, H); } };
+/* 1.69.14: keskinleştirme (CAS benzeri, tek geçiş): büyütülen sahnenin kenar ve yıldızlarını netleştirir. Yüksek'te bloom zincirinin sonuna, Dengeli/Performans'ta tek başına eklenir. Kapatma: adres ?cas=0 (kalıcı: localStorage sd_cas=0), açma ?cas=1 */
+window.__casOn = (() => { try { if (/[?&]cas=1/.test(location.search)) localStorage.removeItem('sd_cas'); if (/[?&]cas=0/.test(location.search)) localStorage.setItem('sd_cas', '0'); return localStorage.getItem('sd_cas') !== '0'; } catch (e) { return true; } })();
+const CAS_SHADER = { uniforms: { tDiffuse: { value: null }, uTexel: { value: new THREE.Vector2(1, 1) }, uAmt: { value: 0.55 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'uniform sampler2D tDiffuse; uniform vec2 uTexel; uniform float uAmt; varying vec2 vUv;'
+    + 'void main(){ vec4 c4 = texture2D(tDiffuse, vUv); vec3 c = c4.rgb;'
+    + ' vec3 n = texture2D(tDiffuse, vUv + vec2(0.0, -uTexel.y)).rgb, s = texture2D(tDiffuse, vUv + vec2(0.0, uTexel.y)).rgb, w = texture2D(tDiffuse, vUv + vec2(-uTexel.x, 0.0)).rgb, e = texture2D(tDiffuse, vUv + vec2(uTexel.x, 0.0)).rgb;'
+    + ' vec3 mn = min(c, min(min(n, s), min(w, e))), mx = max(c, max(max(n, s), max(w, e)));'
+    + ' vec3 amp = sqrt(clamp(min(mn, 2.0 - mx) / max(mx, 1e-4), 0.0, 1.0));'
+    + ' vec3 wgt = -amp * mix(0.125, 0.2, uAmt);'
+    + ' vec3 r = (c + (n + s + w + e) * wgt) / (1.0 + 4.0 * wgt);'
+    + ' gl_FragColor = vec4(clamp(r, 0.0, 1.0), c4.a); }' };
+let POST = null;
+const casWanted = () => window.__casOn && !!THREE.ShaderPass && !!THREE.EffectComposer && !window.__noCas;
+function postBuild(){
+  try {
+    const sz = renderer.getDrawingBufferSize(new THREE.Vector2()); let rt;
+    if (renderer.capabilities.isWebGL2 && THREE.WebGLMultisampleRenderTarget){ rt = new THREE.WebGLMultisampleRenderTarget(sz.x, sz.y, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat }); rt.samples = TOUCHX ? 2 : 4; }
+    const comp = new THREE.EffectComposer(renderer, rt); comp.setPixelRatio(DPR); comp.setSize(W, H);
+    comp.addPass(new THREE.RenderPass(scene, camera));
+    const cas = new THREE.ShaderPass(CAS_SHADER); comp.addPass(cas);
+    POST = { comp, cas }; postTexel();
+  } catch (e) { console.warn('cas', e); window.__noCas = true; POST = null; }
+}
+function postTexel(){ const sz = renderer.getDrawingBufferSize(new THREE.Vector2()); const t = 1 / Math.max(1, sz.x), u = 1 / Math.max(1, sz.y);
+  if (POST) POST.cas.uniforms.uTexel.value.set(t, u); if (BLOOM && BLOOM.cas) BLOOM.cas.uniforms.uTexel.value.set(t, u); }
+const _bloomResize0 = window.__bloomResize; window.__bloomResize = () => { _bloomResize0(); if (POST){ POST.comp.setPixelRatio(DPR); POST.comp.setSize(W, H); } postTexel(); };
 function renderMain(){
-  if (bloomWanted()){ if (!BLOOM) bloomBuild(); if (BLOOM){ BLOOM.comp.render(); return; } }
+  if (bloomWanted()){ if (!BLOOM) bloomBuild(); if (BLOOM){ if (casWanted() && !BLOOM.cas){ try { BLOOM.cas = new THREE.ShaderPass(CAS_SHADER); BLOOM.comp.addPass(BLOOM.cas); postTexel(); } catch (e) { window.__noCas = true; } } if (BLOOM.cas) BLOOM.cas.enabled = casWanted(); BLOOM.comp.render(); return; } }
+  if (casWanted()){ if (!POST) postBuild(); if (POST){ POST.comp.render(); return; } }
   renderer.setRenderTarget(null); renderer.render(scene, camera);
 }
 let frameAmmo = -1;
@@ -9304,6 +9390,8 @@ toast('Kokpitesin. Sarı işaret üssü gösteriyor. Kuşakta kaz, geri dön. Ç
   ], TNEED = { 1: 0, 2: 3, 3: 7 };
   if (!save.sk || typeof save.sk !== 'object'){ save.sk = {}; save.sp = levelOf(save.xp || 0) - 1; persist(); }
   if (typeof save.sp !== 'number') save.sp = 0;
+  /* 1.69.17: test kaydında XP açılışta doğrudan 18620'ye (seviye 26) çekildiği için seviye atlama anı hiç yaşanmıyor ve puan verilmiyordu (gerçek oyuncuda XP adım adım arttığından sorun yok). Yalnız test kaydında: harcanan + eldeki puan, seviye - 1'den azsa eksik tamamlanır */
+  if (TESTM){ const L0 = levelOf(save.xp || 0), spent = Object.values(save.sk).reduce((a, b) => a + (b || 0), 0); if (save.sp + spent < L0 - 1){ save.sp = L0 - 1 - spent; persist(); } }
   // ağaçta artık olmayan yetenekler (zırh vb.): puan iade
   for (const k of Object.keys(save.sk)) if (!SKL.some(q => q.id === k)){ save.sp += save.sk[k]; delete save.sk[k]; }
   // gemi geliştirmeleri kaldırıldı: harcanan kredi ve parçalar iade edilir

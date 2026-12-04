@@ -72,7 +72,7 @@
   // ---------- NPC ----------
   var npcs = [];
   // game.js dressNpcs sonunda çağırır: GLB hazırsa kabuk modelin yerine geçer; yoksa hiçbir şey olmaz
-  var NPC_AD = { brute: 'npc_kurt', reaver: 'npc_yagmaci' };   /* 1.69.7: Kurt ve Yağmacı modelleri Türkçe adla da bulunur (Asset Factory adı) */
+  var NPC_AD = { brute: 'npc_kurt', reaver: 'npc_yagmaci', raider: 'npc_akbaba', corvette: 'npc_korvet', courier: 'npc_kurye', cargo: 'npc_kargo', tanker: 'npc_tanker', mining: 'npc_madenci' };   /* NPC modelleri Türkçe adla da bulunur (Asset Factory adı); 1.69.7 Kurt/Yağmacı, 1.69.12 diğer altı tür. Model yoksa eski görünüm */
   G.npc = function(n, def){
     var key = 'npc_' + n.type;
     G.ready.then(function(){ if (!G.index[key] && NPC_AD[n.type] && G.index[NPC_AD[n.type]]) key = NPC_AD[n.type]; if (!G.index[key]) return; return G.load(key); }).then(function(p){
@@ -81,8 +81,8 @@
       r.scale.setScalar(L * p.s); n.g.children.forEach(function(c){ if (!c.isSprite && !c.userData.glb && c !== n.flameG) fb.push(c); });   /* motor alevi modelle birlikte görünür kalır */
       r.userData.glb = true; n.g.add(r);
       var a = p.anch.eng[0]; if (a && n.eng) n.eng.position.set(a.x * L, a.y * L, a.z * L);
-      /* 1.69.7: kabuğun motor alevi modelin motor çapalarına taşınır; fazla çapa varsa alev kopyalanır (Kurt: 3 motor) */
-      if (n.flameG && p.anch.eng.length){ var f0 = n.flameG; p.anch.eng.forEach(function(e, i){ var f = f0; if (i > 0){ f = new T.Group(); f0.children.forEach(function(m){ var q = new T.Mesh(m.geometry, m.material); q.scale.copy(m.scale); q.rotation.copy(m.rotation); q.position.copy(m.position); q.frustumCulled = false; f.add(q); }); }   /* clone() userData'yı JSON ile kopyalar, alevde döngü vardı */ f.position.set(e.x * L, e.y * L, e.z * L); if (i > 0){ f.userData.glb = true; n.g.add(f); } }); }
+      /* 1.69.17: NPC motor alevi modelin motor çapalarına (ANCH_ENG) kurulur; eski kabuğun alevi kabukla birlikte gizlendiği için 3B NPC'lerde iz yoktu */
+      if (p.anch.eng.length && window.__npcGlbFlames) window.__npcGlbFlames(n, p.anch.eng.map(function(e){ return e.clone().multiplyScalar(L); }));
       a = p.anch.nav[0]; if (a && n.nav) n.nav.position.set(a.x * L, a.y * L, a.z * L);
       n._glb = { r: r, lod0: null, lod1: null, fb: fb, mode: -1, L: L, p: p };
       // klonda LOD gruplarını bul (ad ile)
@@ -181,7 +181,7 @@
       if (!p || g.userData.glb || g.userData.gone){ if (!p) geriGoster(); return; }
       done = true;
       var r = inst(p); r.scale.setScalar(len * p.s); r.userData.glb = true;
-      r.rotation.y = window.__glbShipYaw !== undefined ? window.__glbShipYaw : Math.PI;   // AF modeli burun +Z, oyun gövdesi tersi: 180 derece (1.70.0: Kaşif de aynı sözleşmede; eski 0 istisnası kaldırıldı)
+      r.rotation.y = window.__glbShipYaw !== undefined ? window.__glbShipYaw : Math.PI / 2;   /* 1.69.16: oyun gövdesinin burnu +X (sinema +X'te ilerler); AF modeli burun +Z → +90 derece. Eski π değeri gemiyi koridorda yan (yamuk) gösteriyordu */   // AF modeli burun +Z, oyun gövdesi tersi: 180 derece (1.70.0: Kaşif de aynı sözleşmede; eski 0 istisnası kaldırıldı)
       r.traverse(function(o){ o.userData.shared = true; });   // game.js hgFree önbellekteki geometri/malzemeyi atmasın
       var th = g.userData.thr, keep = new Set(); if (th){ th.parts.forEach(function(q){ keep.add(q.outer); keep.add(q.inner); keep.add(q.halo); keep.add(q.hot); }); if (th.pl) keep.add(th.pl); }
       var fb = []; g.children.forEach(function(c){ if (keep.has(c)) return; fb.push(c); c.visible = false; });
