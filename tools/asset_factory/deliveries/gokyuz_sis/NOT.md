@@ -3,7 +3,7 @@
 Üretici: `gen_sky_fog.py` (+`noise_lib.py`), karşılaştırma: `compare.py`. Çıktılar `out/`.
 
 ## Panorama (seamless eşdikdörtgen)
-- `sky_hd_4096.webp` (4096x2048, 148 KB, masaüstü) ve `sky_std_2048.webp` (2048x1024, ≈43 KB, mobil). Önceki: env_sky 4096x2128.
+- `sky_hd_4096.webp` (4096x2048, 233 KB, masaüstü) ve `sky_std_2048.webp` (2048x1024, ≈63 KB, mobil). Önceki: env_sky 4096x2128.
 - Yeni: belirgin toz şeritli galaktik bant, kırmızı/mavi emisyon bölgeleri, yıldızlar küre-düzgün dağılımlı (kutuplarda sıkışma yok) ve 4096'da ≈0,09°/px aynı çözünürlük ama bant içinde keskin yapı var (eskisi yumuşaktı). Yıldız Points katmanları panoramadan örneklendiği için yıldız sayısı eskisine yakın tutuldu.
 - Renk: oyunun mevcut `sky` çarpanıyla (sistem tint) çalışsın diye nötr-mavi; sistem başına ayrı panorama üretilmedi (kod değişikliği gerekir) — öneri olarak duruyor.
 
