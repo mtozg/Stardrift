@@ -67,13 +67,15 @@ def shape(dirs, vid):
         lim = np.where(dn_ > 0.05, off / np.maximum(dn_, 0.05), 1e9)
         r = np.minimum(r * ax.max(), lim) / ax.max()
     r += (fbm(q * 14 + 3.3, 51 + vid, 3) - 0.5) * 0.025
-    return r * ax.max(), cr, ridge, fbm(q * 4.0 + 20, 77 + vid, 3)
+    ck = np.exp(-(np.abs(fbm(q * 4.2 + 60, 123 + vid, 3) - 0.5) / 0.018) ** 1.5)   # ince keskin çatlaklar
+    r -= 0.04 * ck
+    return r * ax.max(), cr, ridge, fbm(q * 4.0 + 20, 77 + vid, 3), ck
 
 
 def build_hi(vid):
     bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=HI_SUB, radius=1.0)
     co = np.array([v.co[:] for v in bm.verts]); n = np.linalg.norm(co, axis=1, keepdims=True); dirs = co / n
-    r, cr, ridge, cn = shape(dirs, vid)
+    r, cr, ridge, cn, ck = shape(dirs, vid)
     for v, d, rr in zip(bm.verts, dirs, r):
         v.co = Vector(d * rr)
     me = bpy.data.meshes.new(f'hi{vid}'); bm.to_mesh(me); bm.free()
@@ -81,7 +83,7 @@ def build_hi(vid):
     geo.set_smooth_by_angle(ob, 80)
     # renk: pas-kahve taş + metalik demir lekeleri (renk niteliği -> hi malzeme)
     d2 = np.array([v.co[:] for v in ob.data.vertices]); dn = d2 / np.linalg.norm(d2, axis=1, keepdims=True)
-    _, cr2, ridge2, cn2 = shape(dn, vid)
+    _, cr2, ridge2, cn2, ck2 = shape(dn, vid)
     iron = np.clip((fbm(dn * 7 + 40 + vid, 91, 4) - 0.56) * 6, 0, 1) * (0.5 + 0.5 * np.clip((ridge2 - 0.5) * 3, 0, 1))
     dark = np.clip(0.5 + cr2 * 4, 0, 1)
     rock = np.array([0.20, 0.14, 0.12]); rust = np.array([0.48, 0.17, 0.075]); steel = np.array([0.46, 0.46, 0.50])
@@ -89,6 +91,7 @@ def build_hi(vid):
     col = rock * (1 - mix) + rust * mix
     col = col * (1 - iron[:, None]) + steel * iron[:, None]
     col = col * (0.5 + 0.7 * dark[:, None]) * (0.8 + 0.45 * ridge2[:, None])
+    col = col * (1 - 0.65 * ck2[:, None])
     att = ob.data.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT')
     for i, c in enumerate(col):
         att.data[i].color = (*np.clip(c, 0, 1), 1)
@@ -228,3 +231,15 @@ R.rig_lookdev(rr)
 cam = R.camera('p', tuple(c + Vector((0.0, -1.0, 0.45)).normalized() * rr * 2.2), tuple(c), 30)
 R.render(os.path.join(out, 'onizleme.png'), cam, (1800, 700), 24 if FAST else 48, view='Standard', transparent=False, bounces=2)
 print('TAMAM', json.dumps(res))
+# oyun içi benzetim (Lead kadrajı): yakın 11 m, uzak 45 m; asteroit çapı ~5 m varsayımı
+import bpy as _b
+for o in allobs:
+    o.location = (0, 0, 0)
+keep = [lod0[0], lod1[0], ores[0]]
+for o in allobs:
+    o.hide_render = o not in (lod0[1], ores[1])
+lod0[1].scale = (2.5, 2.5, 2.5); ores[1].scale = (0.5, 0.5, 0.5); ores[1].location = (2.2, 0, -1.6)
+R.rig_lookdev(10)
+for nm, d in (('oyun_yakin_11m', 11), ('oyun_uzak_45m', 45)):
+    cam = R.camera(nm, (0, -d, 1.2), (0.5, 0, -0.3), 40)
+    R.render(os.path.join(out, nm + '.png'), cam, (1280, 720), 24, view='Standard', transparent=False, bounces=2)

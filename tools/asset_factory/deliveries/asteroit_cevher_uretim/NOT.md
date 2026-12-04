@@ -11,3 +11,6 @@ Cevher parçaları sade (80 üçgen facet kaya, turuncu-demir doku; kristal değ
 - Yüzey: rastgele kırık düzlemlerle kesilmiş bloklar (keskin kırık kenarlar), güçlü kraterler, daha pürüzlü fbm; gölgeleme açısı 75° (düz facet azaldı).
 - Cevher: 80 → 260 üçgen, smart-UV + pas/metal doku (4. karo). LOD0 1500 / LOD1 400 aynı. GPU: base1024+normal1024+ORM512 ≈ 12,7 MB.
 - Dürüst: cevher hâlâ yumuşak kaya gibi, beyaz metal lekeleri biraz yamalı; asteroit 3'ünde krater/kırık kesişiminde hafif sıkışma var. Oyun içi kare yok.
+
+### v2 son: çatlaklar + oyun içi benzetim
+İnce keskin çatlak ağı (geometrik oluk + koyu renk) eklendi. Benzetim: v2/oyun_yakin_11m.png ve oyun_uzak_45m.png (asteroit çapı ~5 m varsayımı, 40° FOV, lookdev ışığı; Lead'in gerçek kadrajı/ışığı farklı olabilir). Dürüst: 11 m'de yüzey hâlâ biraz yumuşak/soluk (normal harita 1024 karoda 512²); çatlaklar belirgin ama az. v1 için oyun benzetimi üretilmedi (önizleme karşılaştırması once_sonra_v1_v2.png).
