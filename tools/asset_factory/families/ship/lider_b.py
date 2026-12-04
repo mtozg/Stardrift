@@ -63,12 +63,11 @@ def build(spec, mats):
             hull = o
         else:
             core_parts.append(o)
-        core_parts.append(_obj('plate', box_bm((sx * 5.2, 1.85, -3.0), (2.6, 0.5, 8.0)), 'plate', mats))
         core_parts.append(_obj('rad', box_bm((sx * 7.5, 0.0, -2.0), (0.12, 3.8, 6.0)), 'steel', mats))
         core_parts.append(_obj('poded', cyl_bm((sx * 8.2, -0.4, -11.0), (sx * 8.2, -0.4, -6.0), 0.55, None, 20), 'steel', mats))
-        core_parts.append(_obj('strut', box_bm((sx * 3.2, 0.0, -6.0), (0.5, 0.5, 1.2)), 'plate', mats))
+        core_parts.append(_obj('strut', box_bm((sx * 2.85, 0.2, -4.0), (1.3, 1.8, 6.5)), 'plate', mats))
         core_parts.append(_obj('strutO', box_bm((sx * 6.9, -0.2, -8.5), (1.6, 0.4, 0.5)), 'plate', mats))   # dış motor kapsülünü gövdeye bağlar
-    core_parts.append(_obj('bridge', box_bm((0, 0.2, -4.0), (7.0, 1.8, 6.5)), 'hull', mats))          # köprü iki gövdeye bindirir (tek yüzey)
+    core_parts.append(_obj('bridge', box_bm((0, 0.2, -4.0), (4.6, 1.8, 6.5)), 'hull', mats))          # köprü iki gövdeye bindirir (tek yüzey)
     hc = [(-2.0, 1.2, 0.8, 0.6, 2.6, 0, 1.2), (0.5, 1.8, 1.4, 0.8, 2.8, 0, 1.2), (3.5, 1.4, 1.0, 0.7, 2.6, 0, 1.2), (6.0, 0.4, 0.3, 0.3, 2.4, 0, 1.2)]
     core_parts.append(_obj('pod', loft_bm(hc, 24), 'plate', mats))
     core_parts.append(_obj('gantry', box_bm((0, 0.0, 9.5), (4.0, 0.3, 0.5)), 'plate', mats))
@@ -86,11 +85,6 @@ def build(spec, mats):
     # hi-poly
     hi = core.copy(); hi.data = core.data.copy(); geo.collection('Asset').objects.link(hi); hi.name = 'hi_core'; hi['sd_role'] = 'hi'
     grv = []
-    for sx in (-1, 1):
-        for z in (-9.0, -5.0, -1.0, 3.0, 7.0):
-            grv.append(_obj('gz', box_bm((sx * 5.2, 2.1 - D + 0.2, z), (2.4, 0.4, GW)), 'hang', mats))
-        for x in (-0.7, 0.7):
-            grv.append(_obj('gl', box_bm((sx * 5.2 + x, 2.1 - D + 0.2, -3.0), (GW, 0.4, 7.6)), 'hang', mats))
     for z in (-6.5, -4.0, -1.8):
         grv.append(_obj('gb', box_bm((0.0, 1.1 - D + 0.2, z), (6.0, 0.4, GW)), 'hang', mats))
     diff_all(hi, grv)
@@ -135,9 +129,11 @@ def build(spec, mats):
         out_body.append(o)
         h = o.copy(); h.data = o.data.copy(); geo.collection('Asset').objects.link(h); h['sd_role'] = 'hi'; out_hi.append(h)
         return o
+    for sx in (-1, 1):                                                   # üst zırh plakası: ayrı parça (Boolean artefaktı önlenir)
+        small('plate', box_bm((sx * 5.2, 1.85, -3.0), (2.6, 0.5, 8.0)), 'plate')
     # kanopi + köprü cam şeridi
-    small('canopy', loft_bm([(1.0, 0.9, 0.5, 0.05, 2.4, 0, 2.4), (3.0, 1.0, 0.55, 0.05, 2.4, 0, 2.4), (4.4, 0.4, 0.25, 0.05, 2.4, 0, 2.3)], 20), 'win')
-    small('bridgewin', box_bm((0, 1.12, -2.2), (4.0, 0.25, 0.4)), 'win')
+    small('canopy', loft_bm([(1.0, 0.9, 0.5, 0.05, 2.4, 0, 2.4), (3.0, 1.0, 0.55, 0.05, 2.4, 0, 2.4), (4.4, 0.4, 0.25, 0.05, 2.4, 0, 2.3)], 20), 'steel')
+    small('bridgewin', box_bm((0, 1.12, -2.2), (3.0, 0.12, 0.25)), 'win')
     # kıskaç halkaları ve pençeler
     for sx in (-1, 1):
         for k in range(5):
