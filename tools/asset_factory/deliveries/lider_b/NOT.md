@@ -40,3 +40,4 @@ Kalan: köprü ile gövde arasındaki iç yan duvar üstten bakışta hâlâ siy
 ## r011 (Mehmet: oyunda siyah kare gibi görünüyor)
 Kök neden: Boolean sonrası bazı büyük üçgenlerin sarımı ters (köprü güvertesinin yarısı ve iç yan duvar arka yüz → siyah). Düzeltme: recalc_face_normals (lider_b.py). İkinci neden: gövde tabanı çok koyu (lineer ~0.1). Yeni malzemeler: pal_dus_la/lb/ld (açık gri-bordo, ~0.34/0.46/0.22); is/kurum şeritleri de açıldı. Kırmızı vurgular korunur.
 Önce-sonra: once_sonra_r010_r011_ucceyrek.png, once_sonra_r010_r011_ust.png. Görseller Blender lookdev simülasyonu; oyun içi kare yok. models/glb'ye YAZILMADI.
+Yan görünüm önce-sonra (QA madde 8): once_sonra_r010_r011_yan.png, once_sonra_r010_r011_yan_uzak.png (küçük ölçek, uzak bakış simülasyonu).
