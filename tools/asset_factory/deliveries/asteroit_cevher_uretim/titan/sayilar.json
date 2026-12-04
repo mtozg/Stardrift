@@ -1,0 +1,24 @@
+{
+ "AST_titan_1": {
+  "LOD0": 1500,
+  "LOD1": 400
+ },
+ "AST_titan_2": {
+  "LOD0": 1500,
+  "LOD1": 400
+ },
+ "AST_titan_3": {
+  "LOD0": 1500,
+  "LOD1": 400
+ },
+ "ORE_titan_1": {
+  "LOD0": 260
+ },
+ "ORE_titan_2": {
+  "LOD0": 260
+ },
+ "ORE_titan_3": {
+  "LOD0": 260
+ },
+ "glb_bytes": 855952
+}
