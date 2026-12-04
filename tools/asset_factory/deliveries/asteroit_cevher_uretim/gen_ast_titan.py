@@ -15,7 +15,7 @@ TUR = sys.argv[sys.argv.index('--tur') + 1] if '--tur' in sys.argv else 'demir'
 PAL = {
     'demir': dict(rock=[0.17, 0.125, 0.09], rust=[0.36, 0.215, 0.105], steel=[0.43, 0.38, 0.33], steel_k=1.0, metal=0.5, shard=0.0,
                   ore=([0.22, 0.14, 0.08], [0.38, 0.25, 0.13], [0.52, 0.43, 0.33])),     # cevher: pas-kahve
-    'titan': dict(rock=[0.075, 0.08, 0.10], rust=[0.17, 0.18, 0.22], steel=[0.55, 0.56, 0.60], steel_k=1.0, metal=0.5, shard=0.0,
+    'titan': dict(rock=[0.075, 0.08, 0.10], rust=[0.17, 0.18, 0.22], steel=[0.45, 0.46, 0.50], steel_k=1.0, metal=0.0, shard=0.0,
                   ore=([0.12, 0.11, 0.20], [0.30, 0.24, 0.50], [0.78, 0.70, 0.98])),     # titan: koyu gunmetal + gümüş titanyum + mor damar
     'kristal': dict(rock=[0.06, 0.055, 0.07], rust=[0.15, 0.09, 0.12], steel=[0.72, 0.035, 0.10], steel_k=1.0, metal=0.0, shard=0.22,
                     ore=([0.40, 0.04, 0.08], [0.55, 0.07, 0.12], [0.95, 0.55, 0.58])),   # cevher: kırmızı kristal
@@ -76,11 +76,11 @@ def shape(dirs, vid):
         lim = np.where(dn_ > 0.05, off / np.maximum(dn_, 0.05), 1e9)
         r = np.minimum(r * ax.max(), lim) / ax.max()
     if '--m4' in sys.argv:
-        for _ in range(5):                                                   # ek kırık düzlemler (sert kenarlar)
+        for _ in range(5 if TUR != 'titan' else 2):                              # ek kırık düzlemler (sert kenarlar)
             n_ = rng.normal(size=3); n_ /= np.linalg.norm(n_); off = rng.uniform(0.7, 0.88) * ax.max()
             dn_ = dirs @ n_; lim = np.where(dn_ > 0.05, off / np.maximum(dn_, 0.05), 1e9)
             r = np.minimum(r * ax.max(), lim) / ax.max()
-        for _ in range(9):                                                   # sivri kırık çıkıntılar (koni/kama)
+        for _ in range(9 if TUR != 'titan' else 5):                              # sivri kırık çıkıntılar (koni/kama)
             c = rng.normal(size=3); c /= np.linalg.norm(c)
             ang = np.arccos(np.clip(dirs @ c, -1, 1)); rad = rng.uniform(0.16, 0.30); hh = rng.uniform(0.10, 0.22)
             t = np.clip(ang / rad, 0, 1); r += hh * (1 - t) ** 1.3 * (1.0 + 0.25 * np.sin(ang * 31 + rng.uniform(0, 6)))
@@ -235,7 +235,7 @@ def m3_detail(col_u8, nrm_u8, seed):
     edge = f2 - f1; edge2 = g2 - g1
     rust = np.array([0.34, 0.145, 0.06]); oxide = np.array([0.045, 0.038, 0.034]); steel = np.array([0.36, 0.355, 0.35]); sand = np.array([0.15, 0.105, 0.075])
     if TUR == 'titan':
-        rust = np.array([0.20, 0.21, 0.26]); oxide = np.array([0.028, 0.030, 0.038]); steel = np.array([0.62, 0.63, 0.67]); sand = np.array([0.22, 0.20, 0.28])
+        rust = np.array([0.12, 0.125, 0.15]); oxide = np.array([0.022, 0.024, 0.03]); steel = np.array([0.34, 0.35, 0.38]); sand = np.array([0.22, 0.20, 0.28])
     tint = lin.copy()
     for lo_, hi2, c_ in ((0.0, 0.22, rust), (0.22, 0.5, oxide), (0.5, 0.8, None), (0.8, 0.92, sand), (0.92, 1.01, steel)):
         msk = ((cid >= lo_) & (cid < hi2))[..., None]
@@ -254,10 +254,12 @@ def m3_detail(col_u8, nrm_u8, seed):
     bcol = np.array([0.40, 0.16, 0.06]) if TUR != 'titan' else np.array([0.10, 0.11, 0.16])
     tint = tint * (1 - 0.4 * bl) + bcol * 0.4 * bl
     if TUR == 'titan':                                                   # mor titanyum damarları (ince, dallı)
-        vn = nz(6.5, seed + 41, 4); vein = np.clip(1 - np.abs(vn - 0.5) / 0.016, 0, 1) ** 1.2
-        vn2 = nz(11, seed + 43, 3); vein2 = np.clip(1 - np.abs(vn2 - 0.5) / 0.012, 0, 1)
-        vm = np.clip(vein + 0.6 * vein2, 0, 1)[..., None] * np.clip((nz(2.5, seed + 47) - 0.3) * 4, 0, 1)[..., None]
-        tint = tint * (1 - 0.85 * vm) + np.array([0.46, 0.30, 0.82]) * 0.85 * vm
+        vn = nz(6.5, seed + 41, 4); vein = np.clip(1 - np.abs(vn - 0.5) / 0.021, 0, 1) ** 0.9; halo = np.clip(1 - np.abs(vn - 0.5) / 0.10, 0, 1) ** 2
+        vn2 = nz(11, seed + 43, 3); vein2 = np.clip(1 - np.abs(vn2 - 0.5) / 0.013, 0, 1)
+        vm = np.clip(vein + 0.6 * vein2, 0, 1)[..., None] * np.clip((nz(2.5, seed + 47) - 0.15) * 3, 0, 1)[..., None]
+        hm = (halo * np.clip((nz(2.5, seed + 47) - 0.15) * 3, 0, 1))[..., None]
+        tint = tint * (1 - 0.35 * hm) + np.array([0.16, 0.08, 0.34]) * 0.35 * hm
+        tint = tint * (1 - 0.95 * vm) + np.array([0.70, 0.42, 1.0]) * 0.95 * vm
     # kenar çizgisi: koyu çatlak + yanında açık dudak
     cm_ = np.clip((nz(7, seed + 23) - 0.38) * 4, 0.15, 1); crack = (1 - _sm(0.015, 0.05, edge)) * cm_; lip = _sm(0.05, 0.09, edge) * (1 - _sm(0.09, 0.18, edge)) * cm_
     tint = tint * (1 - 0.65 * crack[..., None]) * (1 + 0.3 * lip[..., None])
@@ -267,7 +269,7 @@ def m3_detail(col_u8, nrm_u8, seed):
     tint = np.clip((tint - 0.12) * 1.18 + 0.12, 0, 1)
     out_col = (np.clip(tint, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)
     # yükseklik: plakalar kabarık, kenarda oyuk + ince gren; normal = baked + gradyan
-    h = _sm(0.0, 0.35, edge) * 1.0 + (0.35 if TUR != 'titan' else 0.06) * _sm(0.0, 0.3, edge2) + 0.12 * nz(40, seed + 17, 3)
+    h = _sm(0.0, 0.35, edge) * 1.0 + (0.35 if TUR != 'titan' else 0.06) * _sm(0.0, 0.3, edge2) + (0.12 if TUR != 'titan' else 0.38) * nz(40, seed + 17, 3)
     gy, gx = np.gradient(h)
     k = (4.0 if TUR != 'titan' else 2.6) * T / 512
     nt = nrm_u8.astype(np.float32) / 255.0 * 2 - 1
@@ -315,7 +317,7 @@ OS = 512
 sm_ = np.array(Image.fromarray(atlas_base).resize((OS, OS), Image.LANCZOS)).astype(np.float32) / 255.0
 mx_, mn_ = sm_.max(-1), sm_.min(-1); sat_ = (mx_ - mn_) / np.maximum(mx_, 1e-3)
 metal = np.clip((0.45 - sat_) * 3, 0, 1) * np.clip((mx_ - 0.45) * 5, 0, 1)
-orm = np.zeros((OS, OS, 3), np.float32); orm[..., 0] = 1; orm[..., 1] = (0.88 if PAL['shard'] == 0 else 0.62) - 0.3 * metal; orm[..., 2] = 0.04 + PAL['metal'] * metal
+orm = np.zeros((OS, OS, 3), np.float32); orm[..., 0] = 1; orm[..., 1] = (0.88 if PAL['shard'] == 0 else 0.62) - (0.3 if TUR != 'titan' else -0.06) * metal; orm[..., 2] = 0.04 + PAL['metal'] * metal
 orm_img = bpy.data.images.new('sd_ast_orm', OS, OS, alpha=False); orm_img.colorspace_settings.name = 'Non-Color'
 orm_img.pixels = np.concatenate([orm, np.ones((OS, OS, 1), np.float32)], -1).ravel().tolist(); orm_img.pack()
 mat = B.gltf_body_material('ast_' + TUR + '_atlas', base_img, orm_img, nm_img)

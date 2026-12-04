@@ -1,6 +1,7 @@
-# Titan — yeni model turu (eski ore3_titan_* / orep_titan dokusu yerine)
-Üretim: gen_ast_titan.py titan --tur titan --m4 ; oyun paketi: oyun_paketi.py → titan/ast_titan.glb (AST_titan_1..3, PICK_titan, ORE_titan_2/3; LOD1 yok).
-Şekil: demir m4 ile aynı yöntem (kırık düzlemler + sivri çıkıntılar) fakat ayrı tohum (1300+) → demirle aynı siluet değil. Bütçe: AST 3×1500, PICK/ORE 3×260; GPU (doku) ≈12,0 MB; 797.236 B. (Eski titan: AST 480, PICK 110, 118.616 B.)
-Yüzey: koyu gunmetal kabuk + soğuk mavi-gri plakalar + parlak gümüş titanyum yüzeyler (fırçalı), ince dallı mor damarlar (eski titanın mor kimliği korundu), mor-lacivert cevher. Plaka ızgarası: m4 yöntemi (3 ölçek, bükülmüş), titan için en küçük hücre katmanı kapatıldı (ilk denemede kaldırım taşı gibi okuyordu).
-Önce-sonra (sol eski main, sağ yeni): once_sonra_yakin_11m.png, once_sonra_uzak_45m.png. Lookdev simülasyonu; oyun içi kare yok.
-Sınırlar: 45 m'de mor damarlar ve cevher soluk (gri-mavi tonda okunur); oyun metalness'i sıfırladığı için titanyum parlaklığı yalnız renk/normalle; yumuşak yüzey geçişleri yer yer bulanık.
+# Titan — yeni model turu (r2; QA revize 1/2'ye göre)
+ONAY DURUMU: Yönetici bildirimi "Mehmet kararı: yeni titan modeli" — fakat QA, Mehmet onayının yalnız "cevher rengi tür bazlı" için olduğunu belirtti; bu yüzden titan toplu daldan geri alındı (revert 201838e) ve AYRI dalda: claude/af-titan-yeni. Yazım/merge kararı Yönetici/Mehmet'te.
+Üretim: gen_ast_titan.py titan --tur titan --m4 ; oyun paketi: oyun_paketi.py → ast_titan.glb (AST_titan_1..3, PICK_titan, ORE_titan_2/3; LOD1 yok).
+Bütçe: AST 3×1500, PICK/ORE 3×260, GPU(doku) ≈12,0 MB, 803 KB (eski: AST 480, PICK 110, 118.616 B).
+r2 değişiklikleri: (1) mor damar ağı belirgin: damar genişliği ve parlaklık artırıldı, çevresine koyu mor hale, daha geniş kapsama; 11 m ve 45 m'de okunur. (2) mat ve keskin yüzey: roughness sabit yüksek (parlak çelik/folyo parlaması kapatıldı), metal kanalı sıfır, çıplak çelik yüzeyleri koyulaştırıldı, normal haritaya daha güçlü ince gren; titan için ek kırık düzlem 5→2 ve çıkıntı 9→5 (buruşuk folyo görünümü azaltıldı). (3) küçük hücre katmanı kapalı (kaldırım taşı yok).
+Önce-sonra aynı kadraj (sol eski main, sağ yeni): once_sonra_yakin_11m.png, once_sonra_uzak_45m.png. Lookdev simülasyonu; oyun içi kare yok.
+Sınırlar: yüzey eski modelin gerçekçi doku detayına tam ulaşmıyor (1024 atlas + prosedürel); yakında hâlâ hafif "buruşuk" kırık yüzler var; mor damar eski modelden daha geniş ve yumuşak kenarlı.
