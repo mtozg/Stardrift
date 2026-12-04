@@ -1,0 +1,78 @@
+# Solarift ikon v2 — referans: referans/ikon_referans.jpg + logo_solarift.png
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+N=2048; K=N/675.0
+def P(x,y): return ((x-60)*K,(y-25)*K)   # referans px -> tuval
+yy,xx=np.mgrid[0:N,0:N].astype(np.float32)
+# arka plan: koyu gradyan + hafif mavi parıltı
+v=yy/N
+bg=np.zeros((N,N,3),np.float32)
+top=np.array([4,8,20],np.float32); bot=np.array([11,24,48],np.float32)
+bg[:]=top+(bot-top)*v[...,None]**1.3
+rng=np.random.default_rng(7)
+for _ in range(220):  # yıldız tozu
+    x,y=rng.uniform(0,N),rng.uniform(0,N*0.75); r=rng.uniform(1,3.2); a=rng.uniform(.25,.9)
+    d=np.hypot(xx-x,yy-y); bg+=np.exp(-(d/r)**2)[...,None]*a*np.array([200,215,255],np.float32)*0.5
+# gezegen (ufuk): büyük daire
+R=1074*K; cx,cy=P(400,530+1074)
+d=np.hypot(xx-cx,yy-cy)
+inside=np.clip((R-d)/2.5,0,1)
+depth=np.clip((R-d)/(60*K),0,1)               # kenardan içeri
+# gezegen gövdesi: koyu mavi, altın gün ışığı tepeden
+gx,gy=P(400,532)
+gl=np.exp(-(np.hypot((xx-gx)*0.55,(yy-gy)*1.6)/(230*K))**1.2)
+planet=np.array([6,14,34],np.float32)*(1-0.4*(1-depth))[...,None]
+# kıta/şehir ışıkları (gürültü)
+def noise(s,seed):
+    r=np.random.default_rng(seed).random((N//s+2,N//s+2)).astype(np.float32)
+    return np.array(Image.fromarray(r).resize((N,N),Image.BICUBIC))
+nz=noise(60,1)*.5+noise(22,2)*.3+noise(7,3)*.2
+lights=np.clip((nz-0.6)*7,0,1)*gl*0.9
+planet=planet+gl[...,None]*np.array([120,85,35],np.float32)*(0.12+0.45*nz[...,None])+lights[...,None]*np.array([255,190,90],np.float32)*0.22
+img=bg*(1-inside[...,None])+planet*inside[...,None]
+# atmosfer çizgisi: mavi-beyaz ince ark + gökyüzüne yumuşak halo
+rim=np.exp(-(((d-R)/(3.2*K))**2))
+halo=np.exp(-np.clip((d-R)/(26*K),0,9))*(d>R)*0.5
+along=np.exp(-((xx-gx)/(330*K))**2)
+img+=rim[...,None]*np.array([150,190,255],np.float32)*(0.55+0.45*along[...,None])
+img+=halo[...,None]*np.array([40,80,170],np.float32)*(0.4+0.6*along[...,None])
+# ufuktaki altın parlama
+sun=np.exp(-(np.hypot((xx-gx)*0.5,(yy-gy)*1.6)/(95*K))**1.4)
+img+=sun[...,None]*np.array([255,196,100],np.float32)*1.0
+core=np.exp(-(np.hypot((xx-gx)*0.25,(yy-gy)*1.8)/(40*K))**1.5)
+img+=core[...,None]*np.array([255,240,200],np.float32)*0.8
+# --- chevron A (logodaki A: dar, keskin, tepe sivri)
+def mask(poly):
+    m=Image.new('L',(N,N),0); ImageDraw.Draw(m).polygon(poly,fill=255); return m
+L=[P(400,152),P(197,466),P(212,466),P(400,222)]
+Rr=[P(400,152),P(603,466),P(588,466),P(400,222)]
+ch=Image.new('L',(N,N),0); dr=ImageDraw.Draw(ch)
+dr.polygon(L,fill=255); dr.polygon(Rr,fill=255)
+# gölge
+sh=np.array(ch.filter(ImageFilter.GaussianBlur(14*K)),np.float32)/255
+img*=(1-0.55*sh[...,None])
+cm=np.array(ch,np.float32)/255
+_,y0=P(0,152); _,y1=P(0,463)
+t=np.clip((yy-y0)/(y1-y0),0,1)
+white=np.stack([255-30*t,255-26*t,255-20*t],-1)           # üstte beyaz, altta hafif gri-gümüş
+img=img*(1-cm[...,None])+white*cm[...,None]
+# --- dört köşeli altın yıldız
+sx,sy=P(400,393); a=86*K; b=102*K; p=0.5
+th=np.linspace(0,2*np.pi,720,endpoint=False)
+c,s=np.cos(th),np.sin(th)
+px=a*np.sign(c)*np.abs(c)**(2/p); py=b*np.sign(s)*np.abs(s)**(2/p)
+sm=Image.new('L',(N,N),0); ImageDraw.Draw(sm).polygon([(sx+x,sy+y) for x,y in zip(px,py)],fill=255)
+sg=np.array(sm.filter(ImageFilter.GaussianBlur(10*K)),np.float32)/255
+img+=sg[...,None]*np.array([255,170,50],np.float32)*0.25   # hafif ışıma
+smm=np.array(sm,np.float32)/255
+g=np.clip(1-np.hypot((xx-sx)/a,(yy-sy)/b)*0.9,0,1)
+gold=np.stack([236+19*g,176+44*g,56+60*g],-1)
+img=img*(1-smm[...,None])+gold*smm[...,None]
+# vinyet
+vg=1-0.35*np.clip((np.hypot(xx-N/2,yy-N/2)/(N*0.72))**2.2,0,1)
+img*=vg[...,None]
+full=Image.fromarray(np.clip(img,0,255).astype(np.uint8))
+full.save('kaynak_2048.png')
+for s in (512,192,180):
+    full.resize((s,s),Image.LANCZOS).save(f'icon_{s}.png')
+full.resize((180,180),Image.LANCZOS).save('apple-touch-icon.png')
