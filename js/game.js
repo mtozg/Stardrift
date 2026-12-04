@@ -7704,20 +7704,22 @@ const rankOf = xp => { let r = 0; for (let i = 0; i < RANKS.length; i++) if (xp 
     box.insertAdjacentHTML('beforeend', '<div class="sect">İstatistikler</div>' + I.satir.map(r => '<div class="line"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>').join('')); } catch (e) { console.warn(e); } };
 }
 
+// 1.69.15: oyunun hedef kare hızı 30 fps (Mehmet). Kalite koruyucusu 30 altında 3 ölçümde (6 sn) kaliteyi düşürür; dinamik çözünürlük 27 altında 2 ölçümde (2 sn) -0,15, 42 ve üstünde 3 ölçümde (3 sn) +0,1 (27–42 arası değişmez: titreşim yok)
+const FPS_HEDEF = 30; window.__fpsHedef = FPS_HEDEF;
 // ---- 1.69.14: dinamik çözünürlük. Kare süresine göre 3B sahnenin piksel oranı yumuşak aralıkta ayarlanır (telefon 1,25–2,0; tablet/bilgisayar 1,5–2,0; cihaz oranını aşmaz). Histerezis: 50 fps altı iki ölçümde 0,15 düşer, 57 fps üstü üç ölçümde 0,1 artar. 38 fps altını kalite koruyucusu yönetir (ilk o düşürür). Kapatma: ?drs=0
 window.__drs = (() => {
   let off = false; try { if (/[?&]drs=1/.test(location.search)) localStorage.removeItem('sd_drs'); if (/[?&]drs=0/.test(location.search)) localStorage.setItem('sd_drs', '0'); off = localStorage.getItem('sd_drs') === '0'; } catch (e) {}
   const phone = TOUCHX && !IPADX, lo0 = phone ? 1.25 : 1.5, hi0 = 2.0;
   const D = { on: !off, f: null, lo: lo0, hi: hi0, cur: 0,
     apply(dpr, sk){ if (!D.on) { D.cur = dpr; return dpr; } const dev = (window.devicePixelRatio || 1) * sk, hi = Math.min(hi0 * sk, dev), lo = Math.min(lo0 * sk, hi);
-      const base = Math.min(dpr, hi); if (D.f === null || D.q !== window.__qLevel){ D.f = base; D.q = window.__qLevel; }   /* kalite değişince (el ile ya da 38 fps koruyucusu) o kalitenin tavanından yeniden başlar */ D.lo = lo; D.hi = hi; D.f = Math.max(lo, Math.min(hi, D.f)); if (base < lo) D.f = base; D.cur = D.f; return D.f; } };
+      const base = Math.min(dpr, hi); if (D.f === null || D.q !== window.__qLevel){ D.f = base; D.q = window.__qLevel; }   /* kalite değişince (el ile ya da kalite koruyucusu) o kalitenin tavanından yeniden başlar */ D.lo = lo; D.hi = hi; D.f = Math.max(lo, Math.min(hi, D.f)); if (base < lo) D.f = base; D.cur = D.f; return D.f; } };
   let acc = 0, n = 0, hiN = 0, loN = 0, last = performance.now();
   const tick = now => { const dt = now - last; last = now; acc += dt; n++;
     if (acc > 1000){ const fps = n * 1000 / acc; acc = 0; n = 0;
       const busy = docked || paused || window.__menuOn || window.__hjOn || document.hidden;
       if (D.on && !busy && D.f !== null){
-        if (fps < 50 && fps >= 38){ hiN = 0; if (++loN >= 2 && D.f > D.lo + 1e-3){ loN = 0; D.f = Math.max(D.lo, D.f - 0.15); resize(); } }
-        else if (fps >= 57){ loN = 0; if (++hiN >= 3 && D.f < D.hi - 1e-3){ hiN = 0; D.f = Math.min(D.hi, D.f + 0.1); resize(); } }
+        if (fps < FPS_HEDEF - 3){ hiN = 0; if (++loN >= 2 && D.f > D.lo + 1e-3){ loN = 0; D.f = Math.max(D.lo, D.f - 0.15); resize(); } }
+        else if (fps >= FPS_HEDEF + 12){ loN = 0; if (++hiN >= 3 && D.f < D.hi - 1e-3){ hiN = 0; D.f = Math.min(D.hi, D.f + 0.1); resize(); } }
         else { loN = 0; hiN = 0; }
       } }
     requestAnimationFrame(tick); };
@@ -7734,7 +7736,7 @@ window.__qSet = (lv, manual) => { window.__qLevel = lv; try { localStorage.setIt
       const fps = frames * 1000 / acc; acc = 0; frames = 0;
       let manual = false; try { manual = localStorage.getItem('sd_qm') === '1'; } catch (e) {}
       const busy = docked || paused || window.__menuOn || window.__hjOn || document.hidden;
-      if (!busy && !manual && window.__qLevel > 0 && fps < 38 && (window.devicePixelRatio || 1) > QCAP[window.__qLevel - 1]){ if (++low >= 3){ low = 0; window.__qSet(window.__qLevel - 1, false); toast('Oyun akıcı kalsın diye görüntü kalitesi düşürüldü (Ayarlar > Görüntü kalitesi).', 3600); } }
+      if (!busy && !manual && window.__qLevel > 0 && fps < FPS_HEDEF && (window.devicePixelRatio || 1) > QCAP[window.__qLevel - 1]){ if (++low >= 3){ low = 0; window.__qSet(window.__qLevel - 1, false); toast('Oyun akıcı kalsın diye görüntü kalitesi düşürüldü (Ayarlar > Görüntü kalitesi).', 3600); } }
       else low = 0;
     }
     requestAnimationFrame(tick);
