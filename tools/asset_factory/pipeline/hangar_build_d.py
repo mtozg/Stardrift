@@ -38,6 +38,8 @@ def door_palette():
     return {k: tuple(int(max(0, min(255, c))) for c in v) for k, v in dict(rib=rib, wall=wall, wall2=wall2, lamp=lamp, brass=brass, haz=haz).items()}
 
 PAL = door_palette()
+OVR = {'ice': dict(brass=(104, 140, 156), haz=(138, 184, 200))}      # ice: pirinç/uyarı kapının buz-mavi çerçeve tonuna sabit (lamba turkuazından türemesin)
+PAL.update(OVR.get(ST, {}))
 print('PALET', ST, PAL)
 lampc = PAL['lamp']
 lightc = tuple(int(c * 0.45 + 255 * 0.55) for c in lampc)
