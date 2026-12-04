@@ -1,0 +1,7 @@
+# ast_demir — asteroit + cevher üretimi (ilk aday)
+- `ast_demir.glb` (0,53 MB): AST_demir_1..3_LOD0 (1500 üçgen) ve _LOD1 (400 üçgen), ORE_demir_1..3 (80 üçgen, ≤300). Tek malzeme/tek atlas: base 1024 + normal 1024 (yüksek poligon bake) + ORM 256 ≈ 11 MB GPU (RGBA8+mip). Atlas karoları: 1–3 varyantlar, 4 = cevher parçaları.
+- Yöntem: ikosfer (subdiv 6) + fbm kaydırma + 14 krater + elipsoid → Decimate (LOD0/LOD1) → smart UV → Cycles bake (normal + renk). Varyantlar farklı tohum/eksen oranı. `gen_ast_demir.py <çıktı>` yeniden üretir.
+- Instancing: her varyant+LOD tek mesh; oyun InstancedMesh ile aynı geometriyi tekrar kullanabilir (aynı malzeme → tek draw call/varyant).
+- `onizleme.png`: üst satır LOD0, alt satır LOD1, sağda cevher parçaları. `atlas_*.png`: kaynak dokular.
+## Dürüst notlar
+Cevher parçaları sade (80 üçgen facet kaya, turuncu-demir doku; kristal değil). Renk biraz soluk/gri-kahve, parıltı yok; asteroit ölçeği ve LOD geçiş mesafesi oyunda ayarlanmalı. Oyun içi kare yok. models/glb'ye konmadı, PR yok.
