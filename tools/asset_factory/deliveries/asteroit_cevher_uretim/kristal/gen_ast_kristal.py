@@ -58,7 +58,7 @@ def shape(dirs, vid):
     r = base + (ridge - 0.5) * 0.16
     # kraterler
     cr = np.zeros(len(dirs))
-    for _ in range(14):
+    for _ in range(22 if TUR == 'kristal' else 14):
         c = rng.normal(size=3); c /= np.linalg.norm(c)
         rad = rng.uniform(0.2, 0.5); dep = rng.uniform(0.08, 0.2)
         cos = dirs @ c; ang = np.arccos(np.clip(cos, -1, 1))
@@ -74,8 +74,8 @@ def shape(dirs, vid):
         lim = np.where(dn_ > 0.05, off / np.maximum(dn_, 0.05), 1e9)
         r = np.minimum(r * ax.max(), lim) / ax.max()
     r += (fbm(q * 14 + 3.3, 51 + vid, 3) - 0.5) * (0.06 if TUR == 'kristal' else 0.025) + (fbm(q * 34 + 1.1, 61 + vid, 2) - 0.5) * (0.035 if TUR == 'kristal' else 0.0)
-    ck = np.exp(-(np.abs(fbm(q * 4.2 + 60, 123 + vid, 3) - 0.5) / 0.018) ** 1.5)   # ince keskin çatlaklar
-    r -= (0.07 if TUR == 'kristal' else 0.04) * ck
+    ck = np.exp(-(np.abs(fbm(q * 4.2 + 60, 123 + vid, 3) - 0.5) / (0.03 if TUR == 'kristal' else 0.018)) ** 1.5)   # ince keskin çatlaklar
+    r -= (0.09 if TUR == 'kristal' else 0.04) * ck
     if PAL['shard'] > 0:
         cm = np.clip((fbm(q * 7 + 40 + vid, 91, 4) - 0.56) * 6, 0, 1) * (0.5 + 0.5 * np.clip((ridge - 0.5) * 3, 0, 1))
         r += PAL['shard'] * cm * (0.6 + 0.8 * ridge)
@@ -101,7 +101,8 @@ def build_hi(vid):
     col = rock * (1 - mix) + rust * mix
     col = col * (1 - iron[:, None]) + steel * iron[:, None]
     col = col * (0.5 + 0.7 * dark[:, None]) * (0.8 + 0.45 * ridge2[:, None])
-    col = col * (1 - 0.65 * ck2[:, None])
+    col = col * (1 - 0.8 * ck2[:, None])
+    col = col * (0.75 + 0.5 * np.clip(0.5 + cr2 * 5, 0, 1)[:, None]) * (0.9 + 0.2 * np.clip((ridge2 - 0.5) * 4, 0, 1)[:, None])      # krater içi koyu, kenar açık, tozlu sırtlar
     att = ob.data.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT')
     for i, c in enumerate(col):
         att.data[i].color = (*np.clip(c, 0, 1), 1)
@@ -137,7 +138,7 @@ def ore_chunk(vid):
     return ob
 
 
-def prism(bm, uvl, org, ax_, length, rad, sides, chamfer, strip=0, collar=False):
+def prism(bm, uvl, org, ax_, length, rad, sides, chamfer, strip=0, collar=False, broken=False):
     """altıgen kristal: taban halkası, gövde, (isteğe bağlı) pah halkası, sivri uç. UV: atlas karosu 4 (sağ alt); v = yükseklik (taban koyu -> uç parlak)"""
     a = Vector(ax_).normalized(); t = Vector((0, 0, 1)) if abs(a.z) < 0.9 else Vector((1, 0, 0))
     u_ = a.cross(t).normalized(); v_ = a.cross(u_).normalized()
@@ -145,10 +146,10 @@ def prism(bm, uvl, org, ax_, length, rad, sides, chamfer, strip=0, collar=False)
         return [bm.verts.new(Vector(org) + a * h + (u_ * math.cos(2 * math.pi * (i + rot) / sides) + v_ * math.sin(2 * math.pi * (i + rot) / sides)) * r) for i in range(sides)]
     rings = [(ring(-0.12 * length, rad), 0.0), (ring(0.74 * length, rad * 0.94), 0.62)]
     if chamfer: rings.append((ring(0.90 * length, rad * 0.58), 0.84))
-    apex = bm.verts.new(Vector(org) + a * length)
+    apex = bm.verts.new(Vector(org) + a * length * (0.86 if broken else 1.0) + (u_ * 0.55 * rad if broken else Vector((0, 0, 0))))
     def uvset(f, hs, ks):
         for lp, (h, k) in zip(f.loops, zip(hs, ks)):
-            lp[uvl].uv = (0.5 + 0.5 * ((strip + k) / 3.0), 0.5 * h)
+            lp[uvl].uv = (0.5 + 0.5 * ((strip + k) / 5.0), 0.5 * h)
     for (r0, h0), (r1, h1) in zip(rings, rings[1:]):
         for i in range(sides):
             j = (i + 1) % sides
@@ -158,7 +159,7 @@ def prism(bm, uvl, org, ax_, length, rad, sides, chamfer, strip=0, collar=False)
     for i in range(sides):
         j = (i + 1) % sides
         f = bm.faces.new([rl[i], rl[j], apex])
-        uvset(f, [hl, hl, 1.0], [i / sides, (i + 1) / sides, (i + 0.5) / sides])
+        uvset(f, [hl, hl, (0.5 if broken else 1.0)], [i / sides, (i + 1) / sides, (i + 0.5) / sides])
     if collar:   # kırık yuva: taban çevresinde koyu kaya yakası (kristal yüzeye yapışık durmasın)
         cb = ring(-0.16 * length, rad * 2.0, 0.5); ct = ring(0.14 * length, rad * 1.3, 0.5)
         for i in range(sides):
@@ -193,7 +194,7 @@ def add_crystals(obj, vid, lite):
             p1 = np.cross(d, t); p1 /= np.linalg.norm(p1); p2 = np.cross(d, p1)
             ax_ = d * math.cos(tilt) + (p1 * math.cos(ph) + p2 * math.sin(ph)) * math.sin(tilt)
             sc = [1.0, 0.78, 0.66, 0.52, 0.42][k]
-            prism(bm, uvl, base + (p1 * math.cos(ph + 1.0) + p2 * math.sin(ph + 1.0)) * (0.0 if k == 0 else 0.10) , ax_, 0.95 * sc * rng.uniform(0.9, 1.1), 0.165 * (0.55 + 0.45 * sc), 5 if lite else 6, not lite, int(rng.integers(0, 3)), (k == 0 and not lite))
+            prism(bm, uvl, base + (p1 * math.cos(ph + 1.0) + p2 * math.sin(ph + 1.0)) * (0.0 if k == 0 else 0.10) , ax_, 0.95 * sc * rng.uniform(0.9, 1.1), 0.165 * (0.55 + 0.45 * sc), 5 if lite else 6, not lite, int(rng.integers(0, 5)), (k == 0 and not lite), bool(rng.random() < 0.4))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bmesh.ops.triangulate(bm, faces=bm.faces)
     me = bpy.data.meshes.new('cr'); bm.to_mesh(me); bm.free()
@@ -217,7 +218,7 @@ def ore_crystal(vid):
         ang = rng.uniform(0, 6.28); tilt = rng.uniform(0.0, 0.7) if k else 0.0
         ax_ = np.array([math.sin(tilt) * math.cos(ang), math.sin(tilt) * math.sin(ang), math.cos(tilt)])
         sc = [1.0, 0.8, 0.65, 0.55, 0.45, 0.4][k]
-        prism(bm, uvl, np.array([rng.uniform(-0.2, 0.2), rng.uniform(-0.12, 0.12), 0.05]), ax_, 0.95 * sc, 0.17 * (0.6 + 0.4 * sc), 6, True, int(rng.integers(0, 3)), k == 0)
+        prism(bm, uvl, np.array([rng.uniform(-0.2, 0.2), rng.uniform(-0.12, 0.12), 0.05]), ax_, 0.95 * sc, 0.17 * (0.6 + 0.4 * sc), 6, True, int(rng.integers(0, 5)), k == 0, bool(rng.random() < 0.4))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bmesh.ops.triangulate(bm, faces=bm.faces)
     me = bpy.data.meshes.new(f'ore{vid}'); bm.to_mesh(me); bm.free()
@@ -262,7 +263,7 @@ for vid in range(3):
     # Blender görüntüsü alttan başlar: atlas satır 0 = üst
     def to_img(p): return (np.clip(p, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)[::-1] if False else None
     cs = (np.clip(pc, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)[::-1]
-    ns = (np.clip(0.5 + (pn - 0.5) * np.array([0.9, 0.9, 1.0]), 0, 1) * 255).astype(np.uint8)[::-1]      # kristal kayası: yumuşatılmış normal (ıslak/plastik parlaklık yok)
+    ns = (np.clip(0.5 + (pn - 0.5) * np.array([1.0, 1.0, 1.0]), 0, 1) * 255).astype(np.uint8)[::-1]      # kristal kayası: yumuşatılmış normal (ıslak/plastik parlaklık yok)
     atlas_base[r * TILE:(r + 1) * TILE, c * TILE:(c + 1) * TILE] = cs
     atlas_nrm[r * TILE:(r + 1) * TILE, c * TILE:(c + 1) * TILE] = ns
     # UV'yi atlas karosuna taşı (Blender v yukarı: üst satır r=0 -> v aralığı [1-(r+1)/2, 1-r/2])
@@ -282,13 +283,19 @@ hp = (1 - ys)                                   # karo içi: üst satır = uç (
 col0 = np.array([0.10, 0.008, 0.02]); col1 = np.array([0.62, 0.03, 0.08]); col2 = np.array([0.98, 0.30, 0.38])
 t_ = np.clip(hp, 0, 1)[..., None]
 cr_col = np.where(t_ < 0.6, col0 + (col1 - col0) * (t_ / 0.6), col1 + (col2 - col1) * ((t_ - 0.6) / 0.4))
-strip = np.floor(xs * 3).astype(int); facet = np.floor(xs * 18).astype(int); ff = (xs * 18) % 1.0
-fam = np.array([[0.0, 0.0, 0.0], [0.0, -0.02, 0.10], [0.20, 0.07, -0.04]])      # şerit tonu: yakut / karmin-magenta / turuncu-kırmızı
+NS = 5
+strip = np.floor(xs * NS).astype(int); facet = np.floor(xs * NS * 6).astype(int); ff = (xs * NS * 6) % 1.0
+fam = np.array([[0.0, 0.0, 0.0], [0.0, -0.02, 0.12], [0.22, 0.08, -0.04], [0.30, 0.22, 0.24], [-0.22, -0.01, 0.0]])   # yakut / karmin-magenta / turuncu-kırmızı / soluk pembe kuvars / koyu garnet
 cr_col = cr_col + fam[strip] * np.clip(t_, 0, 1)
-rngb = np.random.default_rng(5); shade = rngb.uniform(0.7, 1.2, 18)[facet]
-glow = 1.0 + 0.3 * (1 - np.abs(ff - 0.5) * 2) * np.clip(hp * 1.6, 0, 1)         # yüz ortasında iç parıltı
-streak = 0.82 + 0.36 * fbm(np.stack([xs.ravel() * 60, ys.ravel() * 4, np.full(xs.size, 4.0)], 1), 9, 3).reshape(TILE, TILE)
-cr_col = cr_col * (shade * streak * glow)[..., None]
+rngb = np.random.default_rng(5); shade = rngb.uniform(0.65, 1.2, NS * 6)[facet]
+glow = 1.0 + 0.3 * (1 - np.abs(ff - 0.5) * 2) * np.clip(hp * 1.6, 0, 1)
+streak = 0.78 + 0.44 * fbm(np.stack([xs.ravel() * 60, ys.ravel() * 4, np.full(xs.size, 4.0)], 1), 9, 3).reshape(TILE, TILE)
+cloud = 0.7 + 0.6 * fbm(np.stack([xs.ravel() * 18, ys.ravel() * 9, np.full(xs.size, 7.0)], 1), 21, 4).reshape(TILE, TILE)      # bulutlu inklüzyonlar
+cr_col = cr_col * (shade * streak * glow * cloud)[..., None]
+fr = (np.abs(hp - 0.5) < 0.04)                                                   # kırık uç bandı: mat, soluk
+cr_col[fr] = cr_col[fr] * 0.55 + 0.22 * np.array([0.9, 0.7, 0.7])
+crk = np.clip((0.5 - np.abs(fbm(np.stack([xs.ravel() * 14, ys.ravel() * 14, np.full(xs.size, 3.0)], 1), 31, 3).reshape(TILE, TILE) - 0.5) / 0.03), 0, 1) * 0.5 * (hp > 0.1)
+cr_col = cr_col * (1 - crk[..., None] * 0.8) + crk[..., None] * 0.15 * np.array([1.0, 0.8, 0.8])      # iç çatlaklar (açık çizgiler)
 dk = hp < 0.1
 cr_col[dk] = (np.array([0.10, 0.07, 0.08]) + 0.07 * ng[dk][:, None] * np.array([1.0, 0.7, 0.7]))      # kırık kaya / yuva (kırmızımsı koyu)
 atlas_base[r4 * TILE:(r4 + 1) * TILE, c4 * TILE:(c4 + 1) * TILE] = (np.clip(cr_col, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)
@@ -309,7 +316,7 @@ OS = 512
 sm_ = np.array(Image.fromarray(atlas_base).resize((OS, OS), Image.LANCZOS)).astype(np.float32) / 255.0
 mx_, mn_ = sm_.max(-1), sm_.min(-1); sat_ = (mx_ - mn_) / np.maximum(mx_, 1e-3)
 metal = np.clip((0.45 - sat_) * 3, 0, 1) * np.clip((mx_ - 0.45) * 5, 0, 1)
-orm = np.zeros((OS, OS, 3), np.float32); orm[..., 0] = 1; orm[..., 1] = 1.0 - 0.1 * metal; orm[:OS // 2, OS // 2:, 1] = 0.24; orm[..., 2] = 0.04 + PAL['metal'] * metal
+orm = np.zeros((OS, OS, 3), np.float32); orm[..., 0] = 1; orm[..., 1] = 1.0 - 0.1 * metal; orm[:OS // 2, OS // 2:, 1] = 0.34; orm[..., 2] = 0.04 + PAL['metal'] * metal
 orm_img = bpy.data.images.new('sd_ast_orm', OS, OS, alpha=False); orm_img.colorspace_settings.name = 'Non-Color'
 orm_img.pixels = np.concatenate([orm, np.ones((OS, OS, 1), np.float32)], -1).ravel().tolist(); orm_img.pack()
 mat = B.gltf_body_material('ast_' + TUR + '_atlas', base_img, orm_img, nm_img)

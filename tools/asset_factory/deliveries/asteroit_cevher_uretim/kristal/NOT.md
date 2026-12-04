@@ -13,3 +13,10 @@ Kontrolcü reddi: kristal demetleri kayıptı, 45 m'de dikenli gri top, cevher d
 3) Cevher: 190 → 236 üçgen (hedef 200–300 içinde): kaba kaya tabanı (renkli, düz plaka değil) + yaka + 6 kristal prizma. LOD0 1500 / LOD1 400 aynı; atlas ≈12,7 MB.
 4) Kanıt: once_sonra_oyun_yakin_11m.png ve _uzak_45m.png artık SOL = mevcut oyun modeli (origin/main models/glb/ast_kristal.glb, aynı kadraj ve ölçek), SAĞ = yeni. eski_oyun_modeli/ ham kareler. r2_onceki/ = bir önceki (QA'nın reddettiği) sürüm.
 Öz puan (a–g, ≈): 27/36. Dürüst: eski çizim-kaynaklı model hâlâ iç parıltı ve doğal demet yoğunluğunda öne geçiyor; yeni olanda demetler kayanın bir yüzünde toplu, kaya yüzeyi sade, kristaller hâlâ biraz "temiz" (bozulma/çatlak yok). Oyun içi kare yok (lookdev benzetimi).
+
+## Revize 4 (Yönetici/Mehmet: "kristal yönü doğru"; son tur yalnız eskitme ve malzeme)
+Korunan: kristal demetleri, prizma yapısı, LOD0 1500 / LOD1 400, cevher 236 üçgen (190+), atlas ≈12,7 MB. models/glb'ye YAZILMADI (onay bekleniyor).
+- Kaya: 22 krater (önce 14), daha geniş/derin çatlak ağı, kırık düzlemler görünür, krater içi koyu/kenar açık/tozlu sırt renklendirmesi, normal harita tam şiddet; yüzey tamamen mat (roughness 1,0), parlaklık yok.
+- Kristal: 5 ton ailesi (yakut, karmin-magenta, turuncu-kırmızı, soluk kuvars, koyu garnet), bulutlu inklüzyonlar, iç çatlak çizgileri, ~%40 prizmada kırık/yana kaymış uç (mat soluk kırık bandı), kristal parlaklığı biraz düşürüldü (roughness 0,34).
+- Görseller: once_sonra.png (eski | r3 | r4), once_sonra_oyun_yakin_11m.png / _uzak_45m.png (SOL mevcut oyun modeli, SAĞ yeni; aynı kadraj), r3_onceki/ bir önceki tur.
+- Dürüst: kaya silueti bu turda (rastgele akış değiştiği için) farklı çıktı; kristaller artık daha mat/koyu-pembe, eski modelin parlak iç ışığı yok; 45 m'de eski model hâlâ daha "demetli" okunuyor. Oyun içi kare yok (lookdev). Öz puan ≈29/36.
