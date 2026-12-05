@@ -2691,16 +2691,16 @@ const ART = {
 };
 // sisteme özgü gezegen görselleri (pmap_N, a4_pN) yalnızca o sisteme girince ya da oyun açıldıktan sonra arka planda yüklenir
 const LAZY = {}; let lazyAll = false;
-function lazyFlush(k){ const q = LAZY[k]; if (!q) return; delete LAZY[k]; q.forEach(a => loadArt(a[0], a[1], true)); }
-function loadArt(src, cb, now){
-  if (!now && !lazyAll){ const m = /\/(?:pmap_|a4_p)(\d)/.exec(src); if (m && +m[1] !== curSys){ (LAZY[m[1]] = LAZY[m[1]] || []).push([src, cb]); return; } }
+function lazyFlush(k){ const q = LAZY[k]; if (!q) return; delete LAZY[k]; q.forEach(a => loadArt(a[0], a[1], true, a[2])); }
+function loadArt(src, cb, now, err){   /* err: dosya yoksa/bozuksa çağrılır (1.69.33) */
+  if (!now && !lazyAll){ const m = /\/(?:pmap_|a4_p)(\d)/.exec(src); if (m && +m[1] !== curSys){ (LAZY[m[1]] = LAZY[m[1]] || []).push([src, cb, err]); return; } }
   const im = new Image();
   im.onload = () => {
     const t = new THREE.Texture(im); t.needsUpdate = true;
     t.anisotropy = (renderer.capabilities && renderer.capabilities.getMaxAnisotropy) ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 1;
     cb(t);
   };
-  im.onerror = () => {}; im.src = src;
+  im.onerror = () => { if (err) try { err(); } catch (e) {} }; im.src = src;
 }
 const FXART = { beam: 'assets/img/fxart_beam.webp', impact: 'assets/img/fxart_impact.webp', muzzle: 'assets/img/fxart_muzzle.webp', boom: 'assets/img/fxart_boom.webp' };
 let boomTex = null, impactTex = null;
@@ -4910,17 +4910,29 @@ function plApply(){
   const nm = PL_NMAP[k] || null; if (m.normalMap !== nm){ m.normalMap = nm; m.needsUpdate = true; }
   const gm = PL_GLOWMAP[k] || null;
   if (m.emissiveMap !== gm){ m.emissiveMap = gm; m.emissive.setHex(gm ? 0xffffff : 0x000000); m.emissiveIntensity = gm ? 1.6 : 0; m.needsUpdate = true; }
-  m.color.setScalar([0.9, 0.95, 0.72, 0.95][k] || 0.9);
+  m.color.setScalar(PL_V2[k] === 'v2' && PL_V2_RENK[k] != null ? PL_V2_RENK[k] : ([0.9, 0.95, 0.72, 0.95][k] || 0.9));   /* 1.69.35: v2 dokular eskiden açık, sistem başına ayrı çarpan */
   const cc = PL_CLOUD[k] || PL_CLOUD[0]; cloudMesh.visible = cc[3] > 0; cloudMesh.material.color.setRGB(cc[0], cc[1], cc[2]); cloudMesh.material.opacity = cc[3];
   if (!plAtmo) plAtmo = scene.children.find(o => o.isMesh && o.material && o.material.uniforms && o.material.uniforms.c && o.position.distanceTo(PLANET.pos) < 0.5);
   const g = PL_GLOW[k] || PL_GLOW[0]; if (plAtmo){ plAtmo.material.uniforms.c.value.setRGB(g[0] / 255, g[1] / 255, g[2] / 255); plAtmo.userData.noTint = true; }
   rockSys();
   PLANET.disc = true; const t = PL_DISC[k]; if (t){ ARTIMG.veyra = t.image; window.__plT = t; }
 }
+/* 1.69.33: gezegen v2 dokusu tüm sistemler için. Önce pmap_<N>_std (telefon) / pmap_<N>_hd (masaüstü) denenir;
+   dosya yoksa eski pmap_<N>.webp yüklenir (hata yok). Kabartma pmap_<N>_n.webp varsa kullanılır, yoksa sessizce atlanır.
+   Hepsi tembel yükleme: yalnız o sisteme girince ya da oyun açıldıktan sonra arka planda. */
+const PL_V2 = [];   /* sistem başına: 'v2' | 'eski' (test ve tanı için) */
+window.__plV2 = PL_V2;
+const PL_V2_RENK = { 3: 0.38 };   /* v2 küre renk çarpanı (yoksa eski değer). Zümrüt v2 ortalama ~142/255, eski ~47; AF önerisi 0,6–0,7 güneşli yüzde beyaza patladı, oyunda 0,35–0,40 doğal (1.69.35) */
+window.__plRenk = (k, v) => { PL_V2_RENK[k] = v; plApply(); };   /* test: önce-sonra karşılaştırma */
+function plHaritaYukle(i){
+  const al = (t, tur) => { t.anisotropy = 4; PL_MAP[i] = t; PL_V2[i] = tur; if (i === curSys) plApply(); };
+  loadArt('assets/img/pmap_' + i + PSUF + '.webp', t => al(t, 'v2'), false,
+    () => loadArt('assets/img/pmap_' + i + '.webp', t => al(t, 'eski'), true));
+  loadArt('assets/img/pmap_' + i + '_n.webp', t => { PL_NMAP[i] = t; if (i === curSys) plApply(); }, false, () => {});
+}
 ['p0', 'p1', 'p2', 'p3'].forEach((k, i) => {
   loadArt(A4[k], t => { t.encoding = THREE.sRGBEncoding; PL_DISC[i] = t; if (i === curSys) plApply(); });
-  loadArt('assets/img/pmap_' + i + (i === 0 ? PSUF : '') + '.webp', t => { t.anisotropy = 4; PL_MAP[i] = t; if (i === curSys) plApply(); });   /* 1.69.26: Veyra (sistem 0) AF v2 dokusu */
-  if (i === 0) loadArt('assets/img/pmap_0_n.webp', t => { PL_NMAP[0] = t; if (curSys === 0) plApply(); });
+  plHaritaYukle(i);
   if (i === 1 || i === 3) loadArt('assets/img/pmap_' + i + '_glow.webp', t => { PL_GLOWMAP[i] = t; if (i === curSys) plApply(); });
 });
 { const _aw = applyWorld; applyWorld = function(k){ _aw(k); plApply(); }; }
@@ -9021,7 +9033,7 @@ toast('Kokpitesin. Sarı işaret üssü gösteriyor. Kuşakta kaz, geri dön. Ç
   PL_CLOUD[4] = [1, 0.95, 0.85, 0.35]; PL_CLOUD[5] = [0.45, 0.4, 0.38, 0.55];
   for (const i of [4, 5]){
     loadArt('assets/img/a4_p' + i + '.webp', t => { t.encoding = THREE.sRGBEncoding; PL_DISC[i] = t; if (i === curSys) plApply(); });
-    loadArt('assets/img/pmap_' + i + '.webp', t => { t.anisotropy = 4; PL_MAP[i] = t; if (i === curSys) plApply(); });
+    plHaritaYukle(i);
   }
   loadArt('assets/img/pmap_5_glow.webp', t => { PL_GLOWMAP[5] = t; if (curSys === 5) plApply(); });
   // ana istasyonun görünümü: sisteme göre (üst + yan çizimden 3B)
