@@ -180,6 +180,8 @@ nm_img = mk('sd_ast_nrm', nrm8 / 255.0, True)
 orm_img = mk('sd_ast_orm', orm, True)
 em_img = mk('sd_ast_emit', (em ** 2.2), False)
 mat = B.gltf_body_material('ast_' + TUR + '_atlas', base_img, orm_img, nm_img, em_img)
+for _o in list(bpy.data.objects):
+    if _o.type == 'EMPTY' and _o.name.startswith('SD_ast_'): bpy.data.objects.remove(_o, do_unlink=True)   # .001 eki olmasın
 root = bpy.data.objects.new('SD_ast_' + TUR, None); bpy.context.scene.collection.objects.link(root)
 keep = []
 for src, tgt in news:
