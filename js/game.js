@@ -4910,7 +4910,7 @@ function plApply(){
   const nm = PL_NMAP[k] || null; if (m.normalMap !== nm){ m.normalMap = nm; m.needsUpdate = true; }
   const gm = PL_GLOWMAP[k] || null;
   if (m.emissiveMap !== gm){ m.emissiveMap = gm; m.emissive.setHex(gm ? 0xffffff : 0x000000); m.emissiveIntensity = gm ? 1.6 : 0; m.needsUpdate = true; }
-  m.color.setScalar([0.9, 0.95, 0.72, 0.95][k] || 0.9);
+  m.color.setScalar(PL_V2[k] === 'v2' && PL_V2_RENK[k] != null ? PL_V2_RENK[k] : ([0.9, 0.95, 0.72, 0.95][k] || 0.9));   /* 1.69.35: v2 dokular eskiden açık, sistem başına ayrı çarpan */
   const cc = PL_CLOUD[k] || PL_CLOUD[0]; cloudMesh.visible = cc[3] > 0; cloudMesh.material.color.setRGB(cc[0], cc[1], cc[2]); cloudMesh.material.opacity = cc[3];
   if (!plAtmo) plAtmo = scene.children.find(o => o.isMesh && o.material && o.material.uniforms && o.material.uniforms.c && o.position.distanceTo(PLANET.pos) < 0.5);
   const g = PL_GLOW[k] || PL_GLOW[0]; if (plAtmo){ plAtmo.material.uniforms.c.value.setRGB(g[0] / 255, g[1] / 255, g[2] / 255); plAtmo.userData.noTint = true; }
@@ -4922,6 +4922,8 @@ function plApply(){
    Hepsi tembel yükleme: yalnız o sisteme girince ya da oyun açıldıktan sonra arka planda. */
 const PL_V2 = [];   /* sistem başına: 'v2' | 'eski' (test ve tanı için) */
 window.__plV2 = PL_V2;
+const PL_V2_RENK = { 3: 0.38 };   /* v2 küre renk çarpanı (yoksa eski değer). Zümrüt v2 ortalama ~142/255, eski ~47; AF önerisi 0,6–0,7 güneşli yüzde beyaza patladı, oyunda 0,35–0,40 doğal (1.69.35) */
+window.__plRenk = (k, v) => { PL_V2_RENK[k] = v; plApply(); };   /* test: önce-sonra karşılaştırma */
 function plHaritaYukle(i){
   const al = (t, tur) => { t.anisotropy = 4; PL_MAP[i] = t; PL_V2[i] = tur; if (i === curSys) plApply(); };
   loadArt('assets/img/pmap_' + i + PSUF + '.webp', t => al(t, 'v2'), false,
