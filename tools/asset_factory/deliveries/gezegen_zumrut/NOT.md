@@ -8,3 +8,7 @@ Kıtasız, yoğun yeşil sis/bulut bantları (gaz-dev benzeri ama hafif), bulut 
 Üretim: gen_zumrut.py (3B gürültü, dikişsiz), önizleme render_globe.py (Blender Cycles, atmosfer kabuğu + parıltı). Oyun içi kare yok.
 ## Kararlar (Mehmet)
 1) A mı B mi (veya karışım)? 2) Bu gezegen hangisi: Verdan mı (ana görünen)? 3) Onaydan sonra: pmap_3 HD 2048×1024 + STD 1024×512 + normal + glow (v2 hattı), sonra sırayla 1 Kızıl Geçit, 2 Buzul Halka.
+
+## B onaylandı (Mehmet) — doku dosyaları hazır
+B_dokular/: pmap_3_hd.webp (2048×1024, masaüstü), pmap_3_std.webp (1024×512, telefon), pmap_3_n.webp (1024×512 kabartma; sis yoğunluğu + kristal sırtlar), pmap_3_glow.webp (1024×512; kristal parıltı, eski v1 parıltı ortalamasına yakın tutuldu). Oyundaki adlarla aynı (assets/img/pmap_3_*); assets/img'ye ve main'e YAZILMADI. Üretim: export_zumrut_B.py. Önce-sonra: once_sonra_zumrut_B.png (sol mevcut v1, sağ B; Blender, oyun içi kare yok).
+Dikkat (Lead): B albedo'su v1'den belirgin açık (sis bantları nane-beyaza varıyor). Oyunda küre rengi çarpanı (game.js plApply / color scalar) ve sis tint'i ile birlikte bakılmalı; gerekirse çarpan ~0.6–0.7'ye çekilmeli. Kıta/okyanus kalktı: yüzey etkileşimi (ör. Zümrüt'te kara/okyanus varsayan kod) yok sayıldı, doğrulanmadı.
