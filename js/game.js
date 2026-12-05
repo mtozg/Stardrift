@@ -49,6 +49,25 @@ const GR = (() => {
 window.__gr = GR;
 const renderer = new THREE.WebGLRenderer({ canvas: glc, antialias: GR.msaa });   /* tuvalin kendi kenar yumuşatması: sayfa açılırken seçilir */
 renderer.setClearColor(0x03050c);
+/* 1.69.32 DENEME (renk çıkışı): uzay sahnesi sRGB çıktı + ACES ton eşleme. Hangar/kokpit zaten böyle çiziliyordu; uzay doğrusal çıktıyla koyu-doygun (oyuncak) görünüyordu.
+   Aç/kapa: adres ?renk=0 (eski), ?renk=1 (yeni, varsayılan); pozlama ?pz=0.9 / 1.0 / 1.1. Test: window.__renkAyar(on, pz) */
+window.__renk = (() => { let on = true, pz = 1.0, uyum = true; try { const q = location.search; const m = /[?&]renk=([01])/.exec(q); if (m) on = m[1] === '1'; const z = /[?&]pz=([0-9.]+)/.exec(q); if (z) pz = Math.min(2, Math.max(0.3, +z[1] || 1)); const u = /[?&]uyum=([01])/.exec(q); if (u) uyum = u[1] === '1'; } catch (e) {} return { on, pz, uyum }; })();
+function renkUygula(){ const R = window.__renk; renderer.outputEncoding = R.on ? THREE.sRGBEncoding : THREE.LinearEncoding; renderer.toneMapping = R.on ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping; renderer.toneMappingExposure = R.pz; }
+renkUygula();
+/* uyum: oyunun kendi (GLB dışı) renk ve dokuları doğrusal çıktıya göre ayarlanmıştı; sRGB çıktıda soluk/sütlü görünmesinler diye bir kez dönüştürülür:
+   ışıksız malzemeler (gökyüzü, sprite, nokta, çizgi) ton eşlemesiz kalır; doğrusal işaretli renk dokuları sRGB sayılır; renkler sRGB→doğrusal çevrilir. GLB malzemelerine dokunulmaz (zaten sRGB). */
+const UNLIT = m => m.isMeshBasicMaterial || m.isSpriteMaterial || m.isPointsMaterial || m.isLineBasicMaterial;
+function renkUyum(root){
+  root.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : null; if (!ms) return;
+    for (const m of ms){ if (!m || m.userData.renkU || m.isShaderMaterial || m.isRawShaderMaterial) continue; m.userData.renkU = 1;
+      let glb = false; o.traverseAncestors(a => { if (a.userData && a.userData.glb) glb = true; }); if (o.userData.glb || (m.name && /^MAT_|_atlas$/.test(m.name))) glb = true; if (o.isInstancedMesh && /^AST_inst_/.test(o.name)) glb = true;
+      if (glb) continue;
+      if (UNLIT(m)) m.toneMapped = false;
+      if (m.color) m.color.convertSRGBToLinear(); if (m.emissive) m.emissive.convertSRGBToLinear();
+      for (const k of ['map', 'emissiveMap']){ const t = m[k]; if (t && t.encoding === THREE.LinearEncoding && !t.isDataTexture && !t.isRenderTargetTexture){ t.encoding = THREE.sRGBEncoding; t.needsUpdate = true; } }
+      m.needsUpdate = true; } });
+}
+let renkUyumT = 0;
 glc.addEventListener('webglcontextlost', e => { e.preventDefault(); try { toast('Grafik bağlamı kayboldu (cihaz belleği). Sayfayı yenile; olmazsa Ayarlar > Görüntü kalitesi > Performans.', 8000); } catch (er) {} });
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(70, 1, 1, 80000);
@@ -8366,7 +8385,13 @@ Object.assign(window.PICON, {"levha": "assets/img/picon_levha.webp", "devre": "a
 
 // ---- parlama (bloom): parlak şeyler (motor, lazer, patlama, kapı, güneş) etrafa ışık saçar. Yalnızca Yüksek kalitede.
 window.__bloomPref = (() => { try { return localStorage.getItem('sd_bloom') !== '0'; } catch (e) { return true; } })();
-let BLOOM = null;
+let BLOOM = null, BLOOM_OUT = null;
+/* 1.69.32 deneme: efekt zincirinde (bloom/keskinleştirme) sahne ara hedefe çizilir; ACES malzemelerde uygulanır (r128: ton eşleme hedeften bağımsız), sRGB dönüşümü yalnız ekrana çizimde yapıldığı için burada son adımda yapılır */
+const OUT_SHADER = { uniforms: { tDiffuse: { value: null } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv;'
+    + 'vec3 toSRGB(vec3 c){ c = clamp(c, 0.0, 1.0); return mix(pow(c, vec3(0.41666)) * 1.055 - vec3(0.055), c * 12.92, vec3(lessThanEqual(c, vec3(0.0031308)))); }'
+    + 'void main(){ vec4 c4 = texture2D(tDiffuse, vUv); gl_FragColor = vec4(toSRGB(c4.rgb), c4.a); }' };
 const bloomWanted = () => GR.bloom && window.__qLevel === 2 && !!THREE.UnrealBloomPass && !window.__noBloom;
 function bloomBuild(){
   try {
@@ -8375,6 +8400,7 @@ function bloomBuild(){
     const comp = new THREE.EffectComposer(renderer, rt); comp.setPixelRatio(DPR); comp.setSize(W, H);
     comp.addPass(new THREE.RenderPass(scene, camera));
     const bp = new THREE.UnrealBloomPass(new THREE.Vector2(W, H), 0.5, 0.35, 0.98);   /* 1.69.26: eşik 0,9 → 0,98: güneşli gezegen yüzleri (Orrin, Buzay) yapay parlama halesi yapmasın; lazer/alev yine parlar */ comp.addPass(bp);
+    if (window.__renk.on){ try { const out = new THREE.ShaderPass(OUT_SHADER); comp.addPass(out); BLOOM_OUT = out; } catch (e) {} }
     BLOOM = { comp, bp };
   } catch (e) { console.warn('bloom', e); window.__noBloom = true; BLOOM = null; }
 }
@@ -8399,6 +8425,7 @@ function postBuild(){
     if (renderer.capabilities.isWebGL2 && THREE.WebGLMultisampleRenderTarget){ rt = new THREE.WebGLMultisampleRenderTarget(sz.x, sz.y, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat }); rt.samples = TOUCHX ? 2 : 4; if (!GR.msaa) rt = undefined; }
     const comp = new THREE.EffectComposer(renderer, rt); comp.setPixelRatio(DPR); comp.setSize(W, H);
     comp.addPass(new THREE.RenderPass(scene, camera));
+    if (window.__renk.on){ try { comp.addPass(new THREE.ShaderPass(OUT_SHADER)); } catch (e) {} }   /* 1.69.32 deneme: sRGB dönüşümü, keskinleştirmeden önce */
     const cas = new THREE.ShaderPass(CAS_SHADER); comp.addPass(cas);
     POST = { comp, cas }; postTexel();
   } catch (e) { console.warn('cas', e); window.__noCas = true; POST = null; }
@@ -8406,7 +8433,9 @@ function postBuild(){
 function postTexel(){ const sz = renderer.getDrawingBufferSize(new THREE.Vector2()); const t = 1 / Math.max(1, sz.x), u = 1 / Math.max(1, sz.y);
   if (POST) POST.cas.uniforms.uTexel.value.set(t, u); if (BLOOM && BLOOM.cas) BLOOM.cas.uniforms.uTexel.value.set(t, u); }
 const _bloomResize0 = window.__bloomResize; window.__bloomResize = () => { _bloomResize0(); if (POST){ POST.comp.setPixelRatio(DPR); POST.comp.setSize(W, H); } postTexel(); };
+window.__renkAyar = (on, pz) => { const R = window.__renk; const o = R.on; R.on = !!on; if (pz) R.pz = pz; renkUygula(); if (o !== R.on){ BLOOM = null; BLOOM_OUT = null; POST = null; } };
 function renderMain(){
+  if (window.__renk.on){ renderer.toneMappingExposure = window.__renk.pz; if (window.__renk.uyum && --renkUyumT <= 0){ renkUyumT = 30; try { renkUyum(scene); } catch (e) {} } }
   if (bloomWanted()){ if (!BLOOM) bloomBuild(); if (BLOOM){ if (casWanted() && !BLOOM.cas){ try { BLOOM.cas = new THREE.ShaderPass(CAS_SHADER); BLOOM.comp.addPass(BLOOM.cas); postTexel(); } catch (e) { window.__noCas = true; } } if (BLOOM.cas) BLOOM.cas.enabled = casWanted(); BLOOM.comp.render(); return; } }
   if (casWanted()){ if (!POST) postBuild(); if (POST){ POST.comp.render(); return; } }
   renderer.setRenderTarget(null); renderer.render(scene, camera);
