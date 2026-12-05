@@ -139,6 +139,7 @@ def build_akbaba(spec, mats):
             es = [e for e in es if e.is_valid]
             if es:
                 bmesh.ops.subdivide_edges(bm, edges=es, cuts=c, use_grid_fill=True)
+    gxm = max(abs(f_.calc_center_median().x) for f_ in bm.faces)      # r2: bölge hesabı için
     for f in bm.faces:
         cb = f.calc_center_median(); gx, gy, gz = cb.x, cb.z, -cb.y
         cur = MATS[f.material_index]
@@ -150,13 +151,9 @@ def build_akbaba(spec, mats):
             elif gy < -0.1 and gz > 0.5:
                 f.material_index = SLOT['pir_gray2']
             else:
-                h = (int((gx + 4.0) / 0.55) * 73856093 ^ int((gz + 6.0) / 0.5) * 19349663 ^ int((gy + 2.0) / 0.4) * 83492791) % 16
-                if h in (0, 1, 2):
-                    f.material_index = SLOT['pir_gray2']
-                elif h == 3:
-                    f.material_index = SLOT['pir_orange']                              # turuncu yama paneli (az)
-                elif h == 4:
-                    f.material_index = SLOT['pir_titan']                               # bakım kapağı
+                # r2 (Mehmet: binlerce küçük plaka gibi): rastgele hash yamaları kaldırıldı; yalnız burun/kuyruk/alt bölge + tek uzun orta şerit
+                if abs(gx) < 0.22 * gxm and gy > 0.3:
+                    f.material_index = SLOT['pir_orange']                       # tek uzun sırt şeridi (vurgu)
     bm.to_mesh(core.data); bm.free()
     if P.get('bevel_m', 0) > 0:
         mb = core.modifiers.new('bev', 'BEVEL'); mb.width = P['bevel_m']; mb.segments = 2; mb.limit_method = 'ANGLE'; mb.angle_limit = math.radians(30)
@@ -323,6 +320,7 @@ def build_kurt(spec, mats):
             es = [e for e in es if e.is_valid]
             if es:
                 bmesh.ops.subdivide_edges(bm, edges=es, cuts=c, use_grid_fill=True)
+    gxm = max(abs(f_.calc_center_median().x) for f_ in bm.faces)      # r2: bölge hesabı için
     for f in bm.faces:
         cb = f.calc_center_median(); gx, gy, gz = cb.x, cb.z, -cb.y
         cur = MATS[f.material_index]
@@ -332,15 +330,11 @@ def build_kurt(spec, mats):
             elif gz < -3.9:
                 f.material_index = SLOT['pir_heat']
             elif gy < -0.1:
-                f.material_index = SLOT['pir_titan'] if int((gz + 6) / 0.8) % 2 else SLOT['pir_gray2']      # alt gövde: koyu kalkan şeritleri
+                f.material_index = SLOT['pir_gray2']      # alt gövde: koyu kalkan şeritleri
             else:
-                h = (int((gx + 4.0) / 0.55) * 73856093 ^ int((gz + 6.0) / 0.5) * 19349663 ^ int((gy + 2.0) / 0.4) * 83492791) % 16
-                if h in (0, 1, 2):
-                    f.material_index = SLOT['pir_gray'] if cur == 'pir_gray2' else SLOT['pir_gray2']
-                elif h in (3, 5, 6) or (P.get('acc_more') and h in (7, 8, 9)):          # acc_more: vurgu payı %10 → %15-20
-                    f.material_index = SLOT['pir_orange']
-                elif h == 4:
-                    f.material_index = SLOT['pir_titan']
+                # r2 (Mehmet: binlerce küçük plaka gibi): rastgele hash yamaları kaldırıldı; yalnız burun/kuyruk/alt bölge + tek uzun orta şerit
+                if abs(gx) < 0.22 * gxm and gy > 0.3:
+                    f.material_index = SLOT['pir_orange']                       # tek uzun sırt şeridi (vurgu)
     bm.to_mesh(core.data); bm.free()
     if P.get('bevel_m', 0) > 0:
         mb = core.modifiers.new('bev', 'BEVEL'); mb.width = P['bevel_m']; mb.segments = 2; mb.limit_method = 'ANGLE'; mb.angle_limit = math.radians(30)
@@ -482,6 +476,7 @@ def build_yagmaci(spec, mats):
             es = [e for e in es if e.is_valid]
             if es:
                 bmesh.ops.subdivide_edges(bm, edges=es, cuts=c, use_grid_fill=True)
+    gxm = max(abs(f_.calc_center_median().x) for f_ in bm.faces)      # r2: bölge hesabı için
     for f in bm.faces:
         cb = f.calc_center_median(); gx, gy, gz = cb.x, cb.z, -cb.y
         cur = MATS[f.material_index]
@@ -491,21 +486,11 @@ def build_yagmaci(spec, mats):
             elif gz < -4.1:
                 f.material_index = SLOT['pir_heat']
             elif gy < -0.15:
-                f.material_index = SLOT['pir_titan'] if int((gz + 6) / 0.8) % 2 else SLOT['pir_gray2']
+                f.material_index = SLOT['pir_gray2']
             else:
-                h = (int((gx + 4.0) / 0.55) * 73856093 ^ int((gz + 6.0) / 0.5) * 19349663 ^ int((gy + 2.0) / 0.4) * 83492791) % 11
-                if h in (0, 1):
-                    f.material_index = SLOT['pir_gray'] if cur == 'pir_gray2' else SLOT['pir_gray2']
-                elif h == 2:
-                    f.material_index = SLOT['pir_orange']
-                elif h == 3:
-                    f.material_index = SLOT['pir_titan']
-                elif h in (4, 5):
-                    f.material_index = SLOT['pir_white']                                   # eşleşmeyen yama plakalar (solmuş mavi)
-                elif h == 6:
-                    f.material_index = SLOT['pir_blue']                                    # (toz-kahve)
-                elif h == 7:
-                    f.material_index = SLOT['pir_yellow']                                  # (ağartılmış)
+                # r2 (Mehmet: binlerce küçük plaka gibi): rastgele hash yamaları kaldırıldı; yalnız burun/kuyruk/alt bölge + tek uzun orta şerit
+                if abs(gx) < 0.22 * gxm and gy > 0.3:
+                    f.material_index = SLOT['pir_orange']                       # tek uzun sırt şeridi (vurgu)
     bm.to_mesh(core.data); bm.free()
     if P.get('bevel_m', 0) > 0:
         mb = core.modifiers.new('bev', 'BEVEL'); mb.width = P['bevel_m']; mb.segments = 2; mb.limit_method = 'ANGLE'; mb.angle_limit = math.radians(30)
@@ -678,6 +663,7 @@ def build_generic(spec, mats, C):
             if es:
                 bmesh.ops.subdivide_edges(bm, edges=es, cuts=c, use_grid_fill=True)
     alt = C.get('alt', 'pir_gray2'); mainm = C.get('main', 'pir_gray'); acc = C.get('accent', 'pir_orange'); plain_nose = C.get('nose') == 'plain'
+    gxm = max(abs(f_.calc_center_median().x) for f_ in bm.faces)      # r2: bölge hesabı için
     for f in bm.faces:
         cb = f.calc_center_median(); gx, gy, gz = cb.x, cb.z, -cb.y
         cur = MATS[f.material_index]
@@ -687,15 +673,11 @@ def build_generic(spec, mats, C):
             elif gz < C['tail_z']:
                 f.material_index = SLOT['pir_heat']
             elif gy < -0.1:
-                f.material_index = SLOT['pir_titan'] if int((gz + 8) / 0.8) % 2 else SLOT[alt]
+                f.material_index = SLOT[alt]
             else:
-                h = (int((gx + 4.0) / 0.55) * 73856093 ^ int((gz + 8.0) / 0.5) * 19349663 ^ int((gy + 2.0) / 0.4) * 83492791) % 12
-                if h in (0, 1, 2):
-                    f.material_index = SLOT[alt] if cur == mainm else SLOT[mainm]
-                elif h in (3, 4) and C.get('acc_blocks', 1):
-                    f.material_index = SLOT[acc]                                       # büyük renk blokları (100–170 m okunur)
-                elif h == 5:
-                    f.material_index = SLOT['pir_titan']
+                # r2 (Mehmet: binlerce küçük plaka gibi): rastgele hash yamaları kaldırıldı; yalnız burun/kuyruk/alt bölge + tek uzun orta şerit
+                if abs(gx) < 0.22 * gxm and gy > 0.3 and C.get('acc_blocks', 1):
+                    f.material_index = SLOT[acc]                                # tek uzun sırt şeridi (vurgu)
     bm.to_mesh(core.data); bm.free()
     if P.get('bevel_m', 0) > 0:
         mb = core.modifiers.new('bev', 'BEVEL'); mb.width = P['bevel_m']; mb.segments = 2; mb.limit_method = 'ANGLE'; mb.angle_limit = math.radians(30)

@@ -7,35 +7,37 @@
   0.1119
  ],
  "rough": [
-  0.76,
-  0.92
+  0.3,
+  0.58
  ],
  "tone_var": [
-  0.9,
-  1.08
+  0.78,
+  1.12
  ],
  "cloud_scale": 2.0,
- "scratch": 0.7,
- "wear": 1.4,
+ "scratch": 0.4,
+ "wear": 1.2,
  "wear_color": [
   0.393,
   0.3715,
   0.3783
  ],
- "wear_radius": 0.014,
- "dirt": 0.7,
+ "wear_radius": 0.018,
+ "dirt": 0.35,
  "dirt_distance": 0.2,
- "bump": 0.03,
- "chips": 1.4,
+ "bump": 0.035,
+ "chips": 0.9,
  "chip_scale": 16.0,
  "chip_color": [
   0.0598,
   0.046,
   0.0504
  ],
- "grime": 1.0,
- "streaks": 1.0,
- "panels": 0.7,
- "panel_scale": 3.0,
- "_note": "NPC palet r3 (Dusman: koyu kirmizi (govde #5A4E52 altina inmez)) b #665A5E"
+ "grime": 0.45,
+ "streaks": 0.35,
+ "panels": 0.4,
+ "panel_scale": 3.4,
+ "_note": "NPC palet r3 (Dusman: koyu kirmizi (govde #5A4E52 altina inmez)) b #665A5E",
+ "brush": 0.1,
+ "_npc_yuzey": "r2: sahin/kasif yuzey duzeni (buyuk paneller, az plaka cizgisi, az kirik); taban renk korundu"
 }
