@@ -59,15 +59,17 @@ renkUygula();
 const UNLIT = m => m.isMeshBasicMaterial || m.isSpriteMaterial || m.isPointsMaterial || m.isLineBasicMaterial;
 function renkUyum(root){
   root.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : null; if (!ms) return;
-    for (const m of ms){ if (!m || m.userData.renkU || m.isShaderMaterial || m.isRawShaderMaterial) continue; m.userData.renkU = 1;
-      let glb = false; o.traverseAncestors(a => { if (a.userData && a.userData.glb) glb = true; }); if (o.userData.glb || (m.name && /^MAT_|_atlas$/.test(m.name))) glb = true; if (o.isInstancedMesh && /^AST_inst_/.test(o.name)) glb = true;
-      if (glb) continue;
-      if (UNLIT(m)) m.toneMapped = false;
-      if (m.color) m.color.convertSRGBToLinear(); if (m.emissive) m.emissive.convertSRGBToLinear();
-      for (const k of ['map', 'emissiveMap']){ const t = m[k]; if (t && t.encoding === THREE.LinearEncoding && !t.isDataTexture && !t.isRenderTargetTexture){ t.encoding = THREE.sRGBEncoding; t.needsUpdate = true; } }
-      m.needsUpdate = true; } });
+    for (const m of ms){ if (!m || m.isShaderMaterial || m.isRawShaderMaterial) continue;
+      if (m.userData.renkG === undefined){ let glb = false; o.traverseAncestors(a => { if (a.userData && a.userData.glb) glb = true; }); if (o.userData.glb || (m.name && /^MAT_|_atlas$/.test(m.name))) glb = true; if (o.isInstancedMesh && /^AST_inst_/.test(o.name)) glb = true; m.userData.renkG = glb; }
+      if (m.userData.renkG) continue;
+      if (!m.userData.renkU){ m.userData.renkU = 1; if (UNLIT(m)) m.toneMapped = false;
+        if (!m.userData.renkElle){ if (m.color) m.color.convertSRGBToLinear(); if (m.emissive) m.emissive.convertSRGBToLinear(); }   /* renkElle: rengi oyun kodu atar ve rkC ile kendisi çevirir (gezegen, bulut) */
+        m.needsUpdate = true; }
+      /* 1.69.41: dokular her taramada denetlenir: sonradan takılan doku (gezegen v2, sistem değişimi) da sRGB okunsun */
+      for (const k of ['map', 'emissiveMap']){ const t = m[k]; if (t && t.encoding === THREE.LinearEncoding && !t.isDataTexture && !t.isRenderTargetTexture){ t.encoding = THREE.sRGBEncoding; t.needsUpdate = true; m.needsUpdate = true; } } } });
 }
 let renkUyumT = 0;
+const rkC = c => { if (window.__renk && window.__renk.on && c && c.convertSRGBToLinear) c.convertSRGBToLinear(); return c; };   /* 1.69.41: oyun kodunun atadığı rengi doğrusal çıkışa çevirir (aynı görünüm) */
 glc.addEventListener('webglcontextlost', e => { e.preventDefault(); try { toast('Grafik bağlamı kayboldu (cihaz belleği). Sayfayı yenile; olmazsa Ayarlar > Görüntü kalitesi > Performans.', 8000); } catch (er) {} });
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(70, 1, 1, 80000);
@@ -2885,7 +2887,7 @@ loadArt(A3.harabe, t => {
   m.position.copy(P.pos); m.rotation.z = key === 'mars' ? 0.42 : -0.2; m.userData.noTint = true; scene.add(m); geceGunduz(m.material);
   atmosphere(P.r * 1.05, glow, P.pos, P.r);
   loadArt('assets/img/' + mk + '_n.webp', t => { m.material.normalMap = t; m.material.needsUpdate = true; });   /* 1.69.26: AF kabartma dokusu */
-  loadArt('assets/img/' + mk + PSUF + '.webp', t => { t.anisotropy = 4; m.material.map = t; m.material.color.setScalar(key === 'mars' ? 0.88 : 0.52); m.material.needsUpdate = true; });
+  loadArt('assets/img/' + mk + PSUF + '.webp', t => { t.anisotropy = 4; m.material.map = t; m.material.color.setScalar(key === 'mars' ? 0.88 : 0.52); rkC(m.material.color); m.material.userData.renkElle = 1; m.material.needsUpdate = true; });
   loadArt(A3[key], t => { ARTIMG[key] = t.image; });
   const sp = key === 'mars' ? 0.008 : 0.012; EXTRA.push(dt => { m.rotation.y += dt * sp; });
 });
@@ -4951,9 +4953,9 @@ function plApply(){
   const nm = PL_NMAP[k] || null; if (m.normalMap !== nm){ m.normalMap = nm; m.needsUpdate = true; }
   const gm = PL_GLOWMAP[k] || null;
   if (m.emissiveMap !== gm){ m.emissiveMap = gm; m.emissive.setHex(gm ? 0xffffff : 0x000000); m.emissiveIntensity = gm ? 1.6 : 0; m.needsUpdate = true; }
-  m.color.setScalar(PL_V2[k] === 'v2' && PL_V2_RENK[k] != null ? PL_V2_RENK[k] : ([0.9, 0.95, 0.72, 0.95][k] || 0.9));   /* 1.69.35: v2 dokular eskiden açık, sistem başına ayrı çarpan */
-  const cc = PL_CLOUD[k] || PL_CLOUD[0]; cloudMesh.visible = cc[3] > 0; cloudMesh.material.color.setRGB(cc[0], cc[1], cc[2]); cloudMesh.material.opacity = cc[3];
-  bulutUst.visible = cc[3] > 0; bulutUst.material.color.setRGB(cc[0], cc[1], cc[2]); bulutUst.material.opacity = 0.2 + cc[3] * 0.25;
+  m.color.setScalar(PL_V2[k] === 'v2' && PL_V2_RENK[k] != null ? PL_V2_RENK[k] : ([0.9, 0.95, 0.72, 0.95][k] || 0.9)); rkC(m.color); m.userData.renkElle = 1;   /* 1.69.35: v2 dokular eskiden açık, sistem başına ayrı çarpan */
+  const cc = PL_CLOUD[k] || PL_CLOUD[0]; cloudMesh.visible = cc[3] > 0; cloudMesh.material.color.setRGB(cc[0], cc[1], cc[2]); rkC(cloudMesh.material.color); cloudMesh.material.userData.renkElle = 1; cloudMesh.material.opacity = cc[3];
+  bulutUst.visible = cc[3] > 0; bulutUst.material.color.setRGB(cc[0], cc[1], cc[2]); rkC(bulutUst.material.color); bulutUst.material.userData.renkElle = 1; bulutUst.material.opacity = 0.2 + cc[3] * 0.25;
   if (!plAtmo) plAtmo = scene.children.find(o => o.isMesh && o.material && o.material.uniforms && o.material.uniforms.c && o.position.distanceTo(PLANET.pos) < 0.5);
   const g = PL_GLOW[k] || PL_GLOW[0]; if (plAtmo){ plAtmo.material.uniforms.c.value.setRGB(g[0] / 255, g[1] / 255, g[2] / 255); plAtmo.userData.noTint = true; }
   rockSys();
