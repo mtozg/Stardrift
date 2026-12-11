@@ -266,15 +266,31 @@ function atmosphere(radius, color, pos, inner){
     vertexShader: 'varying vec3 vW; varying vec3 vC; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vC = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
     fragmentShader: 'uniform vec3 c; uniform float R; uniform float Ra; uniform vec3 sun; uniform float k; varying vec3 vW; varying vec3 vC;' +
       'void main(){ vec3 cen = vC; vec3 d = normalize(vW - cameraPosition); vec3 oc = cen - cameraPosition; float t = max(dot(oc, d), 0.0); vec3 cp = cameraPosition + d * t - cen; float b = length(cp);' +
-      ' float g; if (b > R){ float h = clamp((b - R) / (Ra - R), 0.0, 1.0); g = (1.0 - h) * (1.0 - h) * (1.0 - h); } else { float x = b / R; g = 0.45 * pow(x, 10.0); }' +
-      ' vec3 n = cp / max(b, 1e-3); float l = smoothstep(-0.35, 0.45, dot(n, sun));' +
-      ' gl_FragColor = vec4(c * (g * l * k), 1.0); }',
+      ' float g; if (b > R){ float h = clamp((b - R) / (Ra - R), 0.0, 1.0); g = (1.0 - h) * (1.0 - h) * (1.0 - h); } else { float x = b / R; g = 0.3 * pow(x, 16.0); }' +
+      ' vec3 n = cp / max(b, 1e-3); float ns = dot(n, sun); float l = smoothstep(-0.3, 0.45, ns);' +
+      ' float tw = exp(-pow((ns - 0.02) / 0.2, 2.0)); vec3 col = mix(c, vec3(1.0, 0.62, 0.4), tw * 0.45);' +   /* 1.69.37: gece-gündüz sınırında ince sıcak ton */
+      ' gl_FragColor = vec4(col * (g * l * k), 1.0); }',
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
   }));
   m.position.copy(pos); m.userData.atmo = true; scene.add(m); return m;
 }
 
-let planetMesh, cloudMesh, moonMesh, giantMesh, ringMesh, moonAng = 1.2;
+/* 1.69.37 (gezegen gerçekliği, sis yok): gündüz tarafı aydınlık, gece tarafı karanlık, sınırda ince sıcak ışık halkası.
+   Standart malzemeye eklenir; ışıma dokusu (şehir/lav ışığı) çoğunlukla gece tarafında görünür. gece: gece tarafı ışık çarpanı, halka: sınır ışığı gücü. */
+function geceGunduz(mat, o){
+  o = o || {}; mat.userData.gg = { uSun: { value: sunDir }, uGece: { value: o.gece != null ? o.gece : 0.3 }, uHalka: { value: o.halka != null ? o.halka : 0.06 } };
+  mat.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, mat.userData.gg);
+    sh.vertexShader = 'varying vec3 vGN;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vGN = normalize(mat3(modelMatrix) * objectNormal);');
+    sh.fragmentShader = 'uniform vec3 uSun; uniform float uGece; uniform float uHalka; varying vec3 vGN;\n' + sh.fragmentShader.replace('#include <tonemapping_fragment>',
+      '{ float ndl = dot(normalize(vGN), uSun); float gun = smoothstep(-0.22, 0.3, ndl); vec3 isik = gl_FragColor.rgb - totalEmissiveRadiance;'
+      + ' gl_FragColor.rgb = isik * mix(uGece, 1.0, gun) + totalEmissiveRadiance * (1.0 - 0.6 * gun);'
+      + ' float h = exp(-pow((ndl + 0.01) / 0.045, 2.0)); gl_FragColor.rgb += vec3(1.0, 0.7, 0.5) * h * uHalka * gl_FragColor.a; }\n#include <tonemapping_fragment>');
+  };
+  mat.customProgramCacheKey = () => 'gg1'; mat.needsUpdate = true; return mat;
+}
+window.__gg = o => { const set = m => { if (m && m.userData && m.userData.gg){ if (o.gece != null) m.userData.gg.uGece.value = o.gece; if (o.halka != null) m.userData.gg.uHalka.value = o.halka; } }; scene.traverse(x => { if (x.material) set(x.material); }); };   /* test */
+let planetMesh, cloudMesh, bulutUst, moonMesh, giantMesh, ringMesh, moonAng = 1.2;
 {
   const mix = (a, b, t) => a + (b - a) * t;
   planetMesh = new THREE.Mesh(new THREE.SphereGeometry(PLANET.r, 64, 48), new THREE.MeshStandardMaterial({
@@ -289,6 +305,12 @@ let planetMesh, cloudMesh, moonMesh, giantMesh, ringMesh, moonAng = 1.2;
     map: sphereTex(512, 256, (x, y, z) => [255, 255, 255, clamp((fbm(x * 3.2, y * 3.2 + 7, z * 3.2, 5) - 0.5) * 3.4, 0, 0.92) * 255]),
     transparent: true, roughness: 1, depthWrite: false }));
   cloudMesh.position.copy(PLANET.pos); scene.add(cloudMesh);
+  /* 1.69.37: üst bulut katmanı: enlem boyunca uzanan yumuşak şeritler, alttakinden biraz hızlı döner; kutuplara doğru söner */
+  bulutUst = new THREE.Mesh(new THREE.SphereGeometry(PLANET.r * 1.024, 64, 48), new THREE.MeshStandardMaterial({
+    alphaMap: sphereTex(384, 192, (x, y, z) => { const w = fbm(x * 1.3 + 11, y * 1.3, z * 1.3, 3); const b = fbm(x * 1.7 + w * 1.5, y * 9 + w * 2.4, z * 1.7, 4); const a = clamp((b - 0.5) * 2.4, 0, 1) * (1 - Math.pow(Math.abs(y), 3)) * 255; return [a, a, a, 255]; }),
+    color: 0xffffff, transparent: true, opacity: 0.3, roughness: 1, depthWrite: false }));
+  bulutUst.position.copy(PLANET.pos); bulutUst.rotation.z = 0.08; scene.add(bulutUst);
+  geceGunduz(planetMesh.material); geceGunduz(cloudMesh.material, { gece: 0.2, halka: 0.04 }); geceGunduz(bulutUst.material, { gece: 0.18, halka: 0.04 });
   atmosphere(PLANET.r * 1.06, 0x6fb8ff, PLANET.pos, PLANET.r);
 
   moonMesh = new THREE.Mesh(new THREE.SphereGeometry(MOON.r, 40, 30), new THREE.MeshStandardMaterial({
@@ -301,7 +323,7 @@ let planetMesh, cloudMesh, moonMesh, giantMesh, ringMesh, moonAng = 1.2;
       const w = fbm(x * 2, y * 5, z * 2, 3), b = Math.sin(y * 16 + w * 5) * 0.5 + 0.5, a = Math.sin(y * 37 + w * 9) * 0.5 + 0.5;
       return [mix(222, 150, b) + 18 * a, mix(184, 98, b), mix(140, 62, b) + 20 * a];
     }), roughness: 1 }));
-  giantMesh.position.copy(GIANT.pos); scene.add(giantMesh);
+  giantMesh.position.copy(GIANT.pos); scene.add(giantMesh); geceGunduz(giantMesh.material, { halka: 0.05 });
   atmosphere(GIANT.r * 1.045, 0xffc58a, GIANT.pos, GIANT.r);
   // halkalar
   const rc = document.createElement('canvas'); rc.width = 512; rc.height = 8; const rx = rc.getContext('2d');
@@ -1437,7 +1459,7 @@ function update(dt){
   }
   sky.position.copy(rig.position);
   for (let _q57 = 0, f; _q57 < EXTRA.length && ((f = EXTRA[_q57]), true); _q57++) f(dt);
-  planetMesh.rotation.y += dt * 0.01; cloudMesh.rotation.y += dt * 0.014; giantMesh.rotation.y += dt * 0.006;
+  planetMesh.rotation.y += dt * 0.01; cloudMesh.rotation.y += dt * 0.014; bulutUst.rotation.y += dt * 0.019; giantMesh.rotation.y += dt * 0.006;
   moonAng += dt * 0.01;
   moonMesh.position.set(PLANET.pos.x + Math.cos(moonAng) * 2300, PLANET.pos.y + Math.sin(moonAng * 1.7) * 300, PLANET.pos.z + Math.sin(moonAng) * 2300);
   for (let _q18 = 0; _q18 < asteroids.length; _q18++){ const a = asteroids[_q18]; a.pos.addScaledVector(a.vel, dt); a.mesh.rotation.x += a.spin.x * dt; a.mesh.rotation.y += a.spin.y * dt; a.mesh.rotation.z += a.spin.z * dt; if (a.mesh.isSprite) a.mesh.material.rotation += a.spin.z * dt * 0.35; if (a.heat > 0){ a.heat -= dt; if (a.heat <= 0){ if (a.mesh.isSprite) a.mesh.material.color.setHex(0xffffff); else a.mesh.material = astMat[a.type]; } } }
@@ -2691,16 +2713,16 @@ const ART = {
 };
 // sisteme özgü gezegen görselleri (pmap_N, a4_pN) yalnızca o sisteme girince ya da oyun açıldıktan sonra arka planda yüklenir
 const LAZY = {}; let lazyAll = false;
-function lazyFlush(k){ const q = LAZY[k]; if (!q) return; delete LAZY[k]; q.forEach(a => loadArt(a[0], a[1], true)); }
-function loadArt(src, cb, now){
-  if (!now && !lazyAll){ const m = /\/(?:pmap_|a4_p)(\d)/.exec(src); if (m && +m[1] !== curSys){ (LAZY[m[1]] = LAZY[m[1]] || []).push([src, cb]); return; } }
+function lazyFlush(k){ const q = LAZY[k]; if (!q) return; delete LAZY[k]; q.forEach(a => loadArt(a[0], a[1], true, a[2])); }
+function loadArt(src, cb, now, err){   /* err: dosya yoksa/bozuksa çağrılır (1.69.33) */
+  if (!now && !lazyAll){ const m = /\/(?:pmap_|a4_p)(\d)/.exec(src); if (m && +m[1] !== curSys){ (LAZY[m[1]] = LAZY[m[1]] || []).push([src, cb, err]); return; } }
   const im = new Image();
   im.onload = () => {
     const t = new THREE.Texture(im); t.needsUpdate = true;
     t.anisotropy = (renderer.capabilities && renderer.capabilities.getMaxAnisotropy) ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 1;
     cb(t);
   };
-  im.onerror = () => {}; im.src = src;
+  im.onerror = () => { if (err) try { err(); } catch (e) {} }; im.src = src;
 }
 const FXART = { beam: 'assets/img/fxart_beam.webp', impact: 'assets/img/fxart_impact.webp', muzzle: 'assets/img/fxart_muzzle.webp', boom: 'assets/img/fxart_boom.webp' };
 let boomTex = null, impactTex = null;
@@ -2841,7 +2863,7 @@ loadArt(A3.harabe, t => {
 // yeni gezegenler: düz haritadan dönen küreler (güneşle aydınlanır)
 [[PLANET2, 'mars', 'pmap_mars', 0xff9a64], [PLANET3, 'buzay', 'pmap_buzay', 0xaad2ff]].forEach(([P, key, mk, glow]) => {
   const m = new THREE.Mesh(new THREE.SphereGeometry(P.r, 64, 48), new THREE.MeshStandardMaterial({ color: 0x8a8a8a, roughness: 0.95, metalness: 0 }));
-  m.position.copy(P.pos); m.rotation.z = key === 'mars' ? 0.42 : -0.2; m.userData.noTint = true; scene.add(m);
+  m.position.copy(P.pos); m.rotation.z = key === 'mars' ? 0.42 : -0.2; m.userData.noTint = true; scene.add(m); geceGunduz(m.material);
   atmosphere(P.r * 1.05, glow, P.pos, P.r);
   loadArt('assets/img/' + mk + '_n.webp', t => { m.material.normalMap = t; m.material.needsUpdate = true; });   /* 1.69.26: AF kabartma dokusu */
   loadArt('assets/img/' + mk + PSUF + '.webp', t => { t.anisotropy = 4; m.material.map = t; m.material.color.setScalar(key === 'mars' ? 0.88 : 0.52); m.material.needsUpdate = true; });
@@ -4903,24 +4925,37 @@ const A4 = {"p0": "assets/img/a4_p0.webp", "p1": "assets/img/a4_p1.webp", "p2": 
 const PL_NMAP = [], PL_DISC = [], PL_MAP = [], PL_GLOWMAP = [], PL_GLOW = [[110, 170, 255], [255, 140, 90], [170, 220, 255], [90, 230, 180]];
 const PL_CLOUD = [[1, 1, 1, 0.92], [0.55, 0.45, 0.4, 0.0], [0.9, 0.95, 1, 0.35], [0.75, 0.95, 0.8, 0.45]];
 let plAtmo = null;
-planetMesh.userData.noTint = true; cloudMesh.userData.noTint = true;
+planetMesh.userData.noTint = true; cloudMesh.userData.noTint = true; bulutUst.userData.noTint = true;
 function plApply(){
   const k = curSys, mp = PL_MAP[k], m = planetMesh.material;
   if (mp && m.map !== mp){ m.map = mp; m.needsUpdate = true; }
   const nm = PL_NMAP[k] || null; if (m.normalMap !== nm){ m.normalMap = nm; m.needsUpdate = true; }
   const gm = PL_GLOWMAP[k] || null;
   if (m.emissiveMap !== gm){ m.emissiveMap = gm; m.emissive.setHex(gm ? 0xffffff : 0x000000); m.emissiveIntensity = gm ? 1.6 : 0; m.needsUpdate = true; }
-  m.color.setScalar([0.9, 0.95, 0.72, 0.95][k] || 0.9);
+  m.color.setScalar(PL_V2[k] === 'v2' && PL_V2_RENK[k] != null ? PL_V2_RENK[k] : ([0.9, 0.95, 0.72, 0.95][k] || 0.9));   /* 1.69.35: v2 dokular eskiden açık, sistem başına ayrı çarpan */
   const cc = PL_CLOUD[k] || PL_CLOUD[0]; cloudMesh.visible = cc[3] > 0; cloudMesh.material.color.setRGB(cc[0], cc[1], cc[2]); cloudMesh.material.opacity = cc[3];
+  bulutUst.visible = cc[3] > 0; bulutUst.material.color.setRGB(cc[0], cc[1], cc[2]); bulutUst.material.opacity = 0.2 + cc[3] * 0.25;
   if (!plAtmo) plAtmo = scene.children.find(o => o.isMesh && o.material && o.material.uniforms && o.material.uniforms.c && o.position.distanceTo(PLANET.pos) < 0.5);
   const g = PL_GLOW[k] || PL_GLOW[0]; if (plAtmo){ plAtmo.material.uniforms.c.value.setRGB(g[0] / 255, g[1] / 255, g[2] / 255); plAtmo.userData.noTint = true; }
   rockSys();
   PLANET.disc = true; const t = PL_DISC[k]; if (t){ ARTIMG.veyra = t.image; window.__plT = t; }
 }
+/* 1.69.33: gezegen v2 dokusu tüm sistemler için. Önce pmap_<N>_std (telefon) / pmap_<N>_hd (masaüstü) denenir;
+   dosya yoksa eski pmap_<N>.webp yüklenir (hata yok). Kabartma pmap_<N>_n.webp varsa kullanılır, yoksa sessizce atlanır.
+   Hepsi tembel yükleme: yalnız o sisteme girince ya da oyun açıldıktan sonra arka planda. */
+const PL_V2 = [];   /* sistem başına: 'v2' | 'eski' (test ve tanı için) */
+window.__plV2 = PL_V2;
+const PL_V2_RENK = { 1: 0.85, 2: 0.53, 3: 0.38 };   /* 1.69.40: Kızıl v2 ort. 61 (eski 55): 0,95 sıcak patladı, 0,85; Buzul v2 ort. 200 (eski 147): 0,53 */   /* v2 küre renk çarpanı (yoksa eski değer). Zümrüt v2 ortalama ~142/255, eski ~47; AF önerisi 0,6–0,7 güneşli yüzde beyaza patladı, oyunda 0,35–0,40 doğal (1.69.35) */
+window.__plRenk = (k, v) => { PL_V2_RENK[k] = v; plApply(); };   /* test: önce-sonra karşılaştırma */
+function plHaritaYukle(i){
+  const al = (t, tur) => { t.anisotropy = 4; PL_MAP[i] = t; PL_V2[i] = tur; if (i === curSys) plApply(); };
+  loadArt('assets/img/pmap_' + i + PSUF + '.webp', t => al(t, 'v2'), false,
+    () => loadArt('assets/img/pmap_' + i + '.webp', t => al(t, 'eski'), true));
+  loadArt('assets/img/pmap_' + i + '_n.webp', t => { PL_NMAP[i] = t; if (i === curSys) plApply(); }, false, () => {});
+}
 ['p0', 'p1', 'p2', 'p3'].forEach((k, i) => {
   loadArt(A4[k], t => { t.encoding = THREE.sRGBEncoding; PL_DISC[i] = t; if (i === curSys) plApply(); });
-  loadArt('assets/img/pmap_' + i + (i === 0 ? PSUF : '') + '.webp', t => { t.anisotropy = 4; PL_MAP[i] = t; if (i === curSys) plApply(); });   /* 1.69.26: Veyra (sistem 0) AF v2 dokusu */
-  if (i === 0) loadArt('assets/img/pmap_0_n.webp', t => { PL_NMAP[0] = t; if (curSys === 0) plApply(); });
+  plHaritaYukle(i);
   if (i === 1 || i === 3) loadArt('assets/img/pmap_' + i + '_glow.webp', t => { PL_GLOWMAP[i] = t; if (i === curSys) plApply(); });
 });
 { const _aw = applyWorld; applyWorld = function(k){ _aw(k); plApply(); }; }
@@ -9021,7 +9056,7 @@ toast('Kokpitesin. Sarı işaret üssü gösteriyor. Kuşakta kaz, geri dön. Ç
   PL_CLOUD[4] = [1, 0.95, 0.85, 0.35]; PL_CLOUD[5] = [0.45, 0.4, 0.38, 0.55];
   for (const i of [4, 5]){
     loadArt('assets/img/a4_p' + i + '.webp', t => { t.encoding = THREE.sRGBEncoding; PL_DISC[i] = t; if (i === curSys) plApply(); });
-    loadArt('assets/img/pmap_' + i + '.webp', t => { t.anisotropy = 4; PL_MAP[i] = t; if (i === curSys) plApply(); });
+    plHaritaYukle(i);
   }
   loadArt('assets/img/pmap_5_glow.webp', t => { PL_GLOWMAP[5] = t; if (curSys === 5) plApply(); });
   // ana istasyonun görünümü: sisteme göre (üst + yan çizimden 3B)

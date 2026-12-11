@@ -52,8 +52,9 @@
     root.traverse(function(o){ if (!o.isMesh || !o.material) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(function(m){ if (m.isMeshStandardMaterial && !m.envMap){ m.envMap = env; m.envMapIntensity = 1.2; if (!m.metalnessMap) m.metalness = Math.min(m.metalness, 0.4); m.needsUpdate = true; } }); });   /* tam metal (1,0) + koyu uzay haritası = simsiyah: yansıma haritası + metalliği 0,4'e indirme (oyun içi 4 değişken denemesinde okunur biçim veren en sade ayar) */
   }
   /* kaya: metal değil (ORM haritasındaki metal kanalı yüzünden koyu/siyah çıkıyordu): metalik 0, mat; doku (renk) aynen kalır. 1.69.6: asıl siyahlık nedeni örnek renk özniteliğinin boş doğmasıydı (imFor); eski telafi (yansıma x3, düz parlak emisyon) kaldırıldı: yansıma 1,2 ve çok hafif emisyon, doku ayrıntısı görünür */
-  function kayaMat(root){
-    root.traverse(function(o){ if (!o.isMesh || !o.material) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(function(m){ if (!m.isMeshStandardMaterial) return; m.metalness = 0.02; m.metalnessMap = null; m.roughness = 1; m.envMapIntensity = 1.2; m.emissiveMap = null; m.emissive.setHex(0x0d0f14); m.emissiveIntensity = 1; m.needsUpdate = true; }); });
+  function kayaMat(root, key){
+    var kivilcim = key === 'ast_hurda';   /* 1.69.34 istisna (Mehmet onayı): hurdanın kıvılcım (emit) dokusu korunur, ışıma dosyadaki gibi kalır */
+    root.traverse(function(o){ if (!o.isMesh || !o.material) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(function(m){ if (!m.isMeshStandardMaterial) return; m.metalness = 0.02; m.metalnessMap = null; m.roughness = 1; m.envMapIntensity = 1.2; if (kivilcim && m.emissiveMap){ m.needsUpdate = true; return; } m.emissiveMap = null; m.emissive.setHex(0x0d0f14); m.emissiveIntensity = 1; m.needsUpdate = true; }); });
   }
   G.loaded = function(key){ var c = cache[key]; return !!(c && c.done); };
   G.load = function(key){
@@ -62,7 +63,7 @@
       var c = cache[key];
       if (c){ if (c.p) return c.p; if (c.fail && performance.now() - c.fail < RETRY) return Promise.reject(c.err); }
       c = cache[key] = {};
-      c.p = loader().then(function(L){ return new Promise(function(res, rej){ L.load(url(key), function(g){ try { var p = prep(key, g); envVer(p.root); if (/^(ship|npc)_/.test(key)) detayMat(p.root); if (/^ast_/.test(key)) kayaMat(p.root); G.stats.yuklenen++; c.done = true; res(p); } catch (e) { rej(e); } }, undefined, rej); }); })
+      c.p = loader().then(function(L){ return new Promise(function(res, rej){ L.load(url(key), function(g){ try { var p = prep(key, g); envVer(p.root); if (/^(ship|npc)_/.test(key)) detayMat(p.root); if (/^ast_/.test(key)) kayaMat(p.root, key); G.stats.yuklenen++; c.done = true; res(p); } catch (e) { rej(e); } }, undefined, rej); }); })
         .catch(function(e){ G.stats.basarisiz++; c.p = null; c.fail = performance.now(); c.err = e; try { console.warn('[glb] ' + key + ': ' + ((e && e.message) || e)); } catch (x) {} throw e; });
       return c.p;
     });
