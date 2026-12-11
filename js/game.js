@@ -4945,7 +4945,7 @@ function plApply(){
    Hepsi tembel yükleme: yalnız o sisteme girince ya da oyun açıldıktan sonra arka planda. */
 const PL_V2 = [];   /* sistem başına: 'v2' | 'eski' (test ve tanı için) */
 window.__plV2 = PL_V2;
-const PL_V2_RENK = { 3: 0.38 };   /* v2 küre renk çarpanı (yoksa eski değer). Zümrüt v2 ortalama ~142/255, eski ~47; AF önerisi 0,6–0,7 güneşli yüzde beyaza patladı, oyunda 0,35–0,40 doğal (1.69.35) */
+const PL_V2_RENK = { 1: 0.85, 2: 0.53, 3: 0.38 };   /* 1.69.40: Kızıl v2 ort. 61 (eski 55): 0,95 sıcak patladı, 0,85; Buzul v2 ort. 200 (eski 147): 0,53 */   /* v2 küre renk çarpanı (yoksa eski değer). Zümrüt v2 ortalama ~142/255, eski ~47; AF önerisi 0,6–0,7 güneşli yüzde beyaza patladı, oyunda 0,35–0,40 doğal (1.69.35) */
 window.__plRenk = (k, v) => { PL_V2_RENK[k] = v; plApply(); };   /* test: önce-sonra karşılaştırma */
 function plHaritaYukle(i){
   const al = (t, tur) => { t.anisotropy = 4; PL_MAP[i] = t; PL_V2[i] = tur; if (i === curSys) plApply(); };
