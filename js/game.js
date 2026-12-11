@@ -4516,7 +4516,7 @@ function stationAnim(kind, st, cb){
     corr.push(box(LEN + 3, OH + 1.2, 0.6, xMat(false, isIn, hx, TN), LEN / 2 - 1.5, 0, OW / 2 + 0.3)); corr.push(box(LEN + 3, OH + 1.2, 0.6, xMat(false, isIn, hx, TN), LEN / 2 - 1.5, 0, -OW / 2 - 0.3));
     corr.push(box(0.6, OH + 1.2, OW + 1.2, xMat(true, isIn, hx, TN), LEN, 0, 0));
     // büyük demir kapı: istasyonun kendi kapı çizimi
-    { const dm = new THREE.Mesh(new THREE.PlaneGeometry(OW + 1.2, OH + 1.2), new THREE.MeshBasicMaterial({ map: XDT[SK[0]] || XDT.ankora })); dm.material.color.setRGB(1.9, 1.9, 1.9); dm.rotation.y = -Math.PI / 2; dm.position.set(LEN - 0.34, 0, 0); xs.add(dm); corr.push(dm); if (window.__glb && window.__glb.hangar) window.__glb.hangar(xs, SK[0], corr, LEN, XSEG, XR);
+    { const dm = new THREE.Mesh(new THREE.PlaneGeometry(OW + 1.2, OH + 1.2), new THREE.MeshBasicMaterial({ map: XDT[SK[0]] || XDT.ankora })); dm.material.color.setRGB(1.9, 1.9, 1.9); dm.rotation.y = -Math.PI / 2; dm.position.set(LEN - 0.34, 0, 0); xs.add(dm); corr.push(dm); if (window.__glb && window.__glb.hangar) window.__glb.hangar(xs, (st === STATIONS[0] && ({ 4: 'lonca', 5: 'kara' })[curSys]) || SK[0], corr, LEN, XSEG, XR);   /* 1.69.42: Lonca (sistem 4) ve Kara (sistem 5) ev istasyonu kendi GLB koridorunu kullanır; prosedürel kabuk Ankora dokularıyla kalır */
       const dl = new THREE.PointLight(SK[1], 2.4, 24); dl.position.set(LEN - 5, 0.5, 0); xs.add(dl); }
     const rib = new THREE.MeshStandardMaterial({ color: 0x2a303b, roughness: 0.5, metalness: 0.8 });
     // tavan ışık şeritleri + zemin kılavuz ışıkları

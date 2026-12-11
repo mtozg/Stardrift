@@ -148,11 +148,12 @@ body,button{font-size-adjust:.5}
 <script>
 /* SÜRÜM: her güncellemede bu numarayı artır. Tarayıcı eski game.js dosyasını önbellekten getirmez,
    ayarlar panelinin altında da bu numara görünür. */
-window.SD_VERSION = '1.69.41';
+window.SD_VERSION = '1.69.42';
 window.SD_FB = { apiKey: "AIzaSyADLoPqH_HEHjSv1mwY23cJZkuce-KOkUo", authDomain: "stardrift-617de.firebaseapp.com", projectId: "stardrift-617de", storageBucket: "stardrift-617de.firebasestorage.app", messagingSenderId: "527698904689", appId: "1:527698904689:web:dfdceeabba807fdf747dd0" };   // Firebase istemci ayarı (gizli değildir; güvenlik Firestore kurallarındadır)
 if (/[?&]tani=1/.test(location.search)) document.write('<script src="js/tani.js?v=' + window.SD_VERSION + '"><\/script>');   /* ölçüm paneli (T1/T2): yalnız ?tani=1 ile yüklenir */
 document.write('<script src="vendor/three-bloom.js?v=' + window.SD_VERSION + '"><\/script>');
 var glbOn = true; try { var ipx = /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (localStorage.getItem('sd_glb_s') !== '2'){ localStorage.setItem('sd_glb_s', '2'); if (localStorage.getItem('sd_glb') === '0') localStorage.removeItem('sd_glb'); }   /* 1.69.42: eski deneme bağlantısından (?glb=0) kalan kalıcı KAPALI ayarı bir kez silinir (telefonda yeni hangar koridoru görünmüyordu); ?glb=0 bundan sonra yine kapatır */
   if (/[?&]glb=0/.test(location.search)) localStorage.setItem('sd_glb', '0'); else if (/[?&]glb=1/.test(location.search)) localStorage.setItem('sd_glb', '1');
   var gf = localStorage.getItem('sd_glb'); glbOn = gf === '1' || (gf !== '0' && !ipx && !(+localStorage.getItem('sd_lost') > 0)); } catch (e) {}   /* 1.68.0: otomatik AÇIK; iPad ve bellek sorunu (sd_lost) olan cihazda otomatik KAPALI (açılış doku belleği ~+13 MB, iPad çökme geçmişi); ?glb=1 zorla açar, ?glb=0 kapatır (kalıcı) */
 if (glbOn) document.write('<script src="js/glb.js?v=' + window.SD_VERSION + '"><\/script>');   /* GLB modelleri: models/glb/index.json'daki KABUL edilmiş modeller; yoksa/bozuksa kabuk model */
