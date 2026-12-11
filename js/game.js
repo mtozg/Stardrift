@@ -49,6 +49,27 @@ const GR = (() => {
 window.__gr = GR;
 const renderer = new THREE.WebGLRenderer({ canvas: glc, antialias: GR.msaa });   /* tuvalin kendi kenar yumuşatması: sayfa açılırken seçilir */
 renderer.setClearColor(0x03050c);
+/* 1.69.32 DENEME (renk çıkışı): uzay sahnesi sRGB çıktı + ACES ton eşleme. Hangar/kokpit zaten böyle çiziliyordu; uzay doğrusal çıktıyla koyu-doygun (oyuncak) görünüyordu.
+   Aç/kapa: adres ?renk=0 (eski), ?renk=1 (yeni, varsayılan); pozlama ?pz=0.9 / 1.0 / 1.1. Test: window.__renkAyar(on, pz) */
+window.__renk = (() => { let on = true, pz = 0.9, uyum = true; try { const q = location.search; const m = /[?&]renk=([01])/.exec(q); if (m) on = m[1] === '1'; const z = /[?&]pz=([0-9.]+)/.exec(q); if (z) pz = Math.min(2, Math.max(0.3, +z[1] || 1)); const u = /[?&]uyum=([01])/.exec(q); if (u) uyum = u[1] === '1'; } catch (e) {} return { on, pz, uyum }; })();
+function renkUygula(){ const R = window.__renk; renderer.outputEncoding = R.on ? THREE.sRGBEncoding : THREE.LinearEncoding; renderer.toneMapping = R.on ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping; renderer.toneMappingExposure = R.pz; }
+renkUygula();
+/* uyum: oyunun kendi (GLB dışı) renk ve dokuları doğrusal çıktıya göre ayarlanmıştı; sRGB çıktıda soluk/sütlü görünmesinler diye bir kez dönüştürülür:
+   ışıksız malzemeler (gökyüzü, sprite, nokta, çizgi) ton eşlemesiz kalır; doğrusal işaretli renk dokuları sRGB sayılır; renkler sRGB→doğrusal çevrilir. GLB malzemelerine dokunulmaz (zaten sRGB). */
+const UNLIT = m => m.isMeshBasicMaterial || m.isSpriteMaterial || m.isPointsMaterial || m.isLineBasicMaterial;
+function renkUyum(root){
+  root.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : null; if (!ms) return;
+    for (const m of ms){ if (!m || m.isShaderMaterial || m.isRawShaderMaterial) continue;
+      if (m.userData.renkG === undefined){ let glb = false; o.traverseAncestors(a => { if (a.userData && a.userData.glb) glb = true; }); if (o.userData.glb || (m.name && /^MAT_|_atlas$/.test(m.name))) glb = true; if (o.isInstancedMesh && /^AST_inst_/.test(o.name)) glb = true; m.userData.renkG = glb; }
+      if (m.userData.renkG) continue;
+      if (!m.userData.renkU){ m.userData.renkU = 1; if (UNLIT(m)) m.toneMapped = false;
+        if (!m.userData.renkElle){ if (m.color) m.color.convertSRGBToLinear(); if (m.emissive) m.emissive.convertSRGBToLinear(); }   /* renkElle: rengi oyun kodu atar ve rkC ile kendisi çevirir (gezegen, bulut) */
+        m.needsUpdate = true; }
+      /* 1.69.41: dokular her taramada denetlenir: sonradan takılan doku (gezegen v2, sistem değişimi) da sRGB okunsun */
+      for (const k of ['map', 'emissiveMap']){ const t = m[k]; if (t && t.encoding === THREE.LinearEncoding && !t.isDataTexture && !t.isRenderTargetTexture){ t.encoding = THREE.sRGBEncoding; t.needsUpdate = true; m.needsUpdate = true; } } } });
+}
+let renkUyumT = 0;
+const rkC = c => { if (window.__renk && window.__renk.on && c && c.convertSRGBToLinear) c.convertSRGBToLinear(); return c; };   /* 1.69.41: oyun kodunun atadığı rengi doğrusal çıkışa çevirir (aynı görünüm) */
 glc.addEventListener('webglcontextlost', e => { e.preventDefault(); try { toast('Grafik bağlamı kayboldu (cihaz belleği). Sayfayı yenile; olmazsa Ayarlar > Görüntü kalitesi > Performans.', 8000); } catch (er) {} });
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(70, 1, 1, 80000);
@@ -2866,7 +2887,7 @@ loadArt(A3.harabe, t => {
   m.position.copy(P.pos); m.rotation.z = key === 'mars' ? 0.42 : -0.2; m.userData.noTint = true; scene.add(m); geceGunduz(m.material);
   atmosphere(P.r * 1.05, glow, P.pos, P.r);
   loadArt('assets/img/' + mk + '_n.webp', t => { m.material.normalMap = t; m.material.needsUpdate = true; });   /* 1.69.26: AF kabartma dokusu */
-  loadArt('assets/img/' + mk + PSUF + '.webp', t => { t.anisotropy = 4; m.material.map = t; m.material.color.setScalar(key === 'mars' ? 0.88 : 0.52); m.material.needsUpdate = true; });
+  loadArt('assets/img/' + mk + PSUF + '.webp', t => { t.anisotropy = 4; m.material.map = t; m.material.color.setScalar(key === 'mars' ? 0.88 : 0.52); rkC(m.material.color); m.material.userData.renkElle = 1; m.material.needsUpdate = true; });
   loadArt(A3[key], t => { ARTIMG[key] = t.image; });
   const sp = key === 'mars' ? 0.008 : 0.012; EXTRA.push(dt => { m.rotation.y += dt * sp; });
 });
@@ -4932,9 +4953,9 @@ function plApply(){
   const nm = PL_NMAP[k] || null; if (m.normalMap !== nm){ m.normalMap = nm; m.needsUpdate = true; }
   const gm = PL_GLOWMAP[k] || null;
   if (m.emissiveMap !== gm){ m.emissiveMap = gm; m.emissive.setHex(gm ? 0xffffff : 0x000000); m.emissiveIntensity = gm ? 1.6 : 0; m.needsUpdate = true; }
-  m.color.setScalar(PL_V2[k] === 'v2' && PL_V2_RENK[k] != null ? PL_V2_RENK[k] : ([0.9, 0.95, 0.72, 0.95][k] || 0.9));   /* 1.69.35: v2 dokular eskiden açık, sistem başına ayrı çarpan */
-  const cc = PL_CLOUD[k] || PL_CLOUD[0]; cloudMesh.visible = cc[3] > 0; cloudMesh.material.color.setRGB(cc[0], cc[1], cc[2]); cloudMesh.material.opacity = cc[3];
-  bulutUst.visible = cc[3] > 0; bulutUst.material.color.setRGB(cc[0], cc[1], cc[2]); bulutUst.material.opacity = 0.2 + cc[3] * 0.25;
+  m.color.setScalar(PL_V2[k] === 'v2' && PL_V2_RENK[k] != null ? PL_V2_RENK[k] : ([0.9, 0.95, 0.72, 0.95][k] || 0.9)); rkC(m.color); m.userData.renkElle = 1;   /* 1.69.35: v2 dokular eskiden açık, sistem başına ayrı çarpan */
+  const cc = PL_CLOUD[k] || PL_CLOUD[0]; cloudMesh.visible = cc[3] > 0; cloudMesh.material.color.setRGB(cc[0], cc[1], cc[2]); rkC(cloudMesh.material.color); cloudMesh.material.userData.renkElle = 1; cloudMesh.material.opacity = cc[3];
+  bulutUst.visible = cc[3] > 0; bulutUst.material.color.setRGB(cc[0], cc[1], cc[2]); rkC(bulutUst.material.color); bulutUst.material.userData.renkElle = 1; bulutUst.material.opacity = 0.2 + cc[3] * 0.25;
   if (!plAtmo) plAtmo = scene.children.find(o => o.isMesh && o.material && o.material.uniforms && o.material.uniforms.c && o.position.distanceTo(PLANET.pos) < 0.5);
   const g = PL_GLOW[k] || PL_GLOW[0]; if (plAtmo){ plAtmo.material.uniforms.c.value.setRGB(g[0] / 255, g[1] / 255, g[2] / 255); plAtmo.userData.noTint = true; }
   rockSys();
@@ -8401,7 +8422,13 @@ Object.assign(window.PICON, {"levha": "assets/img/picon_levha.webp", "devre": "a
 
 // ---- parlama (bloom): parlak şeyler (motor, lazer, patlama, kapı, güneş) etrafa ışık saçar. Yalnızca Yüksek kalitede.
 window.__bloomPref = (() => { try { return localStorage.getItem('sd_bloom') !== '0'; } catch (e) { return true; } })();
-let BLOOM = null;
+let BLOOM = null, BLOOM_OUT = null;
+/* 1.69.32 deneme: efekt zincirinde (bloom/keskinleştirme) sahne ara hedefe çizilir; ACES malzemelerde uygulanır (r128: ton eşleme hedeften bağımsız), sRGB dönüşümü yalnız ekrana çizimde yapıldığı için burada son adımda yapılır */
+const OUT_SHADER = { uniforms: { tDiffuse: { value: null } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv;'
+    + 'vec3 toSRGB(vec3 c){ c = clamp(c, 0.0, 1.0); return mix(pow(c, vec3(0.41666)) * 1.055 - vec3(0.055), c * 12.92, vec3(lessThanEqual(c, vec3(0.0031308)))); }'
+    + 'void main(){ vec4 c4 = texture2D(tDiffuse, vUv); gl_FragColor = vec4(toSRGB(c4.rgb), c4.a); }' };
 const bloomWanted = () => GR.bloom && window.__qLevel === 2 && !!THREE.UnrealBloomPass && !window.__noBloom;
 function bloomBuild(){
   try {
@@ -8410,6 +8437,7 @@ function bloomBuild(){
     const comp = new THREE.EffectComposer(renderer, rt); comp.setPixelRatio(DPR); comp.setSize(W, H);
     comp.addPass(new THREE.RenderPass(scene, camera));
     const bp = new THREE.UnrealBloomPass(new THREE.Vector2(W, H), 0.5, 0.35, 0.98);   /* 1.69.26: eşik 0,9 → 0,98: güneşli gezegen yüzleri (Orrin, Buzay) yapay parlama halesi yapmasın; lazer/alev yine parlar */ comp.addPass(bp);
+    if (window.__renk.on){ try { const out = new THREE.ShaderPass(OUT_SHADER); comp.addPass(out); BLOOM_OUT = out; } catch (e) {} }
     BLOOM = { comp, bp };
   } catch (e) { console.warn('bloom', e); window.__noBloom = true; BLOOM = null; }
 }
@@ -8435,14 +8463,18 @@ function postBuild(){
     const comp = new THREE.EffectComposer(renderer, rt); comp.setPixelRatio(DPR); comp.setSize(W, H);
     comp.addPass(new THREE.RenderPass(scene, camera));
     const cas = new THREE.ShaderPass(CAS_SHADER); comp.addPass(cas);
+    if (window.__renk.on){ try { comp.addPass(new THREE.ShaderPass(OUT_SHADER)); } catch (e) {} }   /* 1.69.36: sRGB dönüşümü zincirin SON geçişi (keskinleştirmeden sonra) */
     POST = { comp, cas }; postTexel();
   } catch (e) { console.warn('cas', e); window.__noCas = true; POST = null; }
 }
 function postTexel(){ const sz = renderer.getDrawingBufferSize(new THREE.Vector2()); const t = 1 / Math.max(1, sz.x), u = 1 / Math.max(1, sz.y);
   if (POST) POST.cas.uniforms.uTexel.value.set(t, u); if (BLOOM && BLOOM.cas) BLOOM.cas.uniforms.uTexel.value.set(t, u); }
 const _bloomResize0 = window.__bloomResize; window.__bloomResize = () => { _bloomResize0(); if (POST){ POST.comp.setPixelRatio(DPR); POST.comp.setSize(W, H); } postTexel(); };
+window.__renkAyar = (on, pz) => { const R = window.__renk; const o = R.on; R.on = !!on; if (pz) R.pz = pz; renkUygula(); if (o !== R.on){ BLOOM = null; BLOOM_OUT = null; POST = null; } };
+window.__renkZincir = () => { const ad = x => x === BLOOM_OUT || (x.uniforms && x.uniforms.tDiffuse && !x.uniforms.uTexel && x.material && /toSRGB/.test(x.material.fragmentShader)) ? 'sRGB' : x.uniforms && x.uniforms.uTexel ? 'CAS' : x.constructor && x.constructor.name || '?'; const c = BLOOM && BLOOM.comp || POST && POST.comp; return c ? c.passes.filter(x => x.enabled).map(ad) : ['dogrudan']; };   /* test: efekt zinciri sırası */
 function renderMain(){
-  if (bloomWanted()){ if (!BLOOM) bloomBuild(); if (BLOOM){ if (casWanted() && !BLOOM.cas){ try { BLOOM.cas = new THREE.ShaderPass(CAS_SHADER); BLOOM.comp.addPass(BLOOM.cas); postTexel(); } catch (e) { window.__noCas = true; } } if (BLOOM.cas) BLOOM.cas.enabled = casWanted(); BLOOM.comp.render(); return; } }
+  if (window.__renk.on){ renderer.toneMappingExposure = window.__renk.pz; if (window.__renk.uyum && --renkUyumT <= 0){ renkUyumT = 30; try { renkUyum(scene); } catch (e) {} } }
+  if (bloomWanted()){ if (!BLOOM) bloomBuild(); if (BLOOM){ if (casWanted() && !BLOOM.cas){ try { BLOOM.cas = new THREE.ShaderPass(CAS_SHADER); const ps = BLOOM.comp.passes, oi = BLOOM_OUT ? ps.indexOf(BLOOM_OUT) : -1; if (oi >= 0) BLOOM.comp.insertPass(BLOOM.cas, oi); else BLOOM.comp.addPass(BLOOM.cas); postTexel(); }   /* sRGB geçişi en sonda kalsın */ catch (e) { window.__noCas = true; } } if (BLOOM.cas) BLOOM.cas.enabled = casWanted(); BLOOM.comp.render(); return; } }
   if (casWanted()){ if (!POST) postBuild(); if (POST){ POST.comp.render(); return; } }
   renderer.setRenderTarget(null); renderer.render(scene, camera);
 }
