@@ -88,7 +88,7 @@ Aşama 1-A/1-B/1-C/1-D (bölgeler, hedef renkleri, devriye çağrısı, rüşvet
 Liste: [QA_GERCEK_CIHAZ.md](QA_GERCEK_CIHAZ.md). Kapsam: WebGL bağlam sayısı ve hangar↔oyun geçişi, bellek (arka plana atma, 30 sn sonra dönüş), 3B kokpit (Kaşif, Şahin), dokunmatik kontroller (devriye çağrı düğmeleri dahil), iPad 120 Hz hangar animasyonu, 15-30 dk oyun oturumu (ısınma, kare hızı, pil). Test edilmemiş sayılır: bütün performans ve bellek bilgisi swiftshader emülasyonundan.
 
 ## Ekonomi kararları
-K36, K37 (450-750 kredi korunur) ve K38 (üst sınır 2000) Mehmet tarafından kabul edildi (PR #39, birleşti). Bekleyen ekonomi kararı yok.
+K36, K37 (450-750 kredi korunur) ve K38 (üst sınır 2000) Mehmet tarafından kabul edildi (PR #39, birleşti). Bekleyen ekonomi kararı yok. K75 (2026-12-11): Game Designer ekonomi önerilerinin dördü zaten oyunda; kozmetik dükkan Mehmet kararıyla şimdilik yapılmıyor.
 
 ## Varlık yenileme ve GLB entegrasyonu (2026-11-21 → 2026-11-28)
 Sanat yönü reseti onaylı (K60–K63); üretim sırası Şahin → Akbaba → Kurt → Yağmacı → korvet/ticaret → diğer NPC/özel → lider/patron; Yük/Hayalet sonra cila; Kaşif sabit.

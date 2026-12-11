@@ -188,3 +188,8 @@ Asset Factory talimatları Mehmet'in kararlarını iletmekle sınırlı; 3B çiz
 - Kontrol: main dalın atası, çakışma yok; main'e göre fark yalnız index.html sürümü (1.69.4 -> 1.69.5) ve iki belge. `node --check` js/game.js ve js/glb.js geçti, offline.json geçerli, çevrimdışı liste temiz.
 - Oyun içi testler (glb_yukleyici, hangar_geri) bu bilgisayarda açılışta "Execution context was destroyed" ile düştü; yeniden denemede ve main'de de aynı, yani dalın değil test ortamının sorunu. Testler çalıştırılamadı, PASS yazılmadı. Gerçek cihazda denenmedi.
 - Sıradaki adım: roketi gerçek cihazda dene; WebGL bağlam kaybı araştırması; test betiğinin açılış yarışını düzelt.
+
+## Ek (2026-12-11): Ekonomi önerileri (K75)
+- Mehmet Game Designer'ın ekonomi önerilerine onay verdi. Kontrol: üs geliri tavanı, evrene göre görev ödülleri, yetenek sıfırlama ve ölüm bedeli üst sınırı zaten oyunda.
+- Kozmetik dükkan (lazer rengi taslağı) kayda yeni alan istiyordu; Mehmet "şimdilik yapma" dedi. Kod değişmedi, yalnız belgeler (dal `claude/project-thread-tfve5t`).
+- Sıradaki adım: yok. Kozmetik dükkan istenirse oyun sonu E1 ile birlikte yeniden önerilir.
