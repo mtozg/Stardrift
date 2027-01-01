@@ -10547,6 +10547,22 @@ toast('Kokpitesin. Sarı işaret üssü gösteriyor. Kuşakta kaz, geri dön. Ç
     if (save.dp){ const c0 = fee(); save.kredi -= c0; save.dp = 0; persist(); setTimeout(() => { try { toast('Önceki ölümün kurtarma ücreti alındı: ' + c0 + ' kredi', 4200); } catch (e) {} }, 2500); }   /* ölüm ekranı açıkken yenilenmiş oyun */
   })();
 
+  // ===== 1.69.43 (Mehmet onayı 2027-01-01) mekanik 2 "şansını zorla", EKONOMİ: dolu ambar primi =====
+  // İstasyona kenetlenirken ambar %50+ doluysa o kenetlenmedeki cevher satışlarına +%5, %75+ ise +%10, tam doluysa +%15 ek kredi. Ölümde kargo zaten kaybolur: risk bu.
+  {
+    const PRIM = [[1, 0.15], [0.75, 0.10], [0.5, 0.05]];
+    const oran = () => { const c = cargoCap(); return c > 0 ? cargoSum() / c : 0; };
+    const primOf = f => { for (const [e, p] of PRIM) if (f >= e - 1e-9) return p; return 0; };
+    let wasD = docked, dockF = docked ? oran() : 0, lastP = 0;
+    EXTRA.push(() => {
+      if (docked && !wasD){ dockF = oran(); const p = primOf(dockF); if (p > 0) toast('Dolu ambar primi: bu kenetlenmede cevher satışlarına +%' + Math.round(p * 100), 3600); }
+      if (!docked){ const f = oran(), p = primOf(f); if (p > lastP && !window.__dead) toast('Ambar %' + Math.round(f * 100) + ' dolu: satışta +%' + Math.round(p * 100) + ' prim. Ölürsen kargo gider.', 3400); lastP = p; dockF = 0; }
+      wasD = docked; });
+    const _cpP = ctProgress; ctProgress = function(st, k, amt){ const r = _cpP.apply(this, arguments);
+      try { const p = docked ? primOf(dockF) : 0; if (p > 0 && amt > 0){ const b = Math.round(amt * stPrice(st, k) * repMul(st) * p); if (b > 0){ save.kredi += b; persist(); toast('Dolu ambar primi: +' + b + ' kredi', 2600); } } } catch (e) {}
+      return r; };
+    if (TESTM) window.__prim = () => ({ oran: +oran().toFixed(2), dockF, prim: primOf(docked ? dockF : oran()) });
+  }
   // =====  BİLDİRİM PANELİ: mesaj kutusu yerine. Bilgi, uyarı, telsiz ve toplanan cevherler kayda girer; geriye dönük okunur.
   (function(){
     if (!Array.isArray(save.log)) save.log = [];
