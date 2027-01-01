@@ -10463,7 +10463,8 @@ toast('Kokpitesin. Sarı işaret üssü gösteriyor. Kuşakta kaz, geri dön. Ç
   #death button{margin-top:6px;font:700 14px var(--font);letter-spacing:.16em;padding:11px 26px;border-radius:999px;border:1px solid #ffb454;background:#ffb454;color:#2b1300;cursor:pointer}
   #death canvas{width:260px;height:150px}
   #death .bar{width:min(300px,70vw);height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}#death .bar u{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fd8ff,#ffc477)}
-  #death .st{font:600 12px var(--font);letter-spacing:.2em;color:#9fd8ff;min-height:1.2em}`;
+  #death .st{font:600 12px var(--font);letter-spacing:.2em;color:#9fd8ff;min-height:1.2em}
+  #death .ilr{display:flex;flex-direction:column;gap:3px;font:500 13px/1.35 var(--font);color:#e2c9cd}#death .ilr b{color:#ffc477}`;
     document.head.appendChild(css);
     const D = document.createElement('div'); D.id = 'death'; document.body.appendChild(D);
     for (const ev of ['pointerdown', 'touchstart', 'keydown', 'keyup', 'wheel']) D.addEventListener(ev, e => e.stopPropagation());
@@ -10479,7 +10480,7 @@ toast('Kokpitesin. Sarı işaret üssü gösteriyor. Kuşakta kaz, geri dön. Ç
       if (t >= 1){ g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(0, 0, 0, 0, 0, 90); gr.addColorStop(0, 'rgba(127,216,255,.35)'); gr.addColorStop(1, 'rgba(127,216,255,0)'); g.fillStyle = gr; g.fillRect(-130, -80, 260, 160); g.globalCompositeOperation = 'source-over'; } }
     function show(){
       const f = fee(), st = (typeof STATION !== 'undefined' && STATION) ? STATION.ad : 'ana istasyon';
-      D.innerHTML = '<h2>GEMİ PARÇALANDI</h2><p>Kargon uzaya saçıldı. Kurtarma ekibi gövdeni toplayıp yeniden birleştirebilir.<br>Canlanma yeri: <b>' + st + '</b></p><p class="ls">Kurtarma ve onarım ücreti: kredinin %10\'u (en az 50, en fazla 2000).</p><button>' + (f > 0 ? 'CANLAN · ' + f + ' KREDİ' : 'CANLAN · ÜCRETSİZ') + '</button>';
+      D.innerHTML = '<h2>GEMİ PARÇALANDI</h2><p>Kargon uzaya saçıldı. Kurtarma ekibi gövdeni toplayıp yeniden birleştirebilir.<br>Canlanma yeri: <b>' + st + '</b></p>' + ilerleme() + '<p class="ls">Kurtarma ve onarım ücreti: kredinin %10\'u (en az 50, en fazla 2000).</p><button>' + (f > 0 ? 'CANLAN · ' + f + ' KREDİ' : 'CANLAN · ÜCRETSİZ') + '</button>';
       D.classList.add('on'); requestAnimationFrame(() => D.classList.add('vis')); window.__menuOn = true;
       D.querySelector('button').onclick = () => { const c = fee(); save.kredi -= c; save.dp = 0; persist(); rebuild(c); };
     }
@@ -10503,6 +10504,7 @@ toast('Kokpitesin. Sarı işaret üssü gösteriyor. Kuşakta kaz, geri dön. Ç
     const _hurt = hurt; hurt = function(){ if (window.__dead) return; return _hurt.apply(this, arguments); };
     wreck = function(){
       if (window.__dead) return; window.__dead = true;
+      try { iz = snap(); } catch (e) { iz = null; }   /* 1.69.43 (mekanik 13): ölüm anındaki ilerleme, kargo silinmeden önce */
       flashAt(rig.position.clone(), 50, 8); burst(rig.position, 0xffd0a0, 40, 90, 1.0); sfxBoom(1); shake = 1;
       for (const k in cargo) cargo[k] = 0; save.dp = 1; persist();   /* 1.66.0 (K50, EKONOMİ): bedel ödenmeden sayfa yenilenirse açılışta bedel alınır (eskiden yenilemek bedeli atlatıyordu) */
       vel.set(0, 0, 0); hp.hull = 1; hp.shield = 0; lock = null; boostBtn = false; laserOn = false; thrustOn = false;
@@ -10510,6 +10512,20 @@ toast('Kokpitesin. Sarı işaret üssü gösteriyor. Kuşakta kaz, geri dön. Ç
       setTimeout(show, 900);
     };
     window.__deathShow = show;
+    /* 1.69.43 (mekanik 13 "çok yaklaştın"): ölüm ekranında en fazla 3 ilerleme satırı. Yalnız bilgi: kredi, XP, kayıt değişmez */
+    let iz = null;
+    function snap(){
+      const o = { t0: time }, cs = cargoSum(), cc = cargoCap(); if (cs > 0) o.kargo = [cs, cc];
+      const a = (save.ct && save.ct.active || []).filter(c => c && c.n > 0 && c.prog > 0 && c.prog < c.n).sort((x, y) => y.prog / y.n - x.prog / x.n)[0]; if (a) o.gorev = [Math.floor(a.prog), a.n];
+      const L = lock; if (L && L.hullMax > 0 && L.hull > 0 && npcs.indexOf(L) >= 0) o.hedef = [L.name || 'Hedef', Math.max(1, Math.round(L.hull / L.hullMax * 100))];
+      return o; }
+    function ilerleme(){
+      if (!iz) return ''; const r = [];
+      if (iz.hedef) r.push('Hedefin canı <b>%' + iz.hedef[1] + '</b> kalmıştı: ' + String(iz.hedef[0]).replace(/[<>&]/g, ''));
+      if (iz.gorev) r.push('Görev: <b>' + iz.gorev[0] + '/' + iz.gorev[1] + '</b> teslim edilmişti');
+      if (iz.kargo) r.push('Kargo: <b>' + iz.kargo[0] + '/' + iz.kargo[1] + '</b> doluydu');
+      return r.length ? '<div class="ilr">' + r.slice(0, 3).map(x => '<span>' + x + '</span>').join('') + '</div>' : ''; }
+    if (TESTM) window.__olumIz = () => iz;
     if (TESTM) window.__feeT = fee;
     if (save.dp){ const c0 = fee(); save.kredi -= c0; save.dp = 0; persist(); setTimeout(() => { try { toast('Önceki ölümün kurtarma ücreti alındı: ' + c0 + ' kredi', 4200); } catch (e) {} }, 2500); }   /* ölüm ekranı açıkken yenilenmiş oyun */
   })();
