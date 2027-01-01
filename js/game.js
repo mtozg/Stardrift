@@ -10486,12 +10486,13 @@ toast('Kokpitesin. Sarı işaret üssü gösteriyor. Kuşakta kaz, geri dön. Ç
     }
     function rebuild(paid){
       OFF.forEach(o => { o.x = (Math.random() - 0.5) * 300; o.y = (Math.random() - 0.5) * 180; o.r = (Math.random() - 0.5) * 5; });
-      D.innerHTML = '<canvas width="520" height="300"></canvas><div class="st"></div><div class="bar"><u></u></div>';
-      const cv = D.querySelector('canvas'), stx = D.querySelector('.st'), bar = D.querySelector('.bar u'), T = 3600, t0 = performance.now();
+      D.innerHTML = '<canvas width="520" height="300"></canvas><div class="st"></div><div class="bar"><u></u></div><button class="atla" style="margin-top:2px;padding:7px 20px;font-size:12px;background:transparent;color:#ffc477">ATLA</button>';
+      const cv = D.querySelector('canvas'), stx = D.querySelector('.st'), bar = D.querySelector('.bar u'), T = 3600; let t0 = performance.now(), atla = false;
+      D.querySelector('.atla').onclick = () => { if (!atla){ atla = true; t0 = performance.now() - T; } };   /* 1.69.43 (mekanik 14): birleştirme animasyonu atlanır; bedel ve canlanma yeri aynı */
       const msgs = ['PARÇALAR TOPLANIYOR', 'GÖVDE LEVHALARI KAYNAKLANIYOR', 'MOTOR BAĞLANIYOR', 'KALKAN AYARLANIYOR', 'HAZIR'];
       try { sfxP('gelistirme', 0.5); } catch (e) {}
       const step = () => { const t = Math.min(1, (performance.now() - t0) / T); drawShip(cv, t); bar.style.width = (t * 100).toFixed(1) + '%'; stx.textContent = msgs[Math.min(msgs.length - 1, Math.floor(t * (msgs.length - 1) + 0.0001))];
-        if (t < 1) requestAnimationFrame(step); else setTimeout(finish, 600); };
+        if (t < 1) requestAnimationFrame(step); else setTimeout(finish, atla ? 120 : 600); };
       requestAnimationFrame(step);
       // arka planda: gemiyi ana istasyona taşı ve kenetle
       try { const st = STATION, dir = V(0, 0, 1); rig.position.copy(st.pos).addScaledVector(dir, st.dock * 0.5); vel.set(0, 0, 0); hp.hull = hp.hullMax; hp.shield = hp.shieldMax; try { hgTab = 'trade'; } catch (e) {} tryDock(); } catch (e) { console.warn(e); }
