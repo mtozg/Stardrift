@@ -8338,6 +8338,22 @@ Object.assign(window.PICON, {"levha": "assets/img/picon_levha.webp", "devre": "a
   setInterval(muTick, 140);
 }
 
+  // ===== 1.69.43 (Mehmet onayı 2027-01-01) mekanik 3: kombo göstergesi. Yalnız yazı: ödül, çarpan, XP yok =====
+  {
+    // 3: kombo göstergesi: oyuncunun kırdığı kaya ve düşürdüğü gemi 4 sn içinde art arda gelirse "KOMBO x3". Yalnız yazı, ödül yok.
+    const K = { n: 0, t: -99, shown: 0 }, KW = 4;
+    const kAdd = () => { if (docked || window.__dead) return; K.n = time - K.t <= KW ? K.n + 1 : 1; K.t = time; if (K.n >= 2) K.shown = time; };
+    const _baK = breakAsteroid; breakAsteroid = function(a, big, noOre){ const r = _baK.apply(this, arguments); if (!noOre) kAdd(); return r; };
+    const _knK = killNpc; killNpc = function(n, by){ const had = npcs.indexOf(n) >= 0, r = _knK.apply(this, arguments); if (had && by === 'player') kAdd(); return r; };
+    if (TESTM) window.__kombo = () => ({ n: K.n, t: K.t, aktif: K.n >= 2 && time - K.t <= KW });
+    const _dhK = drawHud; drawHud = function(){ _dhK(); try {
+      const c = hctx;
+      if (K.n >= 2 && !docked && !mapMode){ const age = time - K.t; if (age <= KW){
+        const a = age < 0.15 ? age / 0.15 : age > KW - 0.8 ? (KW - age) / 0.8 : 1, pop = 1 + 0.25 * Math.max(0, 1 - (time - K.shown) / 0.25);
+        c.save(); c.globalAlpha = clamp(a, 0, 1); c.textAlign = 'center'; c.fillStyle = '#ffc477'; c.shadowColor = 'rgba(0,0,0,.8)'; c.shadowBlur = 6;
+        c.font = `700 ${Math.round((innerHeight < 520 ? 13 : 16) * pop)}px ${FONT}`; c.fillText('KOMBO x' + K.n, OX, OY + (innerHeight < 520 ? 52 : 70)); c.restore(); } }
+    } catch (e) {} };
+  }
 // ---- ses paketi 3: ElevenLabs efektleri + dosya müzikleri (evren / hangar / savaş / ana tema)
 {
   /* ses paketi 3 verisi js/data_ses.js içinde */
