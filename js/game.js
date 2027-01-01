@@ -11092,6 +11092,49 @@ toast('Kokpitesin. Sarı işaret üssü gösteriyor. Kuşakta kaz, geri dön. Ç
     c.fillStyle = g; c.fillRect(0, 0, W, H);
     if (sun > 0.05){ c.globalCompositeOperation = 'lighter'; const sp = proj(rig.position.clone().addScaledVector(sunDir, 30000)); if (!sp.behind){ const r = Math.max(W, H) * 0.8, rg = c.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, r); rg.addColorStop(0, 'rgba(255,240,215,' + (0.11 * sun).toFixed(3) + ')'); rg.addColorStop(1, 'rgba(255,240,215,0)'); c.fillStyle = rg; c.fillRect(0, 0, W, H); } }
     c.restore(); }
+  // ===== 1.69.43 ilk mekanik paketi (Mehmet onayı 2027-01-01): mekanik 9: ateş öncesi uyarı. Ekonomi, XP, kayıt değişmez =====
+  {
+    // 9: düşman oyuncuya ateşe BAŞLAMADAN önce 0,35 sn burnunda kırmızı parlama; ekran dışındaysa kenarda kırmızı ok. Sürekli ateşte her atış beklemez (ateş hızı aynı), yalnız 1,5 sn susmuşsa yeniden uyarır.
+    const CHG = 0.35, REARM = 1.5, gTex = glowTexture(255, 70, 60), chg = new Set();
+    const _nsU = npcShoot;
+    npcShoot = function(n, tpos, tgt){
+      if (tgt !== 'player' || n.fireT > 0 || window.__dead) return _nsU.apply(this, arguments);
+      const at = () => { const r = _nsU.apply(this, arguments); if (n.fireT > 0) n._sonAtes = time; return r; };   // yalnız gerçekten ateş ettiyse
+      if (n._sonAtes !== undefined && time - n._sonAtes < REARM) return at();
+      _d.copy(tpos).sub(n.pos); const dist = _d.length(); if (dist > 480 || dist < 1) return;
+      _d.divideScalar(dist); _l.set(0, 0, 1).applyQuaternion(n.g.quaternion); if (_l.dot(_d) < 0.9) return;
+      if (!n._chg){ n._chg = time + CHG; if (!n._chgSp){ n._chgSp = sprite(gTex, 10, 0.95); n._chgSp.renderOrder = 5; n._chgSp.material.depthTest = false; n._chgSp.material.blending = THREE.AdditiveBlending; } scene.add(n._chgSp); chg.add(n); return; }
+      if (TESTM && window.__sarjDur) n._chg = Math.max(n._chg, time + 0.06);   // test: uyarıyı dondurur (ekran görüntüsü için)
+      if (time < n._chg) return;
+      n._chg = 0; if (n._chgSp) scene.remove(n._chgSp); chg.delete(n);
+      return at();
+    };
+    EXTRA.push(() => {
+      for (const n of chg){
+        const gone = npcs.indexOf(n) < 0 || n.tgt !== 'player' || docked || window.__dead, late = n._chg && time > n._chg + 0.6;
+        if (gone || late || !n._chg){ n._chg = 0; if (n._chgSp) scene.remove(n._chgSp); chg.delete(n); continue; }
+        const f = 1 - clamp((n._chg - time) / CHG, 0, 1), d = n.pos.distanceTo(rig.position), sp = n._chgSp;
+        _l.set(0, 0, 1).applyQuaternion(n.g.quaternion); sp.position.copy(n.pos).addScaledVector(_l, n.r * 0.95);
+        const sz = Math.max(n.r * 2.2, d * 0.08) * (0.55 + 0.75 * f); sp.scale.set(sz, sz, 1); sp.material.opacity = 0.5 + 0.5 * f;
+      }
+    });
+    if (TESTM){ window.__sarj = () => [...chg].map(n => ({ ad: n.name, kalan: +(n._chg - time).toFixed(2) })); window.__kilitle = n => { lock = n; }; }
+    const _dhU = drawHud; drawHud = function(){ _dhU(); try {
+      const c = hctx;
+      if (!docked && !window.__dead && !mapMode) for (const n of chg) if (n._chg){
+        const f = 1 - clamp((n._chg - time) / CHG, 0, 1), pr = proj(n.pos), pulse = 0.6 + 0.4 * Math.sin(time * 40);
+        c.save(); c.strokeStyle = c.fillStyle = 'rgba(255,60,75,' + (0.55 + 0.45 * pulse) + ')'; c.lineWidth = 3;
+        if (!pr.behind && pr.x > VIEW.l && pr.x < VIEW.r && pr.y > VIEW.t && pr.y < VIEW.b){   // ekranda: düşmanın etrafında daralan kırmızı halka
+          const r = 30 - 14 * f; c.beginPath(); c.arc(pr.x, pr.y, r, 0, TAU); c.stroke(); c.font = `800 ${innerHeight < 520 ? 14 : 17}px ${FONT}`; c.textAlign = 'center'; c.fillText('!', pr.x, pr.y - r - 6);
+        } else {   // ekran dışında: kenarda büyük, ünlemli kırmızı ok (olağan düşman işaretinden ayrı)
+          let dx = pr.cx, dy = -pr.cy; const m = Math.hypot(dx, dy); if (m < 1e-4){ dx = 0; dy = 1; } else { dx /= m; dy /= m; }
+          const tx = dx > 0 ? (VIEW.r - OX) / dx : dx < 0 ? (VIEW.l - OX) / dx : 1e9, ty = dy > 0 ? (VIEW.b - OY) / dy : dy < 0 ? (VIEW.t - OY) / dy : 1e9, t = Math.min(Math.abs(tx), Math.abs(ty)) - 6;
+          const ex = OX + dx * t, ey = OY + dy * t; c.translate(ex, ey); c.save(); c.rotate(Math.atan2(dy, dx)); c.beginPath(); c.moveTo(20, 0); c.lineTo(-4, -15); c.lineTo(-4, 15); c.closePath(); c.fill(); c.restore();
+          c.fillStyle = '#1a0306'; c.font = `900 ${innerHeight < 520 ? 15 : 18}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('!', dx * 6, dy * 6 + 1);
+        }
+        c.restore(); }
+    } catch (e) {} };
+  }
   { const _dhm = drawHud; drawHud = function(){ _dhm(); if (window.__ck3on && !window.__noHudMask) try { camPerde(hctx); hudMask(hctx); } catch (e) {} }; }   /* en son sarmalayıcı: tüm işaretler çizildikten sonra dashboard bölgesini siler */
     /* kokpit hazırlık ekranı: model gelene kadar boş ekran yerine gemi hazırlığı anlatılır; oyun bu sırada bekler (menü bayrağı) */
     const PREP = ['Gemiye cephane yükleniyor', 'Motor yağı yenileniyor', 'Kalkan jeneratörü ısınıyor', 'Navigasyon kalibre ediliyor', 'Yakıt hatları basınçlandırılıyor', 'Kokpit ekranları açılıyor'];
