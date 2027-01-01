@@ -3552,6 +3552,14 @@ function spawnEscort(rec){
 }
 
 // --- kaçak yük
+/* 1.69.43 (mekanik 15 "sürpriz ödül", EKONOMİ, Mehmet onayı 2027-01-01): kaçak yük alınınca ek sürpriz.
+   %30: +1 parça (enerji hücresi / devre kartı / gövde levhası, eşit şans) · %12: +3 güdümlü roket (en fazla dolu depoya kadar) · %3: +250 kredi · %55: ek yok */
+function kasaSurpriz(){ const r = Math.random();
+  if (r < 0.30){ const k = ['hucre', 'devre', 'levha'][(Math.random() * 3) | 0]; givePart(k, 1); return ' · sürpriz: +1 ' + { hucre: 'enerji hücresi', devre: 'devre kartı', levha: 'gövde levhası' }[k]; }
+  if (r < 0.42){ const n = Math.max(0, Math.min(3, AMMO_MAX - save.ammo)); if (n > 0){ save.ammo += n; persist(); return ' · sürpriz: +' + n + ' güdümlü roket'; } return ''; }
+  if (r < 0.45){ save.kredi += 250; persist(); return ' · sürpriz: gizli zula, +250 kredi'; }
+  return ''; }
+if (TESTM) window.__kasaSurpriz = kasaSurpriz;
 function spawnCache(){
   const cand = BELTS.map((b, i) => i).filter(i => !save.calm[i]), bi = cand.length ? cand[(Math.random() * cand.length) | 0] : 0, b = BELTS[bi];
   const pos = b.c.clone().add(V(rand(-1, 1), rand(-0.3, 0.3), rand(-1, 1)).normalize().multiplyScalar(b.r * rand(0.4, 0.9)));
@@ -3565,7 +3573,7 @@ function spawnCache(){
   EXTRA.push(dt => {
     for (let i = caches.length - 1; i >= 0; i--){
       const c = caches[i];
-      if (!docked && c.pos.distanceTo(rig.position) < 100){ save.cb = Math.min(20, save.cb + c.units); persist(); toast('Kaçak yük alındı: +' + c.units + ' koli', 3600); blip(700, 0.2); burst(c.pos, 0xffb454, 24, 50, 0.8); scene.remove(c.g); caches.splice(i, 1); liveSay('Telsiz', 'Kaçak yük sende. Devriyelerden uzak dur, karaborsada sat.', '#ffb454'); }
+      if (!docked && c.pos.distanceTo(rig.position) < 100){ save.cb = Math.min(20, save.cb + c.units); persist(); toast('Kaçak yük alındı: +' + c.units + ' koli' + kasaSurpriz(), 4200); blip(700, 0.2); burst(c.pos, 0xffb454, 24, 50, 0.8); scene.remove(c.g); caches.splice(i, 1); liveSay('Telsiz', 'Kaçak yük sende. Devriyelerden uzak dur, karaborsada sat.', '#ffb454'); }
       else if (time - c.born > 480){ scene.remove(c.g); caches.splice(i, 1); }
     }
     if (docked || save.cb <= 0){ scanT = 0; return; }
