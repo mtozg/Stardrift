@@ -3552,6 +3552,14 @@ function spawnEscort(rec){
 }
 
 // --- kaçak yük
+/* 1.69.43 (mekanik 15 "sürpriz ödül", EKONOMİ, Mehmet onayı 2027-01-01): kaçak yük alınınca ek sürpriz.
+   %30: +1 parça (enerji hücresi / devre kartı / gövde levhası, eşit şans) · %12: +3 güdümlü roket (en fazla dolu depoya kadar) · %3: +250 kredi · %55: ek yok */
+function kasaSurpriz(){ const r = Math.random();
+  if (r < 0.30){ const k = ['hucre', 'devre', 'levha'][(Math.random() * 3) | 0]; givePart(k, 1); return ' · sürpriz: +1 ' + { hucre: 'enerji hücresi', devre: 'devre kartı', levha: 'gövde levhası' }[k]; }
+  if (r < 0.42){ const n = Math.max(0, Math.min(3, AMMO_MAX - save.ammo)); if (n > 0){ save.ammo += n; persist(); return ' · sürpriz: +' + n + ' güdümlü roket'; } return ''; }
+  if (r < 0.45){ save.kredi += 250; persist(); return ' · sürpriz: gizli zula, +250 kredi'; }
+  return ''; }
+if (TESTM) window.__kasaSurpriz = kasaSurpriz;
 function spawnCache(){
   const cand = BELTS.map((b, i) => i).filter(i => !save.calm[i]), bi = cand.length ? cand[(Math.random() * cand.length) | 0] : 0, b = BELTS[bi];
   const pos = b.c.clone().add(V(rand(-1, 1), rand(-0.3, 0.3), rand(-1, 1)).normalize().multiplyScalar(b.r * rand(0.4, 0.9)));
@@ -3565,7 +3573,7 @@ function spawnCache(){
   EXTRA.push(dt => {
     for (let i = caches.length - 1; i >= 0; i--){
       const c = caches[i];
-      if (!docked && c.pos.distanceTo(rig.position) < 100){ save.cb = Math.min(20, save.cb + c.units); persist(); toast('Kaçak yük alındı: +' + c.units + ' koli', 3600); blip(700, 0.2); burst(c.pos, 0xffb454, 24, 50, 0.8); scene.remove(c.g); caches.splice(i, 1); liveSay('Telsiz', 'Kaçak yük sende. Devriyelerden uzak dur, karaborsada sat.', '#ffb454'); }
+      if (!docked && c.pos.distanceTo(rig.position) < 100){ save.cb = Math.min(20, save.cb + c.units); persist(); toast('Kaçak yük alındı: +' + c.units + ' koli' + kasaSurpriz(), 4200); blip(700, 0.2); burst(c.pos, 0xffb454, 24, 50, 0.8); scene.remove(c.g); caches.splice(i, 1); liveSay('Telsiz', 'Kaçak yük sende. Devriyelerden uzak dur, karaborsada sat.', '#ffb454'); }
       else if (time - c.born > 480){ scene.remove(c.g); caches.splice(i, 1); }
     }
     if (docked || save.cb <= 0){ scanT = 0; return; }
@@ -8338,6 +8346,22 @@ Object.assign(window.PICON, {"levha": "assets/img/picon_levha.webp", "devre": "a
   setInterval(muTick, 140);
 }
 
+  // ===== 1.69.43 (Mehmet onayı 2027-01-01) mekanik 3: kombo göstergesi. Yalnız yazı: ödül, çarpan, XP yok =====
+  {
+    // 3: kombo göstergesi: oyuncunun kırdığı kaya ve düşürdüğü gemi 4 sn içinde art arda gelirse "KOMBO x3". Yalnız yazı, ödül yok.
+    const K = { n: 0, t: -99, shown: 0 }, KW = 4;
+    const kAdd = () => { if (docked || window.__dead) return; K.n = time - K.t <= KW ? K.n + 1 : 1; K.t = time; if (K.n >= 2) K.shown = time; };
+    const _baK = breakAsteroid; breakAsteroid = function(a, big, noOre){ const r = _baK.apply(this, arguments); if (!noOre) kAdd(); return r; };
+    const _knK = killNpc; killNpc = function(n, by){ const had = npcs.indexOf(n) >= 0, r = _knK.apply(this, arguments); if (had && by === 'player') kAdd(); return r; };
+    if (TESTM) window.__kombo = () => ({ n: K.n, t: K.t, aktif: K.n >= 2 && time - K.t <= KW });
+    const _dhK = drawHud; drawHud = function(){ _dhK(); try {
+      const c = hctx;
+      if (K.n >= 2 && !docked && !mapMode){ const age = time - K.t; if (age <= KW){
+        const a = age < 0.15 ? age / 0.15 : age > KW - 0.8 ? (KW - age) / 0.8 : 1, pop = 1 + 0.25 * Math.max(0, 1 - (time - K.shown) / 0.25);
+        c.save(); c.globalAlpha = clamp(a, 0, 1); c.textAlign = 'center'; c.fillStyle = '#ffc477'; c.shadowColor = 'rgba(0,0,0,.8)'; c.shadowBlur = 6;
+        c.font = `700 ${Math.round((innerHeight < 520 ? 13 : 16) * pop)}px ${FONT}`; c.fillText('KOMBO x' + K.n, OX, OY + (innerHeight < 520 ? 52 : 70)); c.restore(); } }
+    } catch (e) {} };
+  }
 // ---- ses paketi 3: ElevenLabs efektleri + dosya müzikleri (evren / hangar / savaş / ana tema)
 {
   /* ses paketi 3 verisi js/data_ses.js içinde */
@@ -10463,7 +10487,8 @@ toast('Kokpitesin. Sarı işaret üssü gösteriyor. Kuşakta kaz, geri dön. Ç
   #death button{margin-top:6px;font:700 14px var(--font);letter-spacing:.16em;padding:11px 26px;border-radius:999px;border:1px solid #ffb454;background:#ffb454;color:#2b1300;cursor:pointer}
   #death canvas{width:260px;height:150px}
   #death .bar{width:min(300px,70vw);height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}#death .bar u{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fd8ff,#ffc477)}
-  #death .st{font:600 12px var(--font);letter-spacing:.2em;color:#9fd8ff;min-height:1.2em}`;
+  #death .st{font:600 12px var(--font);letter-spacing:.2em;color:#9fd8ff;min-height:1.2em}
+  #death .ilr{display:flex;flex-direction:column;gap:3px;font:500 13px/1.35 var(--font);color:#e2c9cd}#death .ilr b{color:#ffc477}`;
     document.head.appendChild(css);
     const D = document.createElement('div'); D.id = 'death'; document.body.appendChild(D);
     for (const ev of ['pointerdown', 'touchstart', 'keydown', 'keyup', 'wheel']) D.addEventListener(ev, e => e.stopPropagation());
@@ -10479,18 +10504,19 @@ toast('Kokpitesin. Sarı işaret üssü gösteriyor. Kuşakta kaz, geri dön. Ç
       if (t >= 1){ g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(0, 0, 0, 0, 0, 90); gr.addColorStop(0, 'rgba(127,216,255,.35)'); gr.addColorStop(1, 'rgba(127,216,255,0)'); g.fillStyle = gr; g.fillRect(-130, -80, 260, 160); g.globalCompositeOperation = 'source-over'; } }
     function show(){
       const f = fee(), st = (typeof STATION !== 'undefined' && STATION) ? STATION.ad : 'ana istasyon';
-      D.innerHTML = '<h2>GEMİ PARÇALANDI</h2><p>Kargon uzaya saçıldı. Kurtarma ekibi gövdeni toplayıp yeniden birleştirebilir.<br>Canlanma yeri: <b>' + st + '</b></p><p class="ls">Kurtarma ve onarım ücreti: kredinin %10\'u (en az 50, en fazla 2000).</p><button>' + (f > 0 ? 'CANLAN · ' + f + ' KREDİ' : 'CANLAN · ÜCRETSİZ') + '</button>';
+      D.innerHTML = '<h2>GEMİ PARÇALANDI</h2><p>Kargon uzaya saçıldı. Kurtarma ekibi gövdeni toplayıp yeniden birleştirebilir.<br>Canlanma yeri: <b>' + st + '</b></p>' + ilerleme() + '<p class="ls">Kurtarma ve onarım ücreti: kredinin %10\'u (en az 50, en fazla 2000).</p><button>' + (f > 0 ? 'CANLAN · ' + f + ' KREDİ' : 'CANLAN · ÜCRETSİZ') + '</button>';
       D.classList.add('on'); requestAnimationFrame(() => D.classList.add('vis')); window.__menuOn = true;
       D.querySelector('button').onclick = () => { const c = fee(); save.kredi -= c; save.dp = 0; persist(); rebuild(c); };
     }
     function rebuild(paid){
       OFF.forEach(o => { o.x = (Math.random() - 0.5) * 300; o.y = (Math.random() - 0.5) * 180; o.r = (Math.random() - 0.5) * 5; });
-      D.innerHTML = '<canvas width="520" height="300"></canvas><div class="st"></div><div class="bar"><u></u></div>';
-      const cv = D.querySelector('canvas'), stx = D.querySelector('.st'), bar = D.querySelector('.bar u'), T = 3600, t0 = performance.now();
+      D.innerHTML = '<canvas width="520" height="300"></canvas><div class="st"></div><div class="bar"><u></u></div><button class="atla" style="margin-top:2px;padding:7px 20px;font-size:12px;background:transparent;color:#ffc477">ATLA</button>';
+      const cv = D.querySelector('canvas'), stx = D.querySelector('.st'), bar = D.querySelector('.bar u'), T = 3600; let t0 = performance.now(), atla = false;
+      D.querySelector('.atla').onclick = () => { if (!atla){ atla = true; t0 = performance.now() - T; } };   /* 1.69.43 (mekanik 14): birleştirme animasyonu atlanır; bedel ve canlanma yeri aynı */
       const msgs = ['PARÇALAR TOPLANIYOR', 'GÖVDE LEVHALARI KAYNAKLANIYOR', 'MOTOR BAĞLANIYOR', 'KALKAN AYARLANIYOR', 'HAZIR'];
       try { sfxP('gelistirme', 0.5); } catch (e) {}
       const step = () => { const t = Math.min(1, (performance.now() - t0) / T); drawShip(cv, t); bar.style.width = (t * 100).toFixed(1) + '%'; stx.textContent = msgs[Math.min(msgs.length - 1, Math.floor(t * (msgs.length - 1) + 0.0001))];
-        if (t < 1) requestAnimationFrame(step); else setTimeout(finish, 600); };
+        if (t < 1) requestAnimationFrame(step); else setTimeout(finish, atla ? 120 : 600); };
       requestAnimationFrame(step);
       // arka planda: gemiyi ana istasyona taşı ve kenetle
       try { const st = STATION, dir = V(0, 0, 1); rig.position.copy(st.pos).addScaledVector(dir, st.dock * 0.5); vel.set(0, 0, 0); hp.hull = hp.hullMax; hp.shield = hp.shieldMax; try { hgTab = 'trade'; } catch (e) {} tryDock(); } catch (e) { console.warn(e); }
@@ -10503,6 +10529,7 @@ toast('Kokpitesin. Sarı işaret üssü gösteriyor. Kuşakta kaz, geri dön. Ç
     const _hurt = hurt; hurt = function(){ if (window.__dead) return; return _hurt.apply(this, arguments); };
     wreck = function(){
       if (window.__dead) return; window.__dead = true;
+      try { iz = snap(); } catch (e) { iz = null; }   /* 1.69.43 (mekanik 13): ölüm anındaki ilerleme, kargo silinmeden önce */
       flashAt(rig.position.clone(), 50, 8); burst(rig.position, 0xffd0a0, 40, 90, 1.0); sfxBoom(1); shake = 1;
       for (const k in cargo) cargo[k] = 0; save.dp = 1; persist();   /* 1.66.0 (K50, EKONOMİ): bedel ödenmeden sayfa yenilenirse açılışta bedel alınır (eskiden yenilemek bedeli atlatıyordu) */
       vel.set(0, 0, 0); hp.hull = 1; hp.shield = 0; lock = null; boostBtn = false; laserOn = false; thrustOn = false;
@@ -10510,10 +10537,40 @@ toast('Kokpitesin. Sarı işaret üssü gösteriyor. Kuşakta kaz, geri dön. Ç
       setTimeout(show, 900);
     };
     window.__deathShow = show;
+    /* 1.69.43 (mekanik 13 "çok yaklaştın"): ölüm ekranında en fazla 3 ilerleme satırı. Yalnız bilgi: kredi, XP, kayıt değişmez */
+    let iz = null;
+    function snap(){
+      const o = { t0: time }, cs = cargoSum(), cc = cargoCap(); if (cs > 0) o.kargo = [cs, cc];
+      const a = (save.ct && save.ct.active || []).filter(c => c && c.n > 0 && c.prog > 0 && c.prog < c.n).sort((x, y) => y.prog / y.n - x.prog / x.n)[0]; if (a) o.gorev = [Math.floor(a.prog), a.n];
+      const L = lock; if (L && L.hullMax > 0 && L.hull > 0 && npcs.indexOf(L) >= 0) o.hedef = [L.name || 'Hedef', Math.max(1, Math.round(L.hull / L.hullMax * 100))];
+      return o; }
+    function ilerleme(){
+      if (!iz) return ''; const r = [];
+      if (iz.hedef) r.push('Hedefin canı <b>%' + iz.hedef[1] + '</b> kalmıştı: ' + String(iz.hedef[0]).replace(/[<>&]/g, ''));
+      if (iz.gorev) r.push('Görev: <b>' + iz.gorev[0] + '/' + iz.gorev[1] + '</b> teslim edilmişti');
+      if (iz.kargo) r.push('Kargo: <b>' + iz.kargo[0] + '/' + iz.kargo[1] + '</b> doluydu');
+      return r.length ? '<div class="ilr">' + r.slice(0, 3).map(x => '<span>' + x + '</span>').join('') + '</div>' : ''; }
+    if (TESTM) window.__olumIz = () => iz;
     if (TESTM) window.__feeT = fee;
     if (save.dp){ const c0 = fee(); save.kredi -= c0; save.dp = 0; persist(); setTimeout(() => { try { toast('Önceki ölümün kurtarma ücreti alındı: ' + c0 + ' kredi', 4200); } catch (e) {} }, 2500); }   /* ölüm ekranı açıkken yenilenmiş oyun */
   })();
 
+  // ===== 1.69.43 (Mehmet onayı 2027-01-01) mekanik 2 "şansını zorla", EKONOMİ: dolu ambar primi =====
+  // İstasyona kenetlenirken ambar %50+ doluysa o kenetlenmedeki cevher satışlarına +%5, %75+ ise +%10, tam doluysa +%15 ek kredi. Ölümde kargo zaten kaybolur: risk bu.
+  {
+    const PRIM = [[1, 0.15], [0.75, 0.10], [0.5, 0.05]];
+    const oran = () => { const c = cargoCap(); return c > 0 ? cargoSum() / c : 0; };
+    const primOf = f => { for (const [e, p] of PRIM) if (f >= e - 1e-9) return p; return 0; };
+    let wasD = docked, dockF = docked ? oran() : 0, lastP = 0;
+    EXTRA.push(() => {
+      if (docked && !wasD){ dockF = oran(); const p = primOf(dockF); if (p > 0) toast('Dolu ambar primi: bu kenetlenmede cevher satışlarına +%' + Math.round(p * 100), 3600); }
+      if (!docked){ const f = oran(), p = primOf(f); if (p > lastP && !window.__dead) toast('Ambar %' + Math.round(f * 100) + ' dolu: satışta +%' + Math.round(p * 100) + ' prim. Ölürsen kargo gider.', 3400); lastP = p; dockF = 0; }
+      wasD = docked; });
+    const _cpP = ctProgress; ctProgress = function(st, k, amt){ const r = _cpP.apply(this, arguments);
+      try { const p = docked ? primOf(dockF) : 0; if (p > 0 && amt > 0){ const b = Math.round(amt * stPrice(st, k) * repMul(st) * p); if (b > 0){ save.kredi += b; persist(); toast('Dolu ambar primi: +' + b + ' kredi', 2600); } } } catch (e) {}
+      return r; };
+    if (TESTM) window.__prim = () => ({ oran: +oran().toFixed(2), dockF, prim: primOf(docked ? dockF : oran()) });
+  }
   // =====  BİLDİRİM PANELİ: mesaj kutusu yerine. Bilgi, uyarı, telsiz ve toplanan cevherler kayda girer; geriye dönük okunur.
   (function(){
     if (!Array.isArray(save.log)) save.log = [];
@@ -11075,6 +11132,49 @@ toast('Kokpitesin. Sarı işaret üssü gösteriyor. Kuşakta kaz, geri dön. Ç
     c.fillStyle = g; c.fillRect(0, 0, W, H);
     if (sun > 0.05){ c.globalCompositeOperation = 'lighter'; const sp = proj(rig.position.clone().addScaledVector(sunDir, 30000)); if (!sp.behind){ const r = Math.max(W, H) * 0.8, rg = c.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, r); rg.addColorStop(0, 'rgba(255,240,215,' + (0.11 * sun).toFixed(3) + ')'); rg.addColorStop(1, 'rgba(255,240,215,0)'); c.fillStyle = rg; c.fillRect(0, 0, W, H); } }
     c.restore(); }
+  // ===== 1.69.43 ilk mekanik paketi (Mehmet onayı 2027-01-01): mekanik 9: ateş öncesi uyarı. Ekonomi, XP, kayıt değişmez =====
+  {
+    // 9: düşman oyuncuya ateşe BAŞLAMADAN önce 0,35 sn burnunda kırmızı parlama; ekran dışındaysa kenarda kırmızı ok. Sürekli ateşte her atış beklemez (ateş hızı aynı), yalnız 1,5 sn susmuşsa yeniden uyarır.
+    const CHG = 0.35, REARM = 1.5, gTex = glowTexture(255, 70, 60), chg = new Set();
+    const _nsU = npcShoot;
+    npcShoot = function(n, tpos, tgt){
+      if (tgt !== 'player' || n.fireT > 0 || window.__dead) return _nsU.apply(this, arguments);
+      const at = () => { const r = _nsU.apply(this, arguments); if (n.fireT > 0) n._sonAtes = time; return r; };   // yalnız gerçekten ateş ettiyse
+      if (n._sonAtes !== undefined && time - n._sonAtes < REARM) return at();
+      _d.copy(tpos).sub(n.pos); const dist = _d.length(); if (dist > 480 || dist < 1) return;
+      _d.divideScalar(dist); _l.set(0, 0, 1).applyQuaternion(n.g.quaternion); if (_l.dot(_d) < 0.9) return;
+      if (!n._chg){ n._chg = time + CHG; if (!n._chgSp){ n._chgSp = sprite(gTex, 10, 0.95); n._chgSp.renderOrder = 5; n._chgSp.material.depthTest = false; n._chgSp.material.blending = THREE.AdditiveBlending; } scene.add(n._chgSp); chg.add(n); return; }
+      if (TESTM && window.__sarjDur) n._chg = Math.max(n._chg, time + 0.06);   // test: uyarıyı dondurur (ekran görüntüsü için)
+      if (time < n._chg) return;
+      n._chg = 0; if (n._chgSp) scene.remove(n._chgSp); chg.delete(n);
+      return at();
+    };
+    EXTRA.push(() => {
+      for (const n of chg){
+        const gone = npcs.indexOf(n) < 0 || n.tgt !== 'player' || docked || window.__dead, late = n._chg && time > n._chg + 0.6;
+        if (gone || late || !n._chg){ n._chg = 0; if (n._chgSp) scene.remove(n._chgSp); chg.delete(n); continue; }
+        const f = 1 - clamp((n._chg - time) / CHG, 0, 1), d = n.pos.distanceTo(rig.position), sp = n._chgSp;
+        _l.set(0, 0, 1).applyQuaternion(n.g.quaternion); sp.position.copy(n.pos).addScaledVector(_l, n.r * 0.95);
+        const sz = Math.max(n.r * 2.2, d * 0.08) * (0.55 + 0.75 * f); sp.scale.set(sz, sz, 1); sp.material.opacity = 0.5 + 0.5 * f;
+      }
+    });
+    if (TESTM){ window.__sarj = () => [...chg].map(n => ({ ad: n.name, kalan: +(n._chg - time).toFixed(2) })); window.__kilitle = n => { lock = n; }; }
+    const _dhU = drawHud; drawHud = function(){ _dhU(); try {
+      const c = hctx;
+      if (!docked && !window.__dead && !mapMode) for (const n of chg) if (n._chg){
+        const f = 1 - clamp((n._chg - time) / CHG, 0, 1), pr = proj(n.pos), pulse = 0.6 + 0.4 * Math.sin(time * 40);
+        c.save(); c.strokeStyle = c.fillStyle = 'rgba(255,60,75,' + (0.55 + 0.45 * pulse) + ')'; c.lineWidth = 3;
+        if (!pr.behind && pr.x > VIEW.l && pr.x < VIEW.r && pr.y > VIEW.t && pr.y < VIEW.b){   // ekranda: düşmanın etrafında daralan kırmızı halka
+          const r = 30 - 14 * f; c.beginPath(); c.arc(pr.x, pr.y, r, 0, TAU); c.stroke(); c.font = `800 ${innerHeight < 520 ? 14 : 17}px ${FONT}`; c.textAlign = 'center'; c.fillText('!', pr.x, pr.y - r - 6);
+        } else {   // ekran dışında: kenarda büyük, ünlemli kırmızı ok (olağan düşman işaretinden ayrı)
+          let dx = pr.cx, dy = -pr.cy; const m = Math.hypot(dx, dy); if (m < 1e-4){ dx = 0; dy = 1; } else { dx /= m; dy /= m; }
+          const tx = dx > 0 ? (VIEW.r - OX) / dx : dx < 0 ? (VIEW.l - OX) / dx : 1e9, ty = dy > 0 ? (VIEW.b - OY) / dy : dy < 0 ? (VIEW.t - OY) / dy : 1e9, t = Math.min(Math.abs(tx), Math.abs(ty)) - 6;
+          const ex = OX + dx * t, ey = OY + dy * t; c.translate(ex, ey); c.save(); c.rotate(Math.atan2(dy, dx)); c.beginPath(); c.moveTo(20, 0); c.lineTo(-4, -15); c.lineTo(-4, 15); c.closePath(); c.fill(); c.restore();
+          c.fillStyle = '#1a0306'; c.font = `900 ${innerHeight < 520 ? 15 : 18}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('!', dx * 6, dy * 6 + 1);
+        }
+        c.restore(); }
+    } catch (e) {} };
+  }
   { const _dhm = drawHud; drawHud = function(){ _dhm(); if (window.__ck3on && !window.__noHudMask) try { camPerde(hctx); hudMask(hctx); } catch (e) {} }; }   /* en son sarmalayıcı: tüm işaretler çizildikten sonra dashboard bölgesini siler */
     /* kokpit hazırlık ekranı: model gelene kadar boş ekran yerine gemi hazırlığı anlatılır; oyun bu sırada bekler (menü bayrağı) */
     const PREP = ['Gemiye cephane yükleniyor', 'Motor yağı yenileniyor', 'Kalkan jeneratörü ısınıyor', 'Navigasyon kalibre ediliyor', 'Yakıt hatları basınçlandırılıyor', 'Kokpit ekranları açılıyor'];
